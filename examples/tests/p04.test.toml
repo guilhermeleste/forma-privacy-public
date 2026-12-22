@@ -1,0 +1,148 @@
+format = 1
+name = "p04"
+
+[world]
+roots = ["forma::privacy::examples::p04_lgpd_sensitive_and_art11"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "p04_common_li_established"
+operation = "run"
+application = "CommonLiLawful"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CommonLiLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "p04_common_li_granted"
+operation = "run"
+application = "AuthorizeCommonLi"
+gas = 120000
+args = { op = "$op_common_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCommonLi"
+status = "GRANTED"
+
+[[case]]
+name = "p04_common_li_unified_granted"
+operation = "run"
+application = "AuthorizeCommonLiUnified"
+gas = 120000
+args = { op = "$op_common_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCommonLiUnified"
+status = "GRANTED"
+
+[[case]]
+name = "p04_health_li_violation_and_absent_basis"
+operation = "run"
+application = "HealthLiViolation"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "HealthLiViolation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationHasSensitiveViolation"
+exact = 1
+
+[[case]]
+name = "p04_health_li_not_lawful"
+operation = "run"
+application = "HealthLiLawful"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "HealthLiLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 0
+
+[[case]]
+name = "p04_health_li_denied"
+operation = "run"
+application = "AuthorizeHealthLi"
+gas = 120000
+args = { op = "$op_health_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeHealthLi"
+status = "DENIED"
+
+[[case]]
+name = "p04_health_art11_established"
+operation = "run"
+application = "HealthArt11Lawful"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "HealthArt11Lawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "p04_health_art11_granted"
+operation = "run"
+application = "AuthorizeHealthArt11"
+gas = 120000
+args = { op = "$op_health_art11" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeHealthArt11"
+status = "GRANTED"
+
+[[case]]
+name = "p04_out_of_gas_incomplete"
+operation = "run"
+application = "CommonLiLawful"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "CommonLiLawful"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "p04_out_of_gas_unresolved"
+operation = "run"
+application = "AuthorizeCommonLi"
+gas = 1
+args = { op = "$op_common_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCommonLi"
+status = "UNRESOLVED"

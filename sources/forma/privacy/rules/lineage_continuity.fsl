@@ -1,0 +1,990 @@
+/// FormaPrivacy general rules: full derivation lineage preservation (TransitivelyDerivedDatum),
+/// stratified reidentification statutes (suspicion / precautionary suspension / confirmed /
+/// refuted / inconclusive), anonymized privacy-barrier stratification (UnmaskedPrivacyLineage),
+/// well-founded non-vacuous datum-to-subject closure propagation across DAGs/cycles/joins/
+/// intermediate-subject-injections (FP-R04), and universal purpose-creep detection (FP-R05).
+module forma::privacy::rules::lineage_continuity {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+
+    content PrivacyLineageRulesContext
+
+    relation AmbiguousReusedAnonymizationAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedCrossPartyAnonymization {
+        role authority: std::world::party::Party
+        role datum: forma::privacy::core::data::PersonalDatum
+        role scope: forma::privacy::core::foundation::AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedCrossPartyReidentification {
+        role authority: std::world::party::Party
+        role datum: forma::privacy::core::data::PersonalDatum
+        role scope: forma::privacy::core::foundation::AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedReidentificationAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedPurposeCompatAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PurposeCompatibilityContradicted {
+        role target_purpose: forma::privacy::core::processing::ProcessingPurpose
+        role original_purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation OperationPurposeCompatibilityContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role target_purpose: forma::privacy::core::processing::ProcessingPurpose
+        role original_purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation ReidentificationReassessmentRequired {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation ReidentificationUncertaintyPreserved {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation ReidentificationClaimRefuted {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation DatumReidentificationConfirmed {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AnonymizationPrecautionarySuspended {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DatumReidentificationReopened {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DatumAnonymized {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation TransitivelyDerivedDatum {
+        role derived_datum: forma::privacy::core::data::PersonalDatum
+        role source_datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation UnmaskedPrivacyLineage {
+        role derived_datum: forma::privacy::core::data::PersonalDatum
+        role source_datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation EffectivePersonalDatumSubject {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation DatumHasEffectiveSubject {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DatumHasDirectSubjectClaim {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation IsDerivedPersonalDatum {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation HasUnmaskedSourceDatum {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation UnmaskedLineageCycle {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DerivedDatumReachesCycle {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DirectDatumSubjectsClosed {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation GroundedClosedUnmaskedRoot {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DerivedDatumHasGroundedClosedRoot {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DerivedDatumHasUnclosedRoot {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DerivedDatumHasUnclosedDirectSubjectsOnSelf {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DerivedDatumHasUnclosedAncestorSubjects {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DatumSubjectsClosed {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasUnattributedPersonalDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation OperationLacksSubjectAttribution {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation OperationMissingDatumSubjectsClosure {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EffectiveDatumSensitivity {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        role scheme: std::world::classification::ConceptScheme
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedEmergentSensitivityAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedCrossPartyEmergentSensitivity {
+        role authority: std::world::party::Party
+        role datum: forma::privacy::core::data::PersonalDatum
+        role scope: forma::privacy::core::foundation::AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation EmergentSensitivityContradicted {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        premise_origin : $consequence_only
+    }
+
+    relation AdmittedEmergentSensitivity {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        role scheme: std::world::classification::ConceptScheme
+        premise_origin : $consequence_only
+    }
+
+    relation EffectivePurposeBound {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation OperationPurposeSatisfiesBound {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role bound_purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation PurposeSatisfiesBound {
+        role target_purpose: forma::privacy::core::processing::ProcessingPurpose
+        role bound_purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation OperationPurposeSatisfiesBoundPair {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role target_purpose: forma::privacy::core::processing::ProcessingPurpose
+        role bound_purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasDeclaredPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PurposeCreepViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        role bound_purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasPurposeCreep {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GateTagIsAnonymization {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsReidentification {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsEmergentSensitivity {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsPurposeCompatibility {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_anonymization : GateTagIsAnonymization(
+        gate_tag: $GateAnonymization
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_reidentification : GateTagIsReidentification(
+        gate_tag: $GateReidentification
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_emergent_sensitivity : GateTagIsEmergentSensitivity(
+        gate_tag: $GateEmergentSensitivity
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_purpose_compatibility : GateTagIsPurposeCompatibility(
+        gate_tag: $GatePurposeCompatibility
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkAnonymizationAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GateTagIsAnonymization(gate_tag: ?gt)
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d, assessment: ?ass, basis: ?b)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(assessment: ?ass, gate_tag: ?gt)
+    }
+
+    rule MarkReidentificationAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GateTagIsReidentification(gate_tag: ?gt)
+        when forma::privacy::core::data::ReidentificationRiskReopened(datum: ?d, assessment: ?ass)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(assessment: ?ass, gate_tag: ?gt)
+    }
+
+    rule MarkEmergentSensitivityAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GateTagIsEmergentSensitivity(gate_tag: ?gt)
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d, category: ?c, scheme: ?s, assessment: ?ass)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(assessment: ?ass, gate_tag: ?gt)
+    }
+
+    rule MarkPurposeCompatibilityAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GateTagIsPurposeCompatibility(gate_tag: ?gt)
+        when forma::privacy::core::processing::PurposeCompatibleWith(target_purpose: ?target, original_purpose: ?orig, assessment: ?ass)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(assessment: ?ass, gate_tag: ?gt)
+    }
+
+    // V7-01 / FP-R01: Propagate controller effective party onto PersonalDatum across operations
+    // and lineage, and admit supervisory assessments when competent independent authority acts.
+    rule PropagateDatumEffectivePartyFromOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?op, governed_party: ?ctrl)
+        derive positive forma::privacy::core::foundation::TargetEffectiveParty(target: ?d, governed_party: ?ctrl)
+    }
+
+    rule PropagateDatumEffectivePartyFromProduction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProducesDatum(operation: ?op, produced_datum: ?d)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?op, governed_party: ?ctrl)
+        derive positive forma::privacy::core::foundation::TargetEffectiveParty(target: ?d, governed_party: ?ctrl)
+    }
+
+    rule PropagateDatumEffectivePartyForwardLineage using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::DerivedFromDatum(derived_datum: ?der, source_datum: ?src)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?src, governed_party: ?ctrl)
+        derive positive forma::privacy::core::foundation::TargetEffectiveParty(target: ?der, governed_party: ?ctrl)
+    }
+
+    rule PropagateDatumEffectivePartyBackwardLineage using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::DerivedFromDatum(derived_datum: ?der, source_datum: ?src)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?der, governed_party: ?ctrl)
+        derive positive forma::privacy::core::foundation::TargetEffectiveParty(target: ?src, governed_party: ?ctrl)
+    }
+
+    rule DeriveAuthorityCompetentForAnonymizationViaSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d, assessment: ?ass, basis: ?b)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsAnonymization(scope: ?sc)
+        naf forma::privacy::core::foundation::AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+    }
+
+    rule DeriveAuthorityCompetentForReidentificationViaSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::ReidentificationRiskReopened(datum: ?d, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsReidentification(scope: ?sc)
+        naf forma::privacy::core::foundation::AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+    }
+
+    rule DeriveAuthorityCompetentForEmergentSensitivityViaSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d, category: ?c, scheme: ?s, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsSensitivityClassification(scope: ?sc)
+        naf forma::privacy::core::foundation::AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+    }
+
+    // FP-R01: Target uniqueness, cross-party standing, and inter-assessment contradiction on anonymization & reidentification.
+    rule DetectReusedAnonymizationAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d1, assessment: ?ass, basis: ?b1)
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d2, assessment: ?ass, basis: ?b2)
+        where ?d1 != ?d2
+        derive positive AmbiguousReusedAnonymizationAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundAnonymizationAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d, assessment: ?ass, basis: ?b)
+        where ?d != ?t_bound
+        derive positive AmbiguousReusedAnonymizationAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnauthorizedCrossPartyAnonymization using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d, assessment: ?ass, basis: ?b)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsAnonymization(scope: ?sc)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?d, governed_party: ?ctrl)
+        naf forma::privacy::core::foundation::AuthorityCompetentForParty(
+            authority: ?auth,
+            governed_party: ?ctrl,
+            scope: ?sc
+        )
+        derive positive UnauthorizedCrossPartyAnonymization(authority: ?auth, datum: ?d, scope: ?sc)
+    }
+
+    rule DetectUnfavorableAnonymizationContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d, assessment: ?ass, basis: ?b)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsAnonymization(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf UnauthorizedCrossPartyAnonymization(authority: ?auth, datum: ?d, scope: ?sc)
+        derive positive AnonymizationPrecautionarySuspended(datum: ?d)
+    }
+
+    rule DetectInconclusiveAnonymizationContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d, assessment: ?ass, basis: ?b)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsAnonymization(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf UnauthorizedCrossPartyAnonymization(authority: ?auth, datum: ?d, scope: ?sc)
+        derive positive AnonymizationPrecautionarySuspended(datum: ?d)
+    }
+
+    rule DetectUnauthorizedCrossPartyReidentification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::ReidentificationRiskReopened(datum: ?d, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsReidentification(scope: ?sc)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?d, governed_party: ?ctrl)
+        naf forma::privacy::core::foundation::AuthorityCompetentForParty(authority: ?auth, governed_party: ?ctrl, scope: ?sc)
+        derive positive UnauthorizedCrossPartyReidentification(authority: ?auth, datum: ?d, scope: ?sc)
+    }
+
+    rule DetectReusedReidentificationAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::ReidentificationRiskReopened(datum: ?d1, assessment: ?ass)
+        when forma::privacy::core::data::ReidentificationRiskReopened(datum: ?d2, assessment: ?ass)
+        where ?d1 != ?d2
+        derive positive AmbiguousReusedReidentificationAssessment(assessment: ?ass)
+    }
+
+    // S-05: Four distinct epistemic/normative statuses for reidentification risk.
+    rule ProjectSuspicionReassessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::ReidentificationSuspicionRaised(datum: ?d, indicator: ?ind)
+        derive positive ReidentificationReassessmentRequired(datum: ?d)
+    }
+
+    rule ProjectSuspicionPrecautionarySuspension using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::ReidentificationSuspicionRaised(datum: ?d, indicator: ?ind)
+        derive positive AnonymizationPrecautionarySuspended(datum: ?d)
+    }
+
+    rule DeriveConfirmedReidentification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::ReidentificationRiskReopened(datum: ?d, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsReidentification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf AmbiguousReusedReidentificationAssessment(assessment: ?ass)
+        naf UnauthorizedCrossPartyReidentification(authority: ?auth, datum: ?d, scope: ?sc)
+        derive positive DatumReidentificationConfirmed(datum: ?d, assessment: ?ass)
+    }
+
+    rule ProjectReidentificationReopened using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DatumReidentificationConfirmed(datum: ?d, assessment: ?ass)
+        derive positive DatumReidentificationReopened(datum: ?d)
+    }
+
+    rule DeriveRefutedReidentification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::ReidentificationRiskReopened(datum: ?d, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsReidentification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf AmbiguousReusedReidentificationAssessment(assessment: ?ass)
+        naf UnauthorizedCrossPartyReidentification(authority: ?auth, datum: ?d, scope: ?sc)
+        naf DatumReidentificationReopened(datum: ?d)
+        derive positive ReidentificationClaimRefuted(datum: ?d, assessment: ?ass)
+    }
+
+    rule DeriveInconclusiveReidentification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::ReidentificationRiskReopened(datum: ?d, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsReidentification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf AmbiguousReusedReidentificationAssessment(assessment: ?ass)
+        naf UnauthorizedCrossPartyReidentification(authority: ?auth, datum: ?d, scope: ?sc)
+        derive positive ReidentificationUncertaintyPreserved(datum: ?d, assessment: ?ass)
+    }
+
+    rule ProjectInconclusiveReassessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ReidentificationUncertaintyPreserved(datum: ?d, assessment: ?ass)
+        derive positive ReidentificationReassessmentRequired(datum: ?d)
+    }
+
+    rule ProjectInconclusivePrecautionarySuspension using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ReidentificationUncertaintyPreserved(datum: ?d, assessment: ?ass)
+        derive positive AnonymizationPrecautionarySuspended(datum: ?d)
+    }
+
+    // Anonymization declassification requires a target-unique, party-authorized favorable
+    // assessment in $ScopeAnonymization and must be free of precautionary suspension and reopening.
+    rule ProjectAnonymizedDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::AnonymizationDeclassified(datum: ?d, assessment: ?a, basis: ?b)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?a, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsAnonymization(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf AmbiguousReusedAnonymizationAssessment(assessment: ?a)
+        naf UnauthorizedCrossPartyAnonymization(authority: ?auth, datum: ?d, scope: ?sc)
+        naf AnonymizationPrecautionarySuspended(datum: ?d)
+        naf DatumReidentificationReopened(datum: ?d)
+        derive positive DatumAnonymized(datum: ?d)
+    }
+
+    // Semantic continuity: complete derivation history stays intact across anonymization.
+    rule DeriveTransitiveLineageBase using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::DerivedFromDatum(derived_datum: ?d, source_datum: ?s)
+        derive positive TransitivelyDerivedDatum(derived_datum: ?d, source_datum: ?s)
+    }
+
+    rule DeriveTransitiveLineageStep using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::DerivedFromDatum(derived_datum: ?d, source_datum: ?mid)
+        when TransitivelyDerivedDatum(derived_datum: ?mid, source_datum: ?s)
+        derive positive TransitivelyDerivedDatum(derived_datum: ?d, source_datum: ?s)
+    }
+
+    // Separate privacy-propagation lineage stops across effectively anonymized nodes
+    // while resuming automatically if precautionary suspension or confirmed reidentification holds.
+    rule DeriveUnmaskedLineageBase using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::DerivedFromDatum(derived_datum: ?d, source_datum: ?s)
+        naf DatumAnonymized(datum: ?d)
+        naf DatumAnonymized(datum: ?s)
+        derive positive UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?s)
+    }
+
+    rule DeriveUnmaskedLineageStep using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::DerivedFromDatum(derived_datum: ?d, source_datum: ?mid)
+        naf DatumAnonymized(datum: ?d)
+        naf DatumAnonymized(datum: ?mid)
+        when UnmaskedPrivacyLineage(derived_datum: ?mid, source_datum: ?s)
+        derive positive UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?s)
+    }
+
+    rule DirectSubjectAssociation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::RelatesToDataSubject(datum: ?d, subject: ?subj)
+        naf DatumAnonymized(datum: ?d)
+        derive positive EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+    }
+
+    rule PropagatedSubjectAssociation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?src)
+        when forma::privacy::core::data::RelatesToDataSubject(datum: ?src, subject: ?subj)
+        naf DatumAnonymized(datum: ?src)
+        naf DatumAnonymized(datum: ?d)
+        derive positive EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+    }
+
+    // S-06.1 + T-03 + FP-R04: Well-founded non-vacuous subject closure propagation.
+    rule ProjectDatumHasEffectiveSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+        derive positive DatumHasEffectiveSubject(datum: ?d)
+    }
+
+    rule ProjectDatumHasDirectSubjectClaim using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::RelatesToDataSubject(datum: ?d, subject: ?subj)
+        derive positive DatumHasDirectSubjectClaim(datum: ?d)
+    }
+
+    rule ProjectIsDerivedPersonalDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::DerivedFromDatum(derived_datum: ?d, source_datum: ?src)
+        derive positive IsDerivedPersonalDatum(datum: ?d)
+    }
+
+    rule ProjectHasUnmaskedSourceDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?src)
+        derive positive HasUnmaskedSourceDatum(datum: ?d)
+    }
+
+    rule DetectUnmaskedLineageCycle using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?d)
+        derive positive UnmaskedLineageCycle(datum: ?d)
+    }
+
+    rule DetectDerivedDatumReachesCycle using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?anc)
+        when UnmaskedLineageCycle(datum: ?anc)
+        derive positive DerivedDatumReachesCycle(datum: ?d)
+    }
+
+    rule DeriveDirectDatumSubjectsClosed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsDatumSubjects(universe: ?uds)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?d, universe: ?uds)
+        derive positive DirectDatumSubjectsClosed(datum: ?d)
+    }
+
+    rule DeriveGroundedClosedUnmaskedRoot using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DirectDatumSubjectsClosed(datum: ?root)
+        naf HasUnmaskedSourceDatum(datum: ?root)
+        derive positive GroundedClosedUnmaskedRoot(datum: ?root)
+    }
+
+    rule ProjectDerivedDatumHasGroundedClosedRoot using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?root)
+        when GroundedClosedUnmaskedRoot(datum: ?root)
+        derive positive DerivedDatumHasGroundedClosedRoot(datum: ?d)
+    }
+
+    rule DetectDerivedDatumUnclosedRoot using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?root)
+        naf HasUnmaskedSourceDatum(datum: ?root)
+        naf DirectDatumSubjectsClosed(datum: ?root)
+        derive positive DerivedDatumHasUnclosedRoot(datum: ?d)
+    }
+
+    rule DetectDerivedDatumUnclosedSelfDirectSubjects using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DatumHasDirectSubjectClaim(datum: ?d)
+        naf DirectDatumSubjectsClosed(datum: ?d)
+        derive positive DerivedDatumHasUnclosedDirectSubjectsOnSelf(datum: ?d)
+    }
+
+    rule DetectDerivedDatumUnclosedAncestorSubjects using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?anc)
+        when DatumHasDirectSubjectClaim(datum: ?anc)
+        naf DirectDatumSubjectsClosed(datum: ?anc)
+        derive positive DerivedDatumHasUnclosedAncestorSubjects(datum: ?d)
+    }
+
+    // Base case: only a true unmasked root (with zero live unmasked upstream sources) can close
+    // from DirectDatumSubjectsClosed alone — derived nodes CANNOT mask an unclosed upstream source!
+    rule ProjectRootDatumSubjectsClosed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DirectDatumSubjectsClosed(datum: ?d)
+        naf HasUnmaskedSourceDatum(datum: ?d)
+        derive positive DatumSubjectsClosed(datum: ?d)
+    }
+
+    // Inductive closure: requires at least one grounded closed unmasked root (blocking vacuous
+    // cyclic closure), zero upstream cycles, zero unclosed roots, and closure on every intermediate
+    // or terminal node that injects direct RelatesToDataSubject claims.
+    rule PropagateDatumSubjectsClosed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when HasUnmaskedSourceDatum(datum: ?d)
+        when DirectDatumSubjectsClosed(datum: ?d)
+        when DatumHasEffectiveSubject(datum: ?d)
+        when DerivedDatumHasGroundedClosedRoot(datum: ?d)
+        naf UnmaskedLineageCycle(datum: ?d)
+        naf DerivedDatumReachesCycle(datum: ?d)
+        naf DerivedDatumHasUnclosedRoot(datum: ?d)
+        naf DerivedDatumHasUnclosedAncestorSubjects(datum: ?d)
+        naf DerivedDatumHasUnclosedDirectSubjectsOnSelf(datum: ?d)
+        derive positive DatumSubjectsClosed(datum: ?d)
+    }
+
+    rule DetectUnattributedPersonalDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        naf DatumAnonymized(datum: ?d)
+        naf DatumHasEffectiveSubject(datum: ?d)
+        derive positive OperationHasUnattributedPersonalDatum(operation: ?op, datum: ?d)
+    }
+
+    rule ProjectOperationLacksSubjectAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationHasUnattributedPersonalDatum(operation: ?op, datum: ?d)
+        derive positive OperationLacksSubjectAttribution(operation: ?op)
+    }
+
+    rule DetectOperationMissingDatumSubjectsClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        naf DatumAnonymized(datum: ?d)
+        naf DatumSubjectsClosed(datum: ?d)
+        derive positive OperationMissingDatumSubjectsClosure(operation: ?op)
+    }
+
+    rule DirectDatumSensitivity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::DatumSensitivityInScheme(datum: ?d, category: ?cat, scheme: ?sch)
+        naf DatumAnonymized(datum: ?d)
+        derive positive EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+    }
+
+    rule PropagatedDatumSensitivity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?src)
+        when forma::privacy::core::data::DatumSensitivityInScheme(datum: ?src, category: ?cat, scheme: ?sch)
+        naf DatumAnonymized(datum: ?src)
+        naf DatumAnonymized(datum: ?d)
+        derive positive EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+    }
+
+    // Emergent sensitivity (e.g. LGPD Art. 11 § 1 / GDPR Art. 9 inference from non-sensitive inputs)
+    // guarded by FP-R01 target uniqueness, party standing, and non-contradiction under $ScopeSensitivityClassification.
+    rule DetectReusedEmergentSensitivityAcrossData using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d1, category: ?c1, scheme: ?s1, assessment: ?ass)
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d2, category: ?c2, scheme: ?s2, assessment: ?ass)
+        where ?d1 != ?d2
+        derive positive AmbiguousReusedEmergentSensitivityAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedEmergentSensitivityAcrossCategories using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d1, category: ?c1, scheme: ?s1, assessment: ?ass)
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d2, category: ?c2, scheme: ?s2, assessment: ?ass)
+        where ?c1 != ?c2
+        derive positive AmbiguousReusedEmergentSensitivityAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundEmergentSensitivity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d, category: ?c, scheme: ?s, assessment: ?ass)
+        where ?d != ?t_bound
+        derive positive AmbiguousReusedEmergentSensitivityAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnauthorizedCrossPartyEmergentSensitivity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d, category: ?c, scheme: ?s, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsSensitivityClassification(scope: ?sc)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?d, governed_party: ?ctrl)
+        naf forma::privacy::core::foundation::AuthorityCompetentForParty(authority: ?auth, governed_party: ?ctrl, scope: ?sc)
+        derive positive UnauthorizedCrossPartyEmergentSensitivity(authority: ?auth, datum: ?d, scope: ?sc)
+    }
+
+    rule DetectUnfavorableEmergentSensitivityContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d, category: ?c, scheme: ?s, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsSensitivityClassification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf UnauthorizedCrossPartyEmergentSensitivity(authority: ?auth, datum: ?d, scope: ?sc)
+        derive positive EmergentSensitivityContradicted(datum: ?d, category: ?c)
+    }
+
+    rule DetectInconclusiveEmergentSensitivityContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d, category: ?c, scheme: ?s, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsSensitivityClassification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf UnauthorizedCrossPartyEmergentSensitivity(authority: ?auth, datum: ?d, scope: ?sc)
+        derive positive EmergentSensitivityContradicted(datum: ?d, category: ?c)
+    }
+
+    rule DeriveAdmittedEmergentSensitivity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::data::EmergentSensitivityAssessed(datum: ?d, category: ?cat, scheme: ?sch, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsSensitivityClassification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf AmbiguousReusedEmergentSensitivityAssessment(assessment: ?ass)
+        naf UnauthorizedCrossPartyEmergentSensitivity(authority: ?auth, datum: ?d, scope: ?sc)
+        naf EmergentSensitivityContradicted(datum: ?d, category: ?cat)
+        derive positive AdmittedEmergentSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+    }
+
+    rule DirectEmergentDatumSensitivity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AdmittedEmergentSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        naf DatumAnonymized(datum: ?d)
+        derive positive EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+    }
+
+    rule PropagatedEmergentDatumSensitivity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?src)
+        when AdmittedEmergentSensitivity(datum: ?src, category: ?cat, scheme: ?sch)
+        naf DatumAnonymized(datum: ?src)
+        naf DatumAnonymized(datum: ?d)
+        derive positive EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+    }
+
+    rule DirectPurposeBound using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::DatumBoundToPurpose(datum: ?d, purpose: ?p)
+        naf DatumAnonymized(datum: ?d)
+        derive positive EffectivePurposeBound(datum: ?d, purpose: ?p)
+    }
+
+    rule PropagatedPurposeBound using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnmaskedPrivacyLineage(derived_datum: ?d, source_datum: ?src)
+        when forma::privacy::core::processing::DatumBoundToPurpose(datum: ?src, purpose: ?p)
+        naf DatumAnonymized(datum: ?src)
+        naf DatumAnonymized(datum: ?d)
+        derive positive EffectivePurposeBound(datum: ?d, purpose: ?p)
+    }
+
+    rule ProjectOperationHasDeclaredPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        derive positive OperationHasDeclaredPurpose(operation: ?op)
+    }
+
+    rule DetectReusedPurposeCompatTarget using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::PurposeCompatibleWith(target_purpose: ?t1, original_purpose: ?o1, assessment: ?ass)
+        when forma::privacy::core::processing::PurposeCompatibleWith(target_purpose: ?t2, original_purpose: ?o2, assessment: ?ass)
+        where ?t1 != ?t2
+        derive positive AmbiguousReusedPurposeCompatAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedPurposeCompatOrigin using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::PurposeCompatibleWith(target_purpose: ?t1, original_purpose: ?o1, assessment: ?ass)
+        when forma::privacy::core::processing::PurposeCompatibleWith(target_purpose: ?t2, original_purpose: ?o2, assessment: ?ass)
+        where ?o1 != ?o2
+        derive positive AmbiguousReusedPurposeCompatAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorablePurposeCompatibility using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?target)
+        when forma::privacy::core::processing::PurposeCompatibleWith(target_purpose: ?target, original_purpose: ?orig, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsPurposeCompatibility(scope: ?sc)
+        derive positive OperationPurposeCompatibilityContradicted(operation: ?op, target_purpose: ?target, original_purpose: ?orig)
+    }
+
+    rule DetectInconclusivePurposeCompatibility using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?target)
+        when forma::privacy::core::processing::PurposeCompatibleWith(target_purpose: ?target, original_purpose: ?orig, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsPurposeCompatibility(scope: ?sc)
+        derive positive OperationPurposeCompatibilityContradicted(operation: ?op, target_purpose: ?target, original_purpose: ?orig)
+    }
+
+    rule DirectSamePurposeSatisfiesBoundForOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        derive positive OperationPurposeSatisfiesBoundPair(operation: ?op, target_purpose: ?p, bound_purpose: ?p)
+    }
+
+    rule CompatiblePurposePairSatisfiesBoundForOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?target)
+        when forma::privacy::core::processing::PurposeCompatibleWith(target_purpose: ?target, original_purpose: ?orig, assessment: ?a)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?a, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsPurposeCompatibility(scope: ?sc)
+        naf AmbiguousReusedPurposeCompatAssessment(assessment: ?a)
+        naf OperationPurposeCompatibilityContradicted(operation: ?op, target_purpose: ?target, original_purpose: ?orig)
+        derive positive OperationPurposeSatisfiesBoundPair(operation: ?op, target_purpose: ?target, bound_purpose: ?orig)
+    }
+
+    // Universal over all declared purposes of ?op (bundling a second incompatible
+    // purpose must still trigger PurposeCreepViolation), plus unpurposed processing.
+    rule DetectBundledIncompatiblePurposeCreep using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when EffectivePurposeBound(datum: ?d, purpose: ?orig)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?target)
+        naf DatumAnonymized(datum: ?d)
+        naf OperationPurposeSatisfiesBoundPair(operation: ?op, target_purpose: ?target, bound_purpose: ?orig)
+        derive positive PurposeCreepViolation(operation: ?op, datum: ?d, bound_purpose: ?orig)
+    }
+
+    rule DetectUnpurposedProcessingCreep using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when EffectivePurposeBound(datum: ?d, purpose: ?orig)
+        naf DatumAnonymized(datum: ?d)
+        naf OperationHasDeclaredPurpose(operation: ?op)
+        derive positive PurposeCreepViolation(operation: ?op, datum: ?d, bound_purpose: ?orig)
+    }
+
+    rule ProjectOperationHasPurposeCreep using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PurposeCreepViolation(operation: ?op, datum: ?d, bound_purpose: ?orig)
+        derive positive OperationHasPurposeCreep(operation: ?op)
+    }
+
+    export {
+        PrivacyLineageRulesContext,
+        AmbiguousReusedAnonymizationAssessment,
+        UnauthorizedCrossPartyAnonymization,
+        UnauthorizedCrossPartyReidentification,
+        AmbiguousReusedReidentificationAssessment,
+        AmbiguousReusedPurposeCompatAssessment,
+        PurposeCompatibilityContradicted,
+        OperationPurposeCompatibilityContradicted,
+        ReidentificationReassessmentRequired,
+        ReidentificationUncertaintyPreserved,
+        ReidentificationClaimRefuted,
+        DatumReidentificationConfirmed,
+        AnonymizationPrecautionarySuspended,
+        DatumReidentificationReopened,
+        DatumAnonymized,
+        TransitivelyDerivedDatum,
+        UnmaskedPrivacyLineage,
+        EffectivePersonalDatumSubject,
+        DatumHasEffectiveSubject,
+        DatumHasDirectSubjectClaim,
+        IsDerivedPersonalDatum,
+        HasUnmaskedSourceDatum,
+        UnmaskedLineageCycle,
+        DerivedDatumReachesCycle,
+        DirectDatumSubjectsClosed,
+        GroundedClosedUnmaskedRoot,
+        DerivedDatumHasGroundedClosedRoot,
+        DerivedDatumHasUnclosedRoot,
+        DerivedDatumHasUnclosedDirectSubjectsOnSelf,
+        DerivedDatumHasUnclosedAncestorSubjects,
+        DatumSubjectsClosed,
+        OperationHasUnattributedPersonalDatum,
+        OperationLacksSubjectAttribution,
+        OperationMissingDatumSubjectsClosure,
+        EffectiveDatumSensitivity,
+        AmbiguousReusedEmergentSensitivityAssessment,
+        UnauthorizedCrossPartyEmergentSensitivity,
+        EmergentSensitivityContradicted,
+        AdmittedEmergentSensitivity,
+        EffectivePurposeBound,
+        OperationPurposeSatisfiesBound,
+        PurposeSatisfiesBound,
+        OperationPurposeSatisfiesBoundPair,
+        OperationHasDeclaredPurpose,
+        PurposeCreepViolation,
+        OperationHasPurposeCreep,
+        GateTagIsAnonymization,
+        GateTagIsReidentification,
+        GateTagIsEmergentSensitivity,
+        GateTagIsPurposeCompatibility,
+        DetectReusedAnonymizationAssessment,
+        PropagateDatumEffectivePartyFromOperation,
+        PropagateDatumEffectivePartyFromProduction,
+        PropagateDatumEffectivePartyForwardLineage,
+        PropagateDatumEffectivePartyBackwardLineage,
+        DeriveAuthorityCompetentForAnonymizationViaSupervisory,
+        DeriveAuthorityCompetentForReidentificationViaSupervisory,
+        DeriveAuthorityCompetentForEmergentSensitivityViaSupervisory,
+        DetectMismatchedBoundAnonymizationAssessment,
+        DetectUnauthorizedCrossPartyAnonymization,
+        DetectUnfavorableAnonymizationContradiction,
+        DetectInconclusiveAnonymizationContradiction,
+        DetectUnauthorizedCrossPartyReidentification,
+        DetectReusedReidentificationAssessment,
+        ProjectSuspicionReassessment,
+        ProjectSuspicionPrecautionarySuspension,
+        DeriveConfirmedReidentification,
+        ProjectReidentificationReopened,
+        DeriveRefutedReidentification,
+        DeriveInconclusiveReidentification,
+        ProjectInconclusiveReassessment,
+        ProjectInconclusivePrecautionarySuspension,
+        ProjectAnonymizedDatum,
+        DeriveTransitiveLineageBase,
+        DeriveTransitiveLineageStep,
+        DeriveUnmaskedLineageBase,
+        DeriveUnmaskedLineageStep,
+        DirectSubjectAssociation,
+        PropagatedSubjectAssociation,
+        ProjectDatumHasEffectiveSubject,
+        ProjectDatumHasDirectSubjectClaim,
+        ProjectIsDerivedPersonalDatum,
+        ProjectHasUnmaskedSourceDatum,
+        DetectUnmaskedLineageCycle,
+        DetectDerivedDatumReachesCycle,
+        DeriveDirectDatumSubjectsClosed,
+        DeriveGroundedClosedUnmaskedRoot,
+        ProjectDerivedDatumHasGroundedClosedRoot,
+        DetectDerivedDatumUnclosedRoot,
+        DetectDerivedDatumUnclosedSelfDirectSubjects,
+        DetectDerivedDatumUnclosedAncestorSubjects,
+        ProjectRootDatumSubjectsClosed,
+        PropagateDatumSubjectsClosed,
+        DetectUnattributedPersonalDatum,
+        ProjectOperationLacksSubjectAttribution,
+        DetectOperationMissingDatumSubjectsClosure,
+        DirectDatumSensitivity,
+        PropagatedDatumSensitivity,
+        DetectReusedEmergentSensitivityAcrossData,
+        DetectReusedEmergentSensitivityAcrossCategories,
+        DetectMismatchedBoundEmergentSensitivity,
+        DetectUnauthorizedCrossPartyEmergentSensitivity,
+        DetectUnfavorableEmergentSensitivityContradiction,
+        DetectInconclusiveEmergentSensitivityContradiction,
+        DeriveAdmittedEmergentSensitivity,
+        DirectEmergentDatumSensitivity,
+        PropagatedEmergentDatumSensitivity,
+        DirectPurposeBound,
+        PropagatedPurposeBound,
+        ProjectOperationHasDeclaredPurpose,
+        DetectReusedPurposeCompatTarget,
+        DetectReusedPurposeCompatOrigin,
+        DetectUnfavorablePurposeCompatibility,
+        DetectInconclusivePurposeCompatibility,
+        DirectSamePurposeSatisfiesBoundForOp,
+        CompatiblePurposePairSatisfiesBoundForOp,
+        MarkAnonymizationAssessmentGate,
+        MarkReidentificationAssessmentGate,
+        MarkEmergentSensitivityAssessmentGate,
+        MarkPurposeCompatibilityAssessmentGate,
+        DetectBundledIncompatiblePurposeCreep,
+        DetectUnpurposedProcessingCreep,
+        ProjectOperationHasPurposeCreep
+    }
+}

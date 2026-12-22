@@ -1,0 +1,209 @@
+/// FormaPrivacy UK GDPR / Data Protection Act 2018 / Data (Use and Access) Act 2025 normative
+/// sources and tags:
+///   - UK GDPR & DPA 2018 baseline (Royal Assent 2018-05-23; digital child consent threshold 13, s. 9);
+///   - Data (Use and Access) Act 2025 (Royal Assent 2025-06-19; DP commencement SI 2026/82 eff. 2026-02-05):
+///       * Art. 6(1)(ea) & Annex 1 Recognised Legitimate Interests (bypassing Art. 6(1)(f) LIA balancing);
+///       * Arts. 22A-22D significant solely automated decision-making framework (no RLI + Art. 22C safeguards);
+///       * Sch. 7 Arts. 45A-45C adequacy regulations ("not materially lower" Data Protection Test).
+module forma::privacy::uk::gdpr::sources {
+    import std::world::time
+    import std::world::classification
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::diagnostics::admissibility
+
+    content UkGdprNormativeRegistry
+
+    type UkGdprSpecialCategoryExceptionKind
+    type UkGdprArt17ClauseKind
+    type UkGdprArt35TriggerKind
+    type UkDuaaRecognisedLegitimateInterestKind
+
+    assert claim uk_gdpr_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $UkGdprNormativeSource,
+        normative_revision: $UkGdprDpa2018Rev,
+        publication_time: $t_2018_05_23,
+        validity_interval: $interval_uk_gdpr_onward,
+        applicability_scope: $UkGdprTerritorialScopeArt3,
+        review_obligation: $UkDuaaPeriodicReview
+    ) { by : $UkGdprNormativeRegistry }
+
+    assert claim uk_duaa_2025_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $UkDuaa2025NormativeSource,
+        normative_revision: $UkDuaa2025Si2026_82Rev,
+        publication_time: $t_2025_06_19,
+        validity_interval: $interval_uk_duaa_2026_02_05_onward,
+        applicability_scope: $UkGdprTerritorialScopeArt3,
+        review_obligation: $UkDuaaPeriodicReview
+    ) { by : $UkGdprNormativeRegistry }
+
+    assert claim uk_adequacy_sch7_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $UkSch7AdequacyNormativeSource,
+        normative_revision: $UkDuaaSch7Si2026_82Rev,
+        publication_time: $t_2025_06_19,
+        validity_interval: $interval_uk_duaa_2026_02_05_onward,
+        applicability_scope: $UkGdprChapterVScope,
+        review_obligation: $UkDuaaPeriodicReview
+    ) { by : $UkGdprNormativeRegistry }
+
+    // Special category scheme & allowed categories (UK GDPR Art. 9(1))
+    relation UkGdprSpecialCategorySchemeTag {
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    assert claim uk_gdpr_special_scheme : UkGdprSpecialCategorySchemeTag(
+        scheme: $UkGdprSpecialCategoryScheme
+    ) { by : $UkGdprNormativeRegistry }
+
+    // Art. 6(1)(a)-(f) + DUAA Art. 6(1)(ea) allowed basis kinds
+    relation UkGdprArt6AllowedKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation UkGdprArt6RequiresRliKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation UkGdprArt6RequiresLiaKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    assert claim uk_gdpr_art6_consent_marker : forma::privacy::core::basis::BasisKindIsConsent(
+        kind: $UkGdprArt6aConsent
+    ) { by : $UkGdprNormativeRegistry }
+
+    assert claim uk_a6a : UkGdprArt6AllowedKind(kind: $UkGdprArt6aConsent) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a6b : UkGdprArt6AllowedKind(kind: $UkGdprArt6bContract) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a6c : UkGdprArt6AllowedKind(kind: $UkGdprArt6cLegalObligation) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a6d : UkGdprArt6AllowedKind(kind: $UkGdprArt6dVitalInterests) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a6e : UkGdprArt6AllowedKind(kind: $UkGdprArt6ePublicTask) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a6ea : UkGdprArt6AllowedKind(kind: $UkGdprArt6eaRecognisedLegitimateInterest) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a6f : UkGdprArt6AllowedKind(kind: $UkGdprArt6fLegitimateInterests) { by : $UkGdprNormativeRegistry }
+
+    assert claim uk_a6ea_rli_tag : UkGdprArt6RequiresRliKind(kind: $UkGdprArt6eaRecognisedLegitimateInterest) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a6f_lia_tag : UkGdprArt6RequiresLiaKind(kind: $UkGdprArt6fLegitimateInterests) { by : $UkGdprNormativeRegistry }
+
+    // DUAA 2025 Annex 1 enumerated Recognised Legitimate Interests (Art. 6(1)(ea))
+    relation UkDuaaAllowedRliKind {
+        role rli_kind: UkDuaaRecognisedLegitimateInterestKind
+    }
+
+    assert claim uk_rli_natsec : UkDuaaAllowedRliKind(rli_kind: $UkDuaaRliNationalSecurityDefence) { by : $UkGdprNormativeRegistry }
+    assert claim uk_rli_emerg : UkDuaaAllowedRliKind(rli_kind: $UkDuaaRliEmergencies) { by : $UkGdprNormativeRegistry }
+    assert claim uk_rli_crime : UkDuaaAllowedRliKind(rli_kind: $UkDuaaRliCrimeDetectionPrevention) { by : $UkGdprNormativeRegistry }
+    assert claim uk_rli_safeg : UkDuaaAllowedRliKind(rli_kind: $UkDuaaRliSafeguardingVulnerable) { by : $UkGdprNormativeRegistry }
+    assert claim uk_rli_democ : UkDuaaAllowedRliKind(rli_kind: $UkDuaaRliDemocraticEngagement) { by : $UkGdprNormativeRegistry }
+    assert claim uk_rli_pubreq : UkDuaaAllowedRliKind(rli_kind: $UkDuaaRliPublicBodyRequest) { by : $UkGdprNormativeRegistry }
+
+    // UK GDPR Art. 9(2)(a)-(j) allowed exception kinds
+    relation UkGdprArt9AllowedExceptionKind {
+        role exception_kind: UkGdprSpecialCategoryExceptionKind
+    }
+
+    relation UkGdprArt9ExplicitConsentKindTag {
+        role exception_kind: UkGdprSpecialCategoryExceptionKind
+    }
+
+    assert claim uk_a9a : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9ExplicitConsent) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9a_tag : UkGdprArt9ExplicitConsentKindTag(exception_kind: $UkGdprArt9ExplicitConsent) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9b : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9EmploymentSocialProtection) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9c : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9VitalInterests) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9d : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9NonProfit) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9e : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9PublicBySubject) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9f : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9LegalClaims) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9g : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9SubstantialPublicInterest) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9h : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9HealthSocialCare) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9i : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9PublicHealth) { by : $UkGdprNormativeRegistry }
+    assert claim uk_a9j : UkGdprArt9AllowedExceptionKind(exception_kind: $UkGdprArt9ArchivingResearchStats) { by : $UkGdprNormativeRegistry }
+
+    // Adequacy regulations tags (UK GDPR Art. 45 / DUAA Sch. 7 Arts. 45A-45C)
+    relation UkAdequacyRegulationInstrumentTag {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+    }
+
+    assert claim uk_adeq_eu_tag : UkAdequacyRegulationInstrumentTag(
+        instrument: $UkAdequacyEaEeaBridge
+    ) { by : $UkGdprNormativeRegistry }
+
+    assert claim uk_adeq_eu_src : forma::privacy::core::disclosure::AdequacyInstrumentSource(
+        instrument: $UkAdequacyEaEeaBridge,
+        source: $UkGdprNormativeSource
+    ) { by : $UkGdprNormativeRegistry }
+
+    assert claim uk_adeq_sch7_tag : UkAdequacyRegulationInstrumentTag(
+        instrument: $UkAdequacySchedule7Instrument
+    ) { by : $UkGdprNormativeRegistry }
+
+    assert claim uk_adeq_sch7_src : forma::privacy::core::disclosure::AdequacyInstrumentSource(
+        instrument: $UkAdequacySchedule7Instrument,
+        source: $UkSch7AdequacyNormativeSource
+    ) { by : $UkGdprNormativeRegistry }
+
+    // Situated UK diagnostic deficiency markers
+    relation UkGdprDeficiencyArt6IneligibleKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation UkGdprDeficiencyChildParentalMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation UkGdprDeficiencyArt9ExceptionMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation UkGdprDeficiencyRliNotEnumeratedKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation UkGdprDeficiencyRliAdmProhibitedKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation UkGdprDeficiencyLiaBalancingMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation UkGdprDeficiencyAdmSafeguardsOrRestrictionKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+
+    assert claim uk_def_art6 : UkGdprDeficiencyArt6IneligibleKind(
+        kind: $DeficiencyUkGdprBasisNotArt6
+    ) { by : $UkGdprNormativeRegistry }
+    assert claim uk_def_child : UkGdprDeficiencyChildParentalMissingKind(
+        kind: $DeficiencyUkGdprChildParentalConsentMissing
+    ) { by : $UkGdprNormativeRegistry }
+    assert claim uk_def_art9 : UkGdprDeficiencyArt9ExceptionMissingKind(
+        kind: $DeficiencyUkGdprArt9ExceptionMissing
+    ) { by : $UkGdprNormativeRegistry }
+    assert claim uk_def_rli_bad : UkGdprDeficiencyRliNotEnumeratedKind(
+        kind: $DeficiencyUkDuaaRliNotEnumerated
+    ) { by : $UkGdprNormativeRegistry }
+    assert claim uk_def_rli_adm : UkGdprDeficiencyRliAdmProhibitedKind(
+        kind: $DeficiencyUkDuaaRliAdmProhibited
+    ) { by : $UkGdprNormativeRegistry }
+    assert claim uk_def_lia : UkGdprDeficiencyLiaBalancingMissingKind(
+        kind: $DeficiencyUkGdprLiaBalancingMissing
+    ) { by : $UkGdprNormativeRegistry }
+    assert claim uk_def_adm : UkGdprDeficiencyAdmSafeguardsOrRestrictionKind(
+        kind: $DeficiencyUkDuaaAdmSafeguardsOrRestrictionMissing
+    ) { by : $UkGdprNormativeRegistry }
+
+    export {
+        UkGdprNormativeRegistry,
+        UkGdprSpecialCategoryExceptionKind,
+        UkGdprArt17ClauseKind,
+        UkGdprArt35TriggerKind,
+        UkDuaaRecognisedLegitimateInterestKind,
+        UkGdprSpecialCategorySchemeTag,
+        UkGdprArt6AllowedKind,
+        UkGdprArt6RequiresRliKind,
+        UkGdprArt6RequiresLiaKind,
+        UkDuaaAllowedRliKind,
+        UkGdprArt9AllowedExceptionKind,
+        UkGdprArt9ExplicitConsentKindTag,
+        UkAdequacyRegulationInstrumentTag,
+        UkGdprDeficiencyArt6IneligibleKind,
+        UkGdprDeficiencyChildParentalMissingKind,
+        UkGdprDeficiencyArt9ExceptionMissingKind,
+        UkGdprDeficiencyRliNotEnumeratedKind,
+        UkGdprDeficiencyRliAdmProhibitedKind,
+        UkGdprDeficiencyLiaBalancingMissingKind,
+        UkGdprDeficiencyAdmSafeguardsOrRestrictionKind
+    }
+}

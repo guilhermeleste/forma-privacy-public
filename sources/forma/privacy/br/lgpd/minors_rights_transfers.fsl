@@ -1,0 +1,749 @@
+/// FormaPrivacy BR LGPD: special statutory regimes — Art. 14 (children vs. adolescents, universal
+/// controller-situated & target-unique best-interest without contradiction, Art. 14 § 1 parental
+/// representation, § 3 emergency exception, FP-R01), Art. 16 (closed numerus clausus I-IV + temporal
+/// validity + inciso IV anonymization), Arts. 18 & 20, Art. 33, and Arts. 37, 41 & 48.
+module forma::privacy::br::lgpd::minors_rights_transfers {
+    import std::world::party
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::br::lgpd::sources
+
+    content LgpdSpecialRegimesContext
+
+    type BestInterestAssessment specializes std::world::observation::Assessment
+    type LgpdArt16ClauseKind
+    type PriorInternationalTransferNotice
+
+    subtype BestInterestAssessment <: std::world::observation::Assessment
+
+    // Art. 14 — Children (< 12 years, ECA Art. 2) and Adolescents (12-18 years)
+    relation ChildDataSubject {
+        role subject: std::world::party::Party
+    }
+
+    relation AdolescentDataSubject {
+        role subject: std::world::party::Party
+    }
+
+    relation MinorDataSubject {
+        role subject: std::world::party::Party
+    }
+
+    relation MinorBestInterestAssessed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role assessment: BestInterestAssessment
+    }
+
+    relation AmbiguousReusedMinorAssessment {
+        role assessment: BestInterestAssessment
+        premise_origin : $consequence_only
+    }
+
+    relation MinorBestInterestContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation MinorBestInterestValidAtOpTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: BestInterestAssessment
+        premise_origin : $consequence_only
+    }
+
+    relation MinorBestInterestExpiredAtOpTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: BestInterestAssessment
+        premise_origin : $consequence_only
+    }
+
+    relation ParentalConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        role guardian: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role recorded_at: std::world::time::Instant
+    }
+
+    relation LgpdArt14Par3EmergencyContactException {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+    }
+
+    relation LgpdMinorBestInterestCovered {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasUncoveredMinor {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdChildParentalConsentCoversPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdChildParentalConsentMissingPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdChildParentalConsentSatisfied {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasChildConsentViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Art. 16 — Closed numerus clausus (incisos I-IV)
+    relation LgpdArt16StandardClauseKind {
+        role kind: LgpdArt16ClauseKind
+    }
+
+    relation LgpdArt16AnonymizedExclusiveClauseKind {
+        role kind: LgpdArt16ClauseKind
+    }
+
+    relation LgpdArt16ExceptionKind {
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        role clause: forma::privacy::core::lifecycle::RetentionRule
+        role kind: LgpdArt16ClauseKind
+    }
+
+    // Arts. 18 & 20 — Subject rights & automated-decision review
+    relation AutomatedDecisionReviewRequest {
+        role request: forma::privacy::core::lifecycle::SubjectRightRequest
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role requested_at: std::world::time::Instant
+    }
+
+    // Art. 33 — International transfer pathways vs. direct collection (Res. 19/2024 Arts. 3 & 6)
+    relation LgpdArt33Adequacy {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt33SpecificContractualClauses {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedTransferClauseAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation TransferSpecificClausesContradicted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt33StandardClauses {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt33GlobalCorporateRules {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt33SpecificConsent {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role prior_notice: PriorInternationalTransferNotice
+    }
+
+    relation LgpdArt33SpecificConsentCoversSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt33SpecificConsentUncoveredSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdTransferMechanismEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdDirectInternationalCollectionScope {
+        role collection: forma::privacy::core::disclosure::InternationalCollection
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Arts. 37, 41 (Lei 15.352/2026) & 48 — Proper ontological separation (J-08)
+    relation ProcessingOperationRecord {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role recorded_at: std::world::time::Instant
+    }
+
+    relation LgpdDpoAppointed {
+        role controller: std::world::party::Party
+        role officer: std::world::party::Party
+        role designation_act: forma::privacy::core::disclosure::OfficerDesignationAct
+    }
+
+    relation LgpdDpoContactPublished {
+        role controller: std::world::party::Party
+        role officer: std::world::party::Party
+        role contact_channel: forma::privacy::core::disclosure::PublishedContactChannel
+    }
+
+    relation LgpdIncidentCommunicationRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role knowledge_time: std::world::time::Instant
+        role assessment: forma::privacy::core::lifecycle::IncidentRiskAssessment
+        premise_origin : $consequence_only
+    }
+
+    // Closed Art. 16 numerus clausus (I-IV).
+    assert claim art16_k_i : LgpdArt16StandardClauseKind(
+        kind: $LgpdArt16I_LegalRegulatoryObligation
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim art16_k_ii : LgpdArt16StandardClauseKind(
+        kind: $LgpdArt16II_ResearchBodyStudy
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim art16_k_iii : LgpdArt16StandardClauseKind(
+        kind: $LgpdArt16III_ThirdPartyTransfer
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim art16_k_iv : LgpdArt16AnonymizedExclusiveClauseKind(
+        kind: $LgpdArt16IV_ExclusiveControllerAnonymized
+    ) { by : $LgpdNormativeRegistry }
+
+    // Art. 14 + FP-R01: Child and Adolescent specialize MinorDataSubject; universal best-interest
+    // requires controller-situated authority in $ScopeMinorBestInterest, target uniqueness, and
+    // zero contradictory unfavorable/inconclusive assessments.
+    rule DeriveMinorFromChild using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ChildDataSubject(subject: ?child)
+        derive positive MinorDataSubject(subject: ?child)
+    }
+
+    rule DeriveMinorFromAdolescent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AdolescentDataSubject(subject: ?adol)
+        derive positive MinorDataSubject(subject: ?adol)
+    }
+
+    rule DetectReusedMinorAssessmentAcrossOps using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when MinorBestInterestAssessed(operation: ?op1, subject: ?s1, assessment: ?ass)
+        when MinorBestInterestAssessed(operation: ?op2, subject: ?s2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedMinorAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedMinorAssessmentAcrossSubjects using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when MinorBestInterestAssessed(operation: ?op1, subject: ?s1, assessment: ?ass)
+        when MinorBestInterestAssessed(operation: ?op2, subject: ?s2, assessment: ?ass)
+        where ?s1 != ?s2
+        derive positive AmbiguousReusedMinorAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundMinorAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when MinorBestInterestAssessed(operation: ?op, subject: ?s, assessment: ?ass)
+        where ?op != ?t_bound
+        derive positive AmbiguousReusedMinorAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableMinorBestInterest using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsMinorBestInterest(scope: ?sc)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when MinorBestInterestAssessed(operation: ?op, subject: ?minor, assessment: ?ass)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        derive positive MinorBestInterestContradicted(operation: ?op, minor_subject: ?minor)
+    }
+
+    rule DetectInconclusiveMinorBestInterest using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsMinorBestInterest(scope: ?sc)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when MinorBestInterestAssessed(operation: ?op, subject: ?minor, assessment: ?ass)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        derive positive MinorBestInterestContradicted(operation: ?op, minor_subject: ?minor)
+    }
+
+    rule DeriveMinorBestInterestValidAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when MinorBestInterestAssessed(operation: ?op, subject: ?minor, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive MinorBestInterestValidAtOpTime(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectMinorBestInterestExpiredAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when MinorBestInterestAssessed(operation: ?op, subject: ?minor, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        naf MinorBestInterestValidAtOpTime(operation: ?op, assessment: ?ass)
+        derive positive MinorBestInterestExpiredAtOpTime(operation: ?op, assessment: ?ass)
+    }
+
+    rule DeriveLgpdMinorBestInterestCovered using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsMinorBestInterest(scope: ?sc)
+        when MinorDataSubject(subject: ?minor)
+        when MinorBestInterestAssessed(operation: ?op, subject: ?minor, assessment: ?ass)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?minor)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        naf AmbiguousReusedMinorAssessment(assessment: ?ass)
+        naf MinorBestInterestExpiredAtOpTime(operation: ?op, assessment: ?ass)
+        naf MinorBestInterestContradicted(operation: ?op, minor_subject: ?minor)
+        derive positive LgpdMinorBestInterestCovered(operation: ?op, minor_subject: ?minor)
+    }
+
+    rule DetectLgpdUncoveredMinor using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?minor)
+        when MinorDataSubject(subject: ?minor)
+        naf LgpdMinorBestInterestCovered(operation: ?op, minor_subject: ?minor)
+        derive positive LgpdOperationHasUncoveredMinor(operation: ?op)
+    }
+
+    rule SatisfyChildConsentViaRepresentative using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ChildDataSubject(subject: ?child)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when ParentalConsentRecorded(
+            operation: ?op,
+            minor_subject: ?child,
+            guardian: ?g,
+            representation_authority: ?ra,
+            consent: ?c,
+            recorded_at: ?gt
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?g,
+            subject: ?child,
+            representation_authority: ?ra
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c,
+            grantor: ?g,
+            subject: ?child,
+            basis: ?b,
+            purpose: ?p,
+            operation: ?op,
+            evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c,
+            subject: ?child,
+            operation: ?op,
+            evaluated_at: ?et
+        )
+        derive positive LgpdChildParentalConsentCoversPurpose(
+            operation: ?op,
+            child_subject: ?child,
+            basis: ?b,
+            purpose: ?p
+        )
+    }
+
+    rule SatisfyChildConsentViaArt14Par3Exception using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ChildDataSubject(subject: ?child)
+        when LgpdArt14Par3EmergencyContactException(operation: ?op, child_subject: ?child)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::core::basis::BasisKindIsConsent(kind: ?k)
+        derive positive LgpdChildParentalConsentCoversPurpose(
+            operation: ?op,
+            child_subject: ?child,
+            basis: ?b,
+            purpose: ?p
+        )
+    }
+
+    rule DetectChildConsentMissingPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when ChildDataSubject(subject: ?child)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::core::basis::BasisKindIsConsent(kind: ?k)
+        when LgpdChildParentalConsentCoversPurpose(operation: ?op, child_subject: ?child, basis: ?b, purpose: ?any_p)
+        naf LgpdChildParentalConsentCoversPurpose(operation: ?op, child_subject: ?child, basis: ?b, purpose: ?p)
+        derive positive LgpdChildParentalConsentMissingPurpose(operation: ?op, child_subject: ?child, basis: ?b)
+    }
+
+    rule DeriveLgpdChildParentalConsentSatisfied using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdChildParentalConsentCoversPurpose(operation: ?op, child_subject: ?child, basis: ?b, purpose: ?p)
+        naf LgpdChildParentalConsentMissingPurpose(operation: ?op, child_subject: ?child, basis: ?b)
+        derive positive LgpdChildParentalConsentSatisfied(
+            operation: ?op,
+            child_subject: ?child,
+            basis: ?b
+        )
+    }
+
+    rule DetectChildConsentWithoutParentalRepresentation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?child)
+        when ChildDataSubject(subject: ?child)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::core::basis::BasisKindIsConsent(kind: ?k)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?any_subj,
+            consent: ?c,
+            basis: ?b
+        )
+        naf LgpdChildParentalConsentSatisfied(operation: ?op, child_subject: ?child, basis: ?b)
+        derive positive LgpdOperationHasChildConsentViolation(operation: ?op, basis: ?b)
+    }
+
+    // Art. 16 feeds temporally checked RetentionExceptionBoundToRule (inciso IV requires DatumAnonymized).
+    rule Art16StandardBindsRetentionRule using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::RetentionDurationForDatum(rule: ?clause, datum: ?d, duration: ?dur)
+        when LgpdArt16ExceptionKind(exception: ?exc, clause: ?clause, kind: ?k)
+        when LgpdArt16StandardClauseKind(kind: ?k)
+        derive positive forma::privacy::rules::lifecycle_governance::RetentionExceptionBoundToRule(
+            exception: ?exc,
+            rule: ?clause
+        )
+    }
+
+    rule Art16IncisoIVBindsAnonymizedRetentionRule using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::RetentionDurationForDatum(rule: ?clause, datum: ?d, duration: ?dur)
+        when LgpdArt16ExceptionKind(exception: ?exc, clause: ?clause, kind: ?k)
+        when LgpdArt16AnonymizedExclusiveClauseKind(kind: ?k)
+        when forma::privacy::rules::lineage_continuity::DatumAnonymized(datum: ?d)
+        derive positive forma::privacy::rules::lifecycle_governance::RetentionExceptionBoundToRule(
+            exception: ?exc,
+            rule: ?clause
+        )
+    }
+
+    // Art. 33 modular mechanism pathways (TransferMechanismEstablished != TransferOperationAuthorized).
+    rule DeriveArt33MechanismFromAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33Adequacy(transfer: ?tr, instrument: ?inst)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive LgpdTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DetectReusedTransferClauseAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33SpecificContractualClauses(transfer: ?tr1, mechanism: ?m1, assessment: ?ass)
+        when LgpdArt33SpecificContractualClauses(transfer: ?tr2, mechanism: ?m2, assessment: ?ass)
+        where ?tr1 != ?tr2
+        derive positive AmbiguousReusedTransferClauseAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableTransferClauses using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33SpecificContractualClauses(transfer: ?tr, mechanism: ?mech, assessment: ?ass)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        derive positive TransferSpecificClausesContradicted(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DetectInconclusiveTransferClauses using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33SpecificContractualClauses(transfer: ?tr, mechanism: ?mech, assessment: ?ass)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        derive positive TransferSpecificClausesContradicted(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DeriveArt33MechanismFromSpecificClauses using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33SpecificContractualClauses(transfer: ?tr, mechanism: ?mech, assessment: ?ass)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        naf AmbiguousReusedTransferClauseAssessment(assessment: ?ass)
+        naf TransferSpecificClausesContradicted(transfer: ?tr, mechanism: ?mech)
+        derive positive LgpdTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveArt33MechanismFromClauses using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33StandardClauses(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive LgpdTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveArt33MechanismFromGcr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33GlobalCorporateRules(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive LgpdTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveArt33SpecificConsentCoversSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33SpecificConsent(
+            transfer: ?tr,
+            subject: ?subj,
+            consent: ?c,
+            prior_notice: ?notice
+        )
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj,
+            consent: ?c,
+            basis: ?b
+        )
+        when forma::privacy::rules::lifecycle_governance::TransferConsentGrantedByTransferTime(
+            transfer: ?tr,
+            consent: ?c,
+            subject: ?subj,
+            basis: ?b
+        )
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentInvalidAtTransferTime(
+            transfer: ?tr,
+            consent: ?c,
+            subject: ?subj
+        )
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentBasisInvalidAtTransferTime(
+            transfer: ?tr,
+            operation: ?op,
+            basis: ?b
+        )
+        derive positive LgpdArt33SpecificConsentCoversSubject(transfer: ?tr, subject: ?subj)
+    }
+
+    rule DetectArt33SpecificConsentUncoveredSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        naf LgpdArt33SpecificConsentCoversSubject(transfer: ?tr, subject: ?subj)
+        derive positive LgpdArt33SpecificConsentUncoveredSubject(transfer: ?tr)
+    }
+
+    rule DeriveArt33MechanismFromSpecificConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        when forma::privacy::core::foundation::UniverseIsOperationSubjects(universe: ?us)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?us)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        when LgpdArt33SpecificConsentCoversSubject(transfer: ?tr, subject: ?subj)
+        naf LgpdArt33SpecificConsentUncoveredSubject(transfer: ?tr)
+        derive positive LgpdTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule ProjectDirectInternationalCollectionScope using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::DirectInternationalCollectionForOperation(
+            collection: ?col,
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj
+        )
+        derive positive LgpdDirectInternationalCollectionScope(collection: ?col, operation: ?op)
+    }
+
+    rule DeriveLgpdIncidentNotice using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::IncidentRequiresNotification(
+            incident: ?inc,
+            knowledge_time: ?kt,
+            assessment: ?ass
+        )
+        derive positive LgpdIncidentCommunicationRequired(incident: ?inc, knowledge_time: ?kt, assessment: ?ass)
+    }
+
+    relation GateTagIsMinorBestInterest {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsLgpdTransferClause {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_minor_bi : GateTagIsMinorBestInterest(
+        gate_tag: $GateMinorBestInterest
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_lgpd_transfer_clause : GateTagIsLgpdTransferClause(
+        gate_tag: $GateLgpdTransferClause
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkMinorBestInterestAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when MinorBestInterestAssessed(operation: ?op, subject: ?subj, assessment: ?ass)
+        when GateTagIsMinorBestInterest(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkLgpdTransferClauseAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt33SpecificContractualClauses(transfer: ?tr, mechanism: ?mech, assessment: ?ass)
+        when GateTagIsLgpdTransferClause(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    policy LgpdTransferMechanismPolicy using LgpdSpecialRegimesContext {
+        clause allow {
+            where $lgpd_transfer_mechanism
+            note: "evaluates solely whether an Art. 33 transfer mechanism is established for the target transfer (does not substitute full operation admissibility)"
+        }
+    }
+
+    infer CheckLgpdTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdTransferMechanismEstablished(transfer: $transfer)
+    }
+
+    authorize AuthorizeLgpdTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using LgpdTransferMechanismPolicy {
+        authority : LgpdSpecialRegimesContext
+        lgpd_transfer_mechanism : CheckLgpdTransferMechanism(transfer: $transfer)
+    }
+
+    export {
+        LgpdSpecialRegimesContext,
+        BestInterestAssessment,
+        LgpdArt16ClauseKind,
+        PriorInternationalTransferNotice,
+        ChildDataSubject,
+        AdolescentDataSubject,
+        MinorDataSubject,
+        MinorBestInterestAssessed,
+        AmbiguousReusedMinorAssessment,
+        MinorBestInterestContradicted,
+        MinorBestInterestValidAtOpTime,
+        MinorBestInterestExpiredAtOpTime,
+        ParentalConsentRecorded,
+        LgpdArt14Par3EmergencyContactException,
+        LgpdMinorBestInterestCovered,
+        LgpdOperationHasUncoveredMinor,
+        LgpdChildParentalConsentCoversPurpose,
+        LgpdChildParentalConsentMissingPurpose,
+        LgpdChildParentalConsentSatisfied,
+        LgpdOperationHasChildConsentViolation,
+        LgpdArt16StandardClauseKind,
+        LgpdArt16AnonymizedExclusiveClauseKind,
+        LgpdArt16ExceptionKind,
+        AutomatedDecisionReviewRequest,
+        LgpdArt33Adequacy,
+        LgpdArt33SpecificContractualClauses,
+        AmbiguousReusedTransferClauseAssessment,
+        TransferSpecificClausesContradicted,
+        LgpdArt33StandardClauses,
+        LgpdArt33GlobalCorporateRules,
+        LgpdArt33SpecificConsent,
+        LgpdArt33SpecificConsentCoversSubject,
+        LgpdArt33SpecificConsentUncoveredSubject,
+        LgpdTransferMechanismEstablished,
+        LgpdDirectInternationalCollectionScope,
+        ProcessingOperationRecord,
+        LgpdDpoAppointed,
+        LgpdDpoContactPublished,
+        LgpdIncidentCommunicationRequired,
+        DeriveMinorFromChild,
+        DeriveMinorFromAdolescent,
+        DetectReusedMinorAssessmentAcrossOps,
+        DetectReusedMinorAssessmentAcrossSubjects,
+        DetectMismatchedBoundMinorAssessment,
+        DetectUnfavorableMinorBestInterest,
+        DetectInconclusiveMinorBestInterest,
+        DeriveMinorBestInterestValidAtOpTime,
+        DetectMinorBestInterestExpiredAtOpTime,
+        DeriveLgpdMinorBestInterestCovered,
+        DetectLgpdUncoveredMinor,
+        SatisfyChildConsentViaRepresentative,
+        SatisfyChildConsentViaArt14Par3Exception,
+        DetectChildConsentMissingPurpose,
+        DeriveLgpdChildParentalConsentSatisfied,
+        DetectChildConsentWithoutParentalRepresentation,
+        Art16StandardBindsRetentionRule,
+        Art16IncisoIVBindsAnonymizedRetentionRule,
+        DeriveArt33MechanismFromAdequacy,
+        DetectReusedTransferClauseAssessment,
+        DetectUnfavorableTransferClauses,
+        DetectInconclusiveTransferClauses,
+        DeriveArt33MechanismFromSpecificClauses,
+        DeriveArt33MechanismFromClauses,
+        DeriveArt33MechanismFromGcr,
+        DeriveArt33SpecificConsentCoversSubject,
+        DetectArt33SpecificConsentUncoveredSubject,
+        DeriveArt33MechanismFromSpecificConsent,
+        ProjectDirectInternationalCollectionScope,
+        DeriveLgpdIncidentNotice,
+        GateTagIsMinorBestInterest,
+        GateTagIsLgpdTransferClause,
+        MarkMinorBestInterestAssessmentGate,
+        MarkLgpdTransferClauseAssessmentGate,
+        LgpdTransferMechanismPolicy,
+        CheckLgpdTransferMechanism,
+        AuthorizeLgpdTransferMechanism
+    }
+}

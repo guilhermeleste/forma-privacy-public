@@ -1,0 +1,243 @@
+/// FormaPrivacy BR LGPD obligations specialization:
+///   - Arts. 10 § 3 and 38: non-automatic RIPD strictly distinguishing risk triggers
+///     (LgpdRipdRiskTriggerDetected) and governance recommendations (LgpdRipdRecommended)
+///     from supervisory authority request (LgpdRipdRequestedByAuthority);
+///   - Art. 18 § 6: immediate downstream communication to agents with shared use, subject
+///     to admitted excuses of proven impossibility ($LgpdArt18Par6ProvenImpossibility) or
+///     disproportionate effort ($LgpdArt18Par6DisproportionateEffort).
+module forma::privacy::br::lgpd::obligations {
+    import std::world::party
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::impact::erasure
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+
+    content LgpdObligationsContext
+
+    // Canonical LGPD Art. 18 § 6 excuses & RIPD risk trigger markers
+    relation LgpdArt18Par6ExcuseKindAllowed {
+        role excuse_kind: forma::privacy::obligations::lifecycle::NotificationExcuseKind
+    }
+
+    relation LgpdRipdRiskTriggerMarker {
+        role factor: forma::privacy::obligations::lifecycle::ImpactRiskFactor
+    }
+
+    assert claim lgpd_art18_impossibility : LgpdArt18Par6ExcuseKindAllowed(
+        excuse_kind: $LgpdArt18Par6ProvenImpossibility
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim lgpd_art18_disproportionate : LgpdArt18Par6ExcuseKindAllowed(
+        excuse_kind: $LgpdArt18Par6DisproportionateEffort
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim lgpd_ripd_trig_li : LgpdRipdRiskTriggerMarker(
+        factor: $LgpdRipdTriggerLegitimateInterestHighRisk
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim lgpd_ripd_trig_sens : LgpdRipdRiskTriggerMarker(
+        factor: $LgpdRipdTriggerSensitiveAtScale
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim lgpd_ripd_trig_minors : LgpdRipdRiskTriggerMarker(
+        factor: $LgpdRipdTriggerMinorsAtScale
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim lgpd_ripd_trig_prof : LgpdRipdRiskTriggerMarker(
+        factor: $LgpdRipdTriggerAutomatedProfiling
+    ) { by : $LgpdNormativeRegistry }
+
+    // Derived LGPD obligations (all consequence_only)
+    relation LgpdArt18Par6ExcuseEstablished {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt18Par6CommunicationCandidate {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt18Par6CommunicationRequired {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdRipdRiskTriggerDetected {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role factor: forma::privacy::obligations::lifecycle::ImpactRiskFactor
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdRipdRecommended {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdRipdRequestedByAuthority {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role authority: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // Art. 11 § 1 (emergent sensitivity on processed datum) & Art. 42 § 1 I (processor acting outside controller instructions)
+    relation LgpdArt11Par1EmergentSensitiveOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdProcessorDeFactoControllerExposure {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role processor: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // Art. 18 § 6 rules
+    rule DeriveLgpdArt18Par6Excuse using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::DownstreamNotificationExcuseAdmitted(
+            request: ?req, datum: ?d, recipient: ?rec, excuse_kind: ?ek
+        )
+        when LgpdArt18Par6ExcuseKindAllowed(excuse_kind: ?ek)
+        derive positive LgpdArt18Par6ExcuseEstablished(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    rule DeriveLgpdArt18Par6Candidate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::ErasureObligationEstablished(request: ?req, datum: ?d)
+        when forma::privacy::impact::erasure::DownstreamRecipientNotificationCandidate(
+            request: ?req, datum: ?d, recipient: ?rec, transfer: ?tr
+        )
+        derive positive LgpdArt18Par6CommunicationCandidate(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    rule DeriveLgpdArt18Par6CommunicationRequired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt18Par6CommunicationCandidate(request: ?req, datum: ?d, recipient: ?rec)
+        naf LgpdArt18Par6ExcuseEstablished(request: ?req, datum: ?d, recipient: ?rec)
+        derive positive LgpdArt18Par6CommunicationRequired(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    // Arts. 10 § 3 & 38 non-automatic RIPD rules (NEVER auto-derives ImpactAssessmentLegallyRequired)
+    rule DeriveLgpdRipdRiskTrigger using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::ImpactAssessmentRiskTriggerDetected(operation: ?op, factor: ?f)
+        when LgpdRipdRiskTriggerMarker(factor: ?f)
+        derive positive LgpdRipdRiskTriggerDetected(operation: ?op, factor: ?f)
+    }
+
+    rule DeriveLgpdRipdRecommended using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdRipdRiskTriggerDetected(operation: ?op, factor: ?f)
+        derive positive LgpdRipdRecommended(operation: ?op)
+    }
+
+    rule DeriveLgpdRipdRequestedByAuthority using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::ImpactAssessmentRequestedByAuthority(operation: ?op, authority: ?auth)
+        derive positive LgpdRipdRequestedByAuthority(operation: ?op, authority: ?auth)
+    }
+
+    rule DeriveLgpdArt11Par1EmergentSensitiveOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::AdmittedEmergentSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when forma::privacy::br::lgpd::legal_bases::LgpdSensitiveSchemeTag(scheme: ?sch)
+        naf forma::privacy::rules::lineage_continuity::DatumAnonymized(datum: ?d)
+        derive positive LgpdArt11Par1EmergentSensitiveOperation(operation: ?op, datum: ?d, category: ?cat)
+    }
+
+    rule DeriveLgpdProcessorDeFactoFromDeviation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::processor_governance::ProcessorInstructionDeviation(operation: ?op, processor: ?proc, purpose: ?p)
+        derive positive LgpdProcessorDeFactoControllerExposure(operation: ?op, processor: ?proc)
+    }
+
+    rule DeriveLgpdProcessorDeFactoFromSubprocessor using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::processor_governance::UnauthorizedSubprocessorEngagement(operation: ?op, processor: ?proc, subprocessor: ?sub)
+        derive positive LgpdProcessorDeFactoControllerExposure(operation: ?op, processor: ?proc)
+    }
+
+    // Amendment 51 policies & reusable parameterized gates
+    policy LgpdArt18Par6CommunicationPolicy using LgpdObligationsContext {
+        clause allow {
+            where $art18_par6_comm_required
+            note: "LGPD Art. 18 § 6 immediate communication to shared recipients is required unless proven impossibility or disproportionate effort is admitted"
+        }
+    }
+
+    policy LgpdRipdAuthorityRequestPolicy using LgpdObligationsContext {
+        clause allow {
+            where $ripd_requested_by_authority
+            note: "LGPD Art. 38 RIPD duty triggered by competent supervisory authority request"
+        }
+    }
+
+    infer CheckLgpdArt18Par6CommunicationRequired($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdArt18Par6CommunicationRequired(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    infer CheckLgpdRipdRecommended($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdRipdRecommended(operation: $op)
+    }
+
+    infer CheckLgpdRipdRequestedByAuthority($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdRipdRequestedByAuthority(operation: $op, authority: ?auth)
+    }
+
+    infer CheckLgpdArt11Par1EmergentSensitiveOperation($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdArt11Par1EmergentSensitiveOperation(operation: $op, datum: ?d, category: ?cat)
+    }
+
+    infer CheckLgpdProcessorDeFactoExposure($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdProcessorDeFactoControllerExposure(operation: $op, processor: ?proc)
+    }
+
+    authorize AuthorizeLgpdArt18Par6CommunicationRequired($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using LgpdArt18Par6CommunicationPolicy {
+        authority : LgpdObligationsContext
+        art18_par6_comm_required : CheckLgpdArt18Par6CommunicationRequired(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    authorize AuthorizeLgpdRipdRequestedByAuthority($op: forma::privacy::core::foundation::ProcessingOperation) using LgpdRipdAuthorityRequestPolicy {
+        authority : LgpdObligationsContext
+        ripd_requested_by_authority : CheckLgpdRipdRequestedByAuthority(op: $op)
+    }
+
+    export {
+        LgpdObligationsContext,
+        LgpdArt18Par6ExcuseKindAllowed,
+        LgpdRipdRiskTriggerMarker,
+        LgpdArt18Par6ExcuseEstablished,
+        LgpdArt18Par6CommunicationCandidate,
+        LgpdArt18Par6CommunicationRequired,
+        LgpdRipdRiskTriggerDetected,
+        LgpdRipdRecommended,
+        LgpdRipdRequestedByAuthority,
+        LgpdArt11Par1EmergentSensitiveOperation,
+        LgpdProcessorDeFactoControllerExposure,
+        DeriveLgpdArt18Par6Excuse,
+        DeriveLgpdArt18Par6Candidate,
+        DeriveLgpdArt18Par6CommunicationRequired,
+        DeriveLgpdRipdRiskTrigger,
+        DeriveLgpdRipdRecommended,
+        DeriveLgpdRipdRequestedByAuthority,
+        DeriveLgpdArt11Par1EmergentSensitiveOp,
+        DeriveLgpdProcessorDeFactoFromDeviation,
+        DeriveLgpdProcessorDeFactoFromSubprocessor,
+        LgpdArt18Par6CommunicationPolicy,
+        LgpdRipdAuthorityRequestPolicy,
+        CheckLgpdArt18Par6CommunicationRequired,
+        CheckLgpdRipdRecommended,
+        CheckLgpdRipdRequestedByAuthority,
+        CheckLgpdArt11Par1EmergentSensitiveOperation,
+        CheckLgpdProcessorDeFactoExposure,
+        AuthorizeLgpdArt18Par6CommunicationRequired,
+        AuthorizeLgpdRipdRequestedByAuthority
+    }
+}

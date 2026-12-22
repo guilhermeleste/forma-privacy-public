@@ -1,0 +1,412 @@
+/// Adversarial Japan APPI Suite (v0.9.2):
+/// Covers:
+///   1. Clean Notice-and-Purpose without European legal basis -> GRANTED;
+///   2. Notice missing -> SubstantivelyImpeded; pending/expired -> Indeterminate; unfavorable -> Impeded;
+///   3. Art. 20(2) Special Care PI: missing -> DENIED; multi-subject partial consent -> DENIED;
+///      universal consent -> GRANTED + SpecialCareDependsSolelyOnConsent=1;
+///      statutory exception -> GRANTED + SpecialCareDependsSolelyOnConsent=0;
+///   4. Art. 27 Third-Party Provision & 2022 Opt-Out Ban on Special Care:
+///      opt-out on general PI -> GRANTED (DependsSolelyOnOptOut=1);
+///      active opt-out objection -> DENIED (SubstantivelyImpeded);
+///      Art. 27(2) opt-out on Special Care -> DENIED (SubstantivelyImpeded);
+///   5. Art. 41 Pseudonymized PI: internal analytics w/ safeguards -> GRANTED;
+///      third-party provision w/ consent (no Art. 27(1)/(5) exception) -> DENIED (Art. 41(6));
+///      third-party provision w/ Art. 27(1) statutory exception -> GRANTED;
+///   6. Art. 28 Cross-Border Transfers: PPC Adequacy -> GRANTED (DependsSolelyOnAdequacy=1);
+///      Equivalent System + monitoring -> GRANTED vs without monitoring -> DENIED;
+///      Consent without Art. 28(2) foreign disclosure -> DENIED;
+///      Multi-subject Consent + Art. 28(2) disclosure (1-of-2 DENIED vs 2-of-2 GRANTED);
+///      Missing $UniverseTransferConditions -> DENIED;
+///   7. Art. 26 Breach Reporting: Special Care trigger -> GRANTED (notification required = 1);
+///   8. Zero overlaps & zero orphans across ALL 16 declared APPI operations.
+module forma::privacy::adversarial::adv_jp_appi {
+    import std::world::party
+    import std::world::classification
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::jp::appi::sources
+    import forma::privacy::jp::appi::governance
+    import forma::privacy::jp::appi::transfers_breach
+    import forma::privacy::jp::appi::diagnostics
+    import forma::privacy::jp::appi::resilience
+
+    // Authorities, PIHBO controller, and clock
+    assert claim jp_ctrl_r : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $reg }
+    assert claim jp_auth_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $jp_ppc_board, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim jp_auth_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $jp_ppc_board, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim jp_stand : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $jp_ppc_board, governed_party: $jp_pihbo_ctrl) { by : $reg }
+
+    assert claim jp_clk_0 : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+    assert claim jp_clk_vi_in : std::world::time::TemporalContains(container: $interval_jp_old, contained: $t0) { by : $clock }
+    assert claim jp_clk_adeq : std::world::time::TemporalContains(container: $interval_jp_ppc_adeq_2019_onward, contained: $t_eval) { by : $clock }
+
+    // Datums
+    assert claim jp_dg_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_jp_gen, subject: $s_jp_kenji) { by : $reg }
+    assert claim jp_dg_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_jp_gen, purpose: $p_jp_srv) { by : $reg }
+    assert claim jp_dg_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_jp_gen, universe: $UniverseDatumSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    assert claim jp_dm_s1 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_jp_multi_gen, subject: $s_jp_kenji) { by : $reg }
+    assert claim jp_dm_s2 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_jp_multi_gen, subject: $s_jp_yumi) { by : $reg }
+    assert claim jp_dm_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_jp_multi_gen, purpose: $p_jp_srv) { by : $reg }
+    assert claim jp_dm_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_jp_multi_gen, universe: $UniverseDatumSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    assert claim jp_ds_s1 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_jp_sc_multi, subject: $s_jp_kenji) { by : $reg }
+    assert claim jp_ds_s2 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_jp_sc_multi, subject: $s_jp_yumi) { by : $reg }
+    assert claim jp_ds_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_jp_sc_multi, purpose: $p_jp_med) { by : $reg }
+    assert claim jp_ds_k : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_jp_sc_multi, category: $JpAppiCatMedicalHistory, scheme: $JpAppiSpecialCareScheme) { by : $reg }
+    assert claim jp_ds_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_jp_sc_multi, universe: $UniverseDatumSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    // 1. $jp_op_clean_notice (no Euro legal basis!) -> GRANTED
+    assert claim j1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_clean_notice) { by : $reg }
+    assert claim j1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_clean_notice, datum: $d_jp_gen) { by : $reg }
+    assert claim j1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_clean_notice, purpose: $p_jp_srv) { by : $reg }
+    assert claim j1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_clean_notice, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_clean_notice, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_clean_notice, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j1_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_clean_notice, assessment: $ass_jp_1) { by : $comp }
+    assert claim j1_by : std::world::observation::AssessedBy(assessment: $ass_jp_1, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j1_v : std::world::observation::AssessmentValue(assessment: $ass_jp_1, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+
+    // 2. $jp_op_multi_clean (2-subject general op w/ closed eval time for transfer tests) -> GRANTED
+    assert claim j2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_multi_clean) { by : $reg }
+    assert claim j2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_multi_clean, datum: $d_jp_multi_gen) { by : $reg }
+    assert claim j2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_multi_clean, purpose: $p_jp_srv) { by : $reg }
+    assert claim j2_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $jp_op_multi_clean, evaluated_at: $t_eval) { by : $clock }
+    assert claim j2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_multi_clean, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_multi_clean, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_multi_clean, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j2_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_multi_clean, universe: $UniverseOperationEvalTimes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j2_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_multi_clean, assessment: $ass_jp_2) { by : $comp }
+    assert claim j2_by : std::world::observation::AssessedBy(assessment: $ass_jp_2, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j2_v : std::world::observation::AssessmentValue(assessment: $ass_jp_2, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+
+    // 3. $jp_op_notice_missing -> SubstantivelyImpeded
+    assert claim j3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_notice_missing) { by : $reg }
+    assert claim j3_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_notice_missing, datum: $d_jp_gen) { by : $reg }
+    assert claim j3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_notice_missing, purpose: $p_jp_srv) { by : $reg }
+    assert claim j3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_missing, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_missing, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_missing, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    // 4. $jp_op_notice_pending -> EpistemicallyIndeterminate
+    assert claim j4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_notice_pending) { by : $reg }
+    assert claim j4_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_notice_pending, datum: $d_jp_gen) { by : $reg }
+    assert claim j4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_notice_pending, purpose: $p_jp_srv) { by : $reg }
+    assert claim j4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_pending, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_pending, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_pending, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j4_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_notice_pending, assessment: $ass_jp_4_unass) { by : $comp }
+
+    // 5. $jp_op_notice_expired -> EpistemicallyIndeterminate (requires re-assessment)
+    assert claim j5_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_notice_expired) { by : $reg }
+    assert claim j5_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_notice_expired, datum: $d_jp_gen) { by : $reg }
+    assert claim j5_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_notice_expired, purpose: $p_jp_srv) { by : $reg }
+    assert claim j5_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $jp_op_notice_expired, evaluated_at: $t_eval) { by : $clock }
+    assert claim j5_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_expired, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j5_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_expired, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j5_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_expired, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j5_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_expired, universe: $UniverseOperationEvalTimes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j5_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_notice_expired, assessment: $ass_jp_5_exp) { by : $comp }
+    assert claim j5_vi : forma::privacy::core::foundation::AssessmentValidityInterval(assessment: $ass_jp_5_exp, validity_interval: $interval_jp_old) { by : $jp_ppc_board }
+    assert claim j5_by : std::world::observation::AssessedBy(assessment: $ass_jp_5_exp, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j5_v : std::world::observation::AssessmentValue(assessment: $ass_jp_5_exp, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+
+    // 6. $jp_op_notice_unfavorable -> SubstantivelyImpeded
+    assert claim j6_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_notice_unfavorable) { by : $reg }
+    assert claim j6_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_notice_unfavorable, datum: $d_jp_gen) { by : $reg }
+    assert claim j6_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_notice_unfavorable, purpose: $p_jp_srv) { by : $reg }
+    assert claim j6_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_unfavorable, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j6_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_unfavorable, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j6_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_notice_unfavorable, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j6_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_notice_unfavorable, assessment: $ass_jp_6) { by : $comp }
+    assert claim j6_by : std::world::observation::AssessedBy(assessment: $ass_jp_6, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j6_v : std::world::observation::AssessmentValue(assessment: $ass_jp_6, assessment_value: $AssessmentUnfavorable) { by : $jp_ppc_board }
+
+    // 7. Special Care Art. 20(2): $jp_op_sc_missing -> DENIED, SubstantivelyImpeded
+    assert claim j7_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_sc_missing) { by : $reg }
+    assert claim j7_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_sc_missing, datum: $d_jp_sc_multi) { by : $reg }
+    assert claim j7_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_sc_missing, purpose: $p_jp_med) { by : $reg }
+    assert claim j7_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_missing, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j7_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_missing, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j7_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_missing, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j7_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_sc_missing, assessment: $ass_jp_7) { by : $comp }
+    assert claim j7_by : std::world::observation::AssessedBy(assessment: $ass_jp_7, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j7_v : std::world::observation::AssessmentValue(assessment: $ass_jp_7, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+
+    // 8. $jp_op_sc_partial_consent (only $s_jp_kenji, missing $s_jp_yumi) -> DENIED
+    assert claim j8_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_sc_partial_consent) { by : $reg }
+    assert claim j8_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_sc_partial_consent, datum: $d_jp_sc_multi) { by : $reg }
+    assert claim j8_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_sc_partial_consent, purpose: $p_jp_med) { by : $reg }
+    assert claim j8_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $jp_op_sc_partial_consent, evaluated_at: $t_eval) { by : $clock }
+    assert claim j8_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_partial_consent, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j8_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_partial_consent, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j8_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_partial_consent, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j8_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_partial_consent, universe: $UniverseOperationEvalTimes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j8_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_sc_partial_consent, assessment: $ass_jp_8) { by : $comp }
+    assert claim j8_by : std::world::observation::AssessedBy(assessment: $ass_jp_8, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j8_v : std::world::observation::AssessmentValue(assessment: $ass_jp_8, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j8_g1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_jp_8_k, subject: $s_jp_kenji, basis: $b_jp_8, purpose: $p_jp_med, granted_at: $t0) { by : $clog }
+    assert claim j8_s1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_jp_8_k, operation: $jp_op_sc_partial_consent) { by : $clog }
+    assert claim j8_sc1 : forma::privacy::jp::appi::governance::JpAppiSpecialCareConsentRecorded(operation: $jp_op_sc_partial_consent, consent: $c_jp_8_k, subject: $s_jp_kenji) { by : $clog }
+
+    // 9. $jp_op_sc_universal_consent (both subjects) -> GRANTED, SpecialCareDependsSolelyOnConsent=1
+    assert claim j9_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_sc_universal_consent) { by : $reg }
+    assert claim j9_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_sc_universal_consent, datum: $d_jp_sc_multi) { by : $reg }
+    assert claim j9_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_sc_universal_consent, purpose: $p_jp_med) { by : $reg }
+    assert claim j9_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $jp_op_sc_universal_consent, evaluated_at: $t_eval) { by : $clock }
+    assert claim j9_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_universal_consent, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j9_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_universal_consent, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j9_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_universal_consent, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j9_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_universal_consent, universe: $UniverseOperationEvalTimes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j9_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_sc_universal_consent, assessment: $ass_jp_9) { by : $comp }
+    assert claim j9_by : std::world::observation::AssessedBy(assessment: $ass_jp_9, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j9_v : std::world::observation::AssessmentValue(assessment: $ass_jp_9, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j9_g1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_jp_9_k, subject: $s_jp_kenji, basis: $b_jp_9, purpose: $p_jp_med, granted_at: $t0) { by : $clog }
+    assert claim j9_s1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_jp_9_k, operation: $jp_op_sc_universal_consent) { by : $clog }
+    assert claim j9_sc1 : forma::privacy::jp::appi::governance::JpAppiSpecialCareConsentRecorded(operation: $jp_op_sc_universal_consent, consent: $c_jp_9_k, subject: $s_jp_kenji) { by : $clog }
+    assert claim j9_g2 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_jp_9_y, subject: $s_jp_yumi, basis: $b_jp_9, purpose: $p_jp_med, granted_at: $t0) { by : $clog }
+    assert claim j9_s2 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_jp_9_y, operation: $jp_op_sc_universal_consent) { by : $clog }
+    assert claim j9_sc2 : forma::privacy::jp::appi::governance::JpAppiSpecialCareConsentRecorded(operation: $jp_op_sc_universal_consent, consent: $c_jp_9_y, subject: $s_jp_yumi) { by : $clog }
+
+    // 10. $jp_op_sc_statutory_ex (Art. 20(2)(i) Laws & Regs) -> GRANTED, SpecialCareDependsSolelyOnConsent=0
+    assert claim j10_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_sc_statutory_ex) { by : $reg }
+    assert claim j10_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_sc_statutory_ex, datum: $d_jp_sc_multi) { by : $reg }
+    assert claim j10_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_sc_statutory_ex, purpose: $p_jp_med) { by : $reg }
+    assert claim j10_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_statutory_ex, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j10_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_statutory_ex, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j10_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_sc_statutory_ex, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j10_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_sc_statutory_ex, assessment: $ass_jp_10) { by : $comp }
+    assert claim j10_by : std::world::observation::AssessedBy(assessment: $ass_jp_10, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j10_v : std::world::observation::AssessmentValue(assessment: $ass_jp_10, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j10_ex : forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionClaimed(operation: $jp_op_sc_statutory_ex, exception_kind: $JpAppiArt20_2LawsAndRegs, assessment: $ass_jp_10_ex) { by : $comp }
+    assert claim j10_eby : std::world::observation::AssessedBy(assessment: $ass_jp_10_ex, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j10_ev : std::world::observation::AssessmentValue(assessment: $ass_jp_10_ex, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+
+    // 11. Third-Party Art. 27: $jp_op_tp_optout_ok -> GRANTED, DependsSolelyOnOptOut=1
+    assert claim j11_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_tp_optout_ok) { by : $reg }
+    assert claim j11_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_tp_optout_ok, datum: $d_jp_gen) { by : $reg }
+    assert claim j11_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_tp_optout_ok, purpose: $p_jp_srv) { by : $reg }
+    assert claim j11_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_ok, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j11_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_ok, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j11_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_ok, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j11_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_tp_optout_ok, assessment: $ass_jp_11) { by : $comp }
+    assert claim j11_by : std::world::observation::AssessedBy(assessment: $ass_jp_11, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j11_v : std::world::observation::AssessmentValue(assessment: $ass_jp_11, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j11_tp : forma::privacy::jp::appi::governance::JpAppiOperationInvolvesThirdPartyProvision(operation: $jp_op_tp_optout_ok) { by : $reg }
+    assert claim j11_of : forma::privacy::jp::appi::governance::JpAppiOptOutFilingSubmitted(operation: $jp_op_tp_optout_ok, filing_ref: $ppc_ref_11) { by : $comp }
+
+    // 12. $jp_op_tp_optout_objected -> DENIED, SubstantivelyImpeded
+    assert claim j12_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_tp_optout_objected) { by : $reg }
+    assert claim j12_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_tp_optout_objected, datum: $d_jp_gen) { by : $reg }
+    assert claim j12_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_tp_optout_objected, purpose: $p_jp_srv) { by : $reg }
+    assert claim j12_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_objected, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j12_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_objected, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j12_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_objected, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j12_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_tp_optout_objected, assessment: $ass_jp_12) { by : $comp }
+    assert claim j12_by : std::world::observation::AssessedBy(assessment: $ass_jp_12, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j12_v : std::world::observation::AssessmentValue(assessment: $ass_jp_12, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j12_tp : forma::privacy::jp::appi::governance::JpAppiOperationInvolvesThirdPartyProvision(operation: $jp_op_tp_optout_objected) { by : $reg }
+    assert claim j12_of : forma::privacy::jp::appi::governance::JpAppiOptOutFilingSubmitted(operation: $jp_op_tp_optout_objected, filing_ref: $ppc_ref_12) { by : $comp }
+    assert claim j12_obj : forma::privacy::jp::appi::governance::JpAppiSubjectOptOutObjection(subject: $s_jp_kenji, operation: $jp_op_tp_optout_objected) { by : $clog }
+
+    // 13. $jp_op_tp_optout_special_care (Art. 27(2) prohibition!) -> DENIED, SubstantivelyImpeded
+    assert claim j13_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_tp_optout_special_care) { by : $reg }
+    assert claim j13_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_tp_optout_special_care, datum: $d_jp_sc_multi) { by : $reg }
+    assert claim j13_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_tp_optout_special_care, purpose: $p_jp_med) { by : $reg }
+    assert claim j13_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_special_care, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j13_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_special_care, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j13_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_tp_optout_special_care, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j13_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_tp_optout_special_care, assessment: $ass_jp_13) { by : $comp }
+    assert claim j13_by : std::world::observation::AssessedBy(assessment: $ass_jp_13, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j13_v : std::world::observation::AssessmentValue(assessment: $ass_jp_13, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j13_sc : forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionClaimed(operation: $jp_op_tp_optout_special_care, exception_kind: $JpAppiArt20_2LawsAndRegs, assessment: $ass_jp_13_sc) { by : $comp }
+    assert claim j13_sby : std::world::observation::AssessedBy(assessment: $ass_jp_13_sc, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j13_sv : std::world::observation::AssessmentValue(assessment: $ass_jp_13_sc, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j13_tp : forma::privacy::jp::appi::governance::JpAppiOperationInvolvesThirdPartyProvision(operation: $jp_op_tp_optout_special_care) { by : $reg }
+    assert claim j13_of : forma::privacy::jp::appi::governance::JpAppiOptOutFilingSubmitted(operation: $jp_op_tp_optout_special_care, filing_ref: $ppc_ref_13) { by : $comp }
+
+    // 14. Art. 41 Pseudonymized PI internal OK ($jp_op_a41_internal_ok) -> GRANTED
+    assert claim j14_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_a41_internal_ok) { by : $reg }
+    assert claim j14_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_a41_internal_ok, datum: $d_jp_gen) { by : $reg }
+    assert claim j14_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_a41_internal_ok, purpose: $p_jp_srv) { by : $reg }
+    assert claim j14_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_internal_ok, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j14_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_internal_ok, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j14_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_internal_ok, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j14_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_a41_internal_ok, assessment: $ass_jp_14) { by : $comp }
+    assert claim j14_by : std::world::observation::AssessedBy(assessment: $ass_jp_14, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j14_v : std::world::observation::AssessmentValue(assessment: $ass_jp_14, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j14_ps : forma::privacy::jp::appi::governance::JpAppiOperationUsesPseudonymizedInfo(operation: $jp_op_a41_internal_ok) { by : $reg }
+    assert claim j14_sg : forma::privacy::jp::appi::governance::JpAppiArt41SafeguardsClaimed(operation: $jp_op_a41_internal_ok, assessment: $ass_jp_14_sg) { by : $comp }
+    assert claim j14_sby : std::world::observation::AssessedBy(assessment: $ass_jp_14_sg, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j14_sv : std::world::observation::AssessmentValue(assessment: $ass_jp_14_sg, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+
+    // 15. Art. 41(6) Pseudonymized PI third-party blocked even w/ consent ($jp_op_a41_tp_blocked) -> DENIED, SubstantivelyImpeded
+    assert claim j15_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_a41_tp_blocked) { by : $reg }
+    assert claim j15_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_a41_tp_blocked, datum: $d_jp_gen) { by : $reg }
+    assert claim j15_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_a41_tp_blocked, purpose: $p_jp_srv) { by : $reg }
+    assert claim j15_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $jp_op_a41_tp_blocked, evaluated_at: $t_eval) { by : $clock }
+    assert claim j15_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_tp_blocked, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j15_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_tp_blocked, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j15_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_tp_blocked, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j15_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_tp_blocked, universe: $UniverseOperationEvalTimes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j15_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_a41_tp_blocked, assessment: $ass_jp_15) { by : $comp }
+    assert claim j15_by : std::world::observation::AssessedBy(assessment: $ass_jp_15, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j15_v : std::world::observation::AssessmentValue(assessment: $ass_jp_15, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j15_ps : forma::privacy::jp::appi::governance::JpAppiOperationUsesPseudonymizedInfo(operation: $jp_op_a41_tp_blocked) { by : $reg }
+    assert claim j15_sg : forma::privacy::jp::appi::governance::JpAppiArt41SafeguardsClaimed(operation: $jp_op_a41_tp_blocked, assessment: $ass_jp_15_sg) { by : $comp }
+    assert claim j15_sby : std::world::observation::AssessedBy(assessment: $ass_jp_15_sg, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j15_sv : std::world::observation::AssessmentValue(assessment: $ass_jp_15_sg, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j15_tp : forma::privacy::jp::appi::governance::JpAppiOperationInvolvesThirdPartyProvision(operation: $jp_op_a41_tp_blocked) { by : $reg }
+    assert claim j15_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_jp_15, subject: $s_jp_kenji, basis: $b_jp_15, purpose: $p_jp_srv, granted_at: $t0) { by : $clog }
+    assert claim j15_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_jp_15, operation: $jp_op_a41_tp_blocked) { by : $clog }
+    assert claim j15_tpc : forma::privacy::jp::appi::governance::JpAppiThirdPartyConsentRecorded(operation: $jp_op_a41_tp_blocked, consent: $c_jp_15, subject: $s_jp_kenji) { by : $clog }
+
+    // 16. Art. 41(6) Pseudonymized PI third-party w/ Art. 27(1) statutory exception ($jp_op_a41_tp_stat_ok) -> GRANTED
+    assert claim j16_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $jp_pihbo_ctrl, privacy_role: $role_controller, operation: $jp_op_a41_tp_stat_ok) { by : $reg }
+    assert claim j16_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $jp_op_a41_tp_stat_ok, datum: $d_jp_gen) { by : $reg }
+    assert claim j16_p : forma::privacy::core::processing::OperationHasPurpose(operation: $jp_op_a41_tp_stat_ok, purpose: $p_jp_srv) { by : $reg }
+    assert claim j16_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_tp_stat_ok, universe: $UniverseOperationData, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j16_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_tp_stat_ok, universe: $UniverseOperationSubjects, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j16_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $jp_op_a41_tp_stat_ok, universe: $UniverseOperationPurposes, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+    assert claim j16_n : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $jp_op_a41_tp_stat_ok, assessment: $ass_jp_16) { by : $comp }
+    assert claim j16_by : std::world::observation::AssessedBy(assessment: $ass_jp_16, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j16_v : std::world::observation::AssessmentValue(assessment: $ass_jp_16, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j16_ps : forma::privacy::jp::appi::governance::JpAppiOperationUsesPseudonymizedInfo(operation: $jp_op_a41_tp_stat_ok) { by : $reg }
+    assert claim j16_sg : forma::privacy::jp::appi::governance::JpAppiArt41SafeguardsClaimed(operation: $jp_op_a41_tp_stat_ok, assessment: $ass_jp_16_sg) { by : $comp }
+    assert claim j16_sby : std::world::observation::AssessedBy(assessment: $ass_jp_16_sg, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j16_sv : std::world::observation::AssessmentValue(assessment: $ass_jp_16_sg, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim j16_tp : forma::privacy::jp::appi::governance::JpAppiOperationInvolvesThirdPartyProvision(operation: $jp_op_a41_tp_stat_ok) { by : $reg }
+    assert claim j16_ex : forma::privacy::jp::appi::governance::JpAppiThirdPartyExceptionClaimed(operation: $jp_op_a41_tp_stat_ok, exception_kind: $JpAppiArt27_1LawsAndRegs, assessment: $ass_jp_16_ex) { by : $comp }
+    assert claim j16_eby : std::world::observation::AssessedBy(assessment: $ass_jp_16_ex, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim j16_ev : std::world::observation::AssessmentValue(assessment: $ass_jp_16_ex, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+
+    // 17. Art. 28 Cross-Border Transfers
+    assert claim jp_tr_cov : forma::privacy::core::disclosure::AdequacyCoversJurisdiction(instrument: $JpPpcAdequacyEuEeaUk, jurisdiction: $jur_eu_eea_uk) { by : $jp_ppc_board }
+
+    //    17a. $tr_jp_adeq: PPC Adequacy -> GRANTED, DependsSolelyOnAdequacy=1
+    assert claim jpt1_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_jp_adeq, operation: $jp_op_clean_notice) { by : $reg }
+    assert claim jpt1_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_jp_adeq, occurred_at: $t_eval) { by : $clock }
+    assert claim jpt1_j : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_jp_adeq, jurisdiction: $jur_eu_eea_uk) { by : $reg }
+    assert claim jpt1_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_jp_adeq, universe: $UniverseTransferConditions, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    //    17b. $tr_jp_equiv_ok: Equivalent System + Ongoing Monitoring -> GRANTED
+    assert claim jpt2_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_jp_equiv_ok, operation: $jp_op_clean_notice) { by : $reg }
+    assert claim jpt2_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_jp_equiv_ok, occurred_at: $t_eval) { by : $clock }
+    assert claim jpt2_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_jp_equiv_ok, mechanism: $mech_jp_eq_2) { by : $comp }
+    assert claim jpt2_eq : forma::privacy::jp::appi::transfers_breach::JpAppiEquivalentSystemClaimed(transfer: $tr_jp_equiv_ok, mechanism: $mech_jp_eq_2, assessment: $ass_eq_2) { by : $comp }
+    assert claim jpt2_eby : std::world::observation::AssessedBy(assessment: $ass_eq_2, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim jpt2_ev : std::world::observation::AssessmentValue(assessment: $ass_eq_2, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim jpt2_mon : forma::privacy::jp::appi::transfers_breach::JpAppiOngoingMonitoringRecorded(transfer: $tr_jp_equiv_ok, mechanism: $mech_jp_eq_2) { by : $comp }
+    assert claim jpt2_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_jp_equiv_ok, universe: $UniverseTransferConditions, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    //    17c. $tr_jp_equiv_no_mon: Equivalent System WITHOUT Ongoing Monitoring -> DENIED
+    assert claim jpt3_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_jp_equiv_no_mon, operation: $jp_op_clean_notice) { by : $reg }
+    assert claim jpt3_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_jp_equiv_no_mon, occurred_at: $t_eval) { by : $clock }
+    assert claim jpt3_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_jp_equiv_no_mon, mechanism: $mech_jp_eq_3) { by : $comp }
+    assert claim jpt3_eq : forma::privacy::jp::appi::transfers_breach::JpAppiEquivalentSystemClaimed(transfer: $tr_jp_equiv_no_mon, mechanism: $mech_jp_eq_3, assessment: $ass_eq_3) { by : $comp }
+    assert claim jpt3_eby : std::world::observation::AssessedBy(assessment: $ass_eq_3, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim jpt3_ev : std::world::observation::AssessmentValue(assessment: $ass_eq_3, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim jpt3_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_jp_equiv_no_mon, universe: $UniverseTransferConditions, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    //    17d. $tr_jp_consent_no_info: Consent WITHOUT Art. 28(2) Foreign System Disclosure -> DENIED
+    assert claim jpt4_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_jp_consent_no_info, operation: $jp_op_multi_clean) { by : $reg }
+    assert claim jpt4_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_jp_consent_no_info, occurred_at: $t_eval) { by : $clock }
+    assert claim jpt4_g1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_tr_4_k, subject: $s_jp_kenji, basis: $b_tr_4, purpose: $p_jp_srv, granted_at: $t0) { by : $clog }
+    assert claim jpt4_s1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_tr_4_k, operation: $jp_op_multi_clean) { by : $clog }
+    assert claim jpt4_f1 : forma::privacy::jp::appi::transfers_breach::JpAppiForeignTransferConsentGranted(transfer: $tr_jp_consent_no_info, consent: $c_tr_4_k, subject: $s_jp_kenji) { by : $clog }
+    assert claim jpt4_g2 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_tr_4_y, subject: $s_jp_yumi, basis: $b_tr_4, purpose: $p_jp_srv, granted_at: $t0) { by : $clog }
+    assert claim jpt4_s2 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_tr_4_y, operation: $jp_op_multi_clean) { by : $clog }
+    assert claim jpt4_f2 : forma::privacy::jp::appi::transfers_breach::JpAppiForeignTransferConsentGranted(transfer: $tr_jp_consent_no_info, consent: $c_tr_4_y, subject: $s_jp_yumi) { by : $clog }
+    assert claim jpt4_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_jp_consent_no_info, universe: $UniverseTransferConditions, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    //    17e. $tr_jp_consent_partial: Art. 28(2) disclosure present, ONLY $s_jp_kenji consented -> DENIED
+    assert claim jpt5_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_jp_consent_partial, operation: $jp_op_multi_clean) { by : $reg }
+    assert claim jpt5_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_jp_consent_partial, occurred_at: $t_eval) { by : $clock }
+    assert claim jpt5_g1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_tr_5_k, subject: $s_jp_kenji, basis: $b_tr_5, purpose: $p_jp_srv, granted_at: $t0) { by : $clog }
+    assert claim jpt5_s1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_tr_5_k, operation: $jp_op_multi_clean) { by : $clog }
+    assert claim jpt5_f1 : forma::privacy::jp::appi::transfers_breach::JpAppiForeignTransferConsentGranted(transfer: $tr_jp_consent_partial, consent: $c_tr_5_k, subject: $s_jp_kenji) { by : $clog }
+    assert claim jpt5_inf : forma::privacy::jp::appi::transfers_breach::JpAppiForeignSystemInfoProvided(transfer: $tr_jp_consent_partial, assessment: $ass_fi_5) { by : $comp }
+    assert claim jpt5_iby : std::world::observation::AssessedBy(assessment: $ass_fi_5, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim jpt5_iv : std::world::observation::AssessmentValue(assessment: $ass_fi_5, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim jpt5_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_jp_consent_partial, universe: $UniverseTransferConditions, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    //    17f. $tr_jp_consent_univ_ok: Both subjects consented + Art. 28(2) disclosure + closed -> GRANTED
+    assert claim jpt6_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_jp_consent_univ_ok, operation: $jp_op_multi_clean) { by : $reg }
+    assert claim jpt6_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_jp_consent_univ_ok, occurred_at: $t_eval) { by : $clock }
+    assert claim jpt6_g1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_tr_6_k, subject: $s_jp_kenji, basis: $b_tr_6, purpose: $p_jp_srv, granted_at: $t0) { by : $clog }
+    assert claim jpt6_s1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_tr_6_k, operation: $jp_op_multi_clean) { by : $clog }
+    assert claim jpt6_f1 : forma::privacy::jp::appi::transfers_breach::JpAppiForeignTransferConsentGranted(transfer: $tr_jp_consent_univ_ok, consent: $c_tr_6_k, subject: $s_jp_kenji) { by : $clog }
+    assert claim jpt6_g2 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_tr_6_y, subject: $s_jp_yumi, basis: $b_tr_6, purpose: $p_jp_srv, granted_at: $t0) { by : $clog }
+    assert claim jpt6_s2 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_tr_6_y, operation: $jp_op_multi_clean) { by : $clog }
+    assert claim jpt6_f2 : forma::privacy::jp::appi::transfers_breach::JpAppiForeignTransferConsentGranted(transfer: $tr_jp_consent_univ_ok, consent: $c_tr_6_y, subject: $s_jp_yumi) { by : $clog }
+    assert claim jpt6_inf : forma::privacy::jp::appi::transfers_breach::JpAppiForeignSystemInfoProvided(transfer: $tr_jp_consent_univ_ok, assessment: $ass_fi_6) { by : $comp }
+    assert claim jpt6_iby : std::world::observation::AssessedBy(assessment: $ass_fi_6, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim jpt6_iv : std::world::observation::AssessmentValue(assessment: $ass_fi_6, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim jpt6_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_jp_consent_univ_ok, universe: $UniverseTransferConditions, authority: $jp_ppc_board, closure_basis: $cb) { by : $jp_ppc_board }
+
+    //    17g. $tr_jp_unclosed: Equivalent System + monitoring WITHOUT $UniverseTransferConditions -> DENIED
+    assert claim jpt7_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_jp_unclosed, operation: $jp_op_clean_notice) { by : $reg }
+    assert claim jpt7_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_jp_unclosed, occurred_at: $t_eval) { by : $clock }
+    assert claim jpt7_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_jp_unclosed, mechanism: $mech_jp_eq_7) { by : $comp }
+    assert claim jpt7_eq : forma::privacy::jp::appi::transfers_breach::JpAppiEquivalentSystemClaimed(transfer: $tr_jp_unclosed, mechanism: $mech_jp_eq_7, assessment: $ass_eq_7) { by : $comp }
+    assert claim jpt7_eby : std::world::observation::AssessedBy(assessment: $ass_eq_7, assessor: $jp_ppc_board) { by : $jp_ppc_board }
+    assert claim jpt7_ev : std::world::observation::AssessmentValue(assessment: $ass_eq_7, assessment_value: $AssessmentFavorable) { by : $jp_ppc_board }
+    assert claim jpt7_mon : forma::privacy::jp::appi::transfers_breach::JpAppiOngoingMonitoringRecorded(transfer: $tr_jp_unclosed, mechanism: $mech_jp_eq_7) { by : $comp }
+
+    // 18. Art. 26 Mandatory Breach Notification
+    assert claim jp_br_sc : forma::privacy::jp::appi::transfers_breach::JpAppiBreachStatutoryTrigger(incident: $inc_jp_sc_leak, trigger_kind: $JpAppiArt26SpecialCareLeak) { by : $sec }
+
+    // 19. APPI Tripartition Mutual-Exclusion & Exhaustiveness Audit across ALL 16 declared ops
+    relation JpAppiTripartitionOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation JpAppiTripartitionOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+
+    rule JpOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::diagnostics::JpAppiOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::jp::appi::diagnostics::JpAppiOperationSubstantivelyImpeded(operation: ?op)
+        derive positive JpAppiTripartitionOverlap(operation: ?op)
+    }
+    rule JpOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::diagnostics::JpAppiOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::jp::appi::diagnostics::JpAppiOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive JpAppiTripartitionOverlap(operation: ?op)
+    }
+    rule JpOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::diagnostics::JpAppiOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::jp::appi::diagnostics::JpAppiOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive JpAppiTripartitionOverlap(operation: ?op)
+    }
+    rule JpOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::jp::appi::diagnostics::JpAppiOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::jp::appi::diagnostics::JpAppiOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::jp::appi::diagnostics::JpAppiOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive JpAppiTripartitionOrphan(operation: ?op)
+    }
+
+    infer AllDeclaredJpOps using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+    }
+
+    infer CheckJpTripartitionClean using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiTripartitionOverlap(operation: ?o1)
+        goal JpAppiTripartitionOrphan(operation: ?o2)
+    }
+
+    export {
+        JpAppiTripartitionOverlap,
+        JpAppiTripartitionOrphan,
+        JpOv1, JpOv2, JpOv3, JpOrph,
+        AllDeclaredJpOps,
+        CheckJpTripartitionClean
+    }
+}

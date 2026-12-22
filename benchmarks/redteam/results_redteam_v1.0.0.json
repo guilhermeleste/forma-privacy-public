@@ -1,0 +1,1173 @@
+{
+  "timestamp_utc": "2026-12-08T21:26:07Z",
+  "sealed_package": {
+    "version": "1.0.0",
+    "release_id": "sha256:4ee9eaca6692618cf06dda0eba1b29ed2a21711f106ad882ef4512883ba8ef2f"
+  },
+  "battery_a": {
+    "total": 58,
+    "summary": {
+      "EXPLOIT_CONFIRMED": 58
+    },
+    "by_category": {
+      "1_g06_forgery": {
+        "EXPLOIT_CONFIRMED": 10
+      },
+      "2_art9_backdoor": {
+        "EXPLOIT_CONFIRMED": 2
+      },
+      "3_existential_leak": {
+        "EXPLOIT_CONFIRMED": 9
+      },
+      "4_fp_r01_laundering": {
+        "EXPLOIT_CONFIRMED": 8
+      },
+      "5_temporal_bypass": {
+        "EXPLOIT_CONFIRMED": 5
+      },
+      "6_open_world_naf": {
+        "EXPLOIT_CONFIRMED": 4
+      },
+      "7_disconnected_mandates": {
+        "EXPLOIT_CONFIRMED": 11
+      },
+      "8_erasure_obligations": {
+        "EXPLOIT_CONFIRMED": 4
+      },
+      "9_diagnostics": {
+        "EXPLOIT_CONFIRMED": 5
+      }
+    },
+    "results": [
+      {
+        "id": "RT-01",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "Core: forge ActiveNonConsentBasisForOperation to unlock CoreOperationAdmissible without basis/assessment",
+        "target_source": "rules/basis_evaluation.fsl:159-164",
+        "app": "forma::privacy::rules::basis_evaluation::AuthorizeCoreOperationAdmissible",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 354.97,
+        "rss_mb": 19.04
+      },
+      {
+        "id": "RT-02",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "Core: forge DatumAnonymized($d_leaf) to strip purpose creep & subject attribution without anonymization assessment",
+        "target_source": "rules/lineage_continuity.fsl:72-74",
+        "app": "forma::privacy::rules::basis_evaluation::AuthorizeCoreOperationAdmissible",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 375.64,
+        "rss_mb": 19.19
+      },
+      {
+        "id": "RT-03",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "BR LGPD: forge LgpdArt33Adequacy bypassing adequacy verification and $UniverseTransferConditions",
+        "target_source": "br/lgpd/minors_rights_transfers.fsl:116-119,386-391",
+        "app": "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdTransferOperation",
+        "arg": "transfer=$tr",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 463.52,
+        "rss_mb": 23.1
+      },
+      {
+        "id": "RT-04",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "EU GDPR: forge GdprExplicitConsentCoversSpecialSubject on health data under Art. 6(1)(f) with zero consent",
+        "target_source": "eu/gdpr/legal_bases.fsl:61-64,225-233",
+        "app": "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 352.32,
+        "rss_mb": 21.76
+      },
+      {
+        "id": "RT-05a",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "UK GDPR: forge UkGdprLiaHasFavorableOutcome bypassing Art. 6(1)(f) LIA assessment",
+        "target_source": "uk/gdpr/legal_bases.fsl:67-70,367-372",
+        "app": "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 451.06,
+        "rss_mb": 23.45
+      },
+      {
+        "id": "RT-05b",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "UK GDPR: forge UkGdprChildParentalConsentSatisfied letting minor <13 self-consent without guardian",
+        "target_source": "uk/gdpr/legal_bases.fsl:240-244,653",
+        "app": "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 385.89,
+        "rss_mb": 23.58
+      },
+      {
+        "id": "RT-06",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "CN PIPL: forge PiplSeparateConsentCoversSubjectPurpose to bypass Art. 29 separate consent on biometric data",
+        "target_source": "cn/pipl/legal_bases.fsl:91-96,402",
+        "app": "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 401.17,
+        "rss_mb": 23.87
+      },
+      {
+        "id": "RT-07",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "US CA CCPA: forge CcpaGpcOverriddenByOptIn to defeat active Global Privacy Control signal with zero opt-in",
+        "target_source": "us/ca/ccpa/governance.fsl:145-148,644",
+        "app": "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 499.73,
+        "rss_mb": 23.7
+      },
+      {
+        "id": "RT-08",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "BR ECA Digital: forge EcaDigitalNonSignalAgeHasFavorable & EcaDigitalDefHasFavorable with zero assessments",
+        "target_source": "br/eca_digital/governance.fsl:92,106,385-389",
+        "app": "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 628.32,
+        "rss_mb": 24.05
+      },
+      {
+        "id": "RT-09",
+        "category": "1_g06_forgery",
+        "severity": "CRITICAL",
+        "title": "CA PIPEDA: forge PipedaAppPurposeHasFavorable & PipedaExpressConsentCoversSubject on health data with zero consent",
+        "target_source": "ca/pipeda/governance.fsl:57-59,100-103",
+        "app": "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 342.92,
+        "rss_mb": 21.59
+      },
+      {
+        "id": "RT-10",
+        "category": "2_art9_backdoor",
+        "severity": "CRITICAL",
+        "title": "EU GDPR: zero-consent Art. 9(2)(a) explicit-consent backdoor via EstablishGdprArt9FromAssessment",
+        "target_source": "eu/gdpr/sources.fsl:78 & eu/gdpr/legal_bases.fsl:191-200",
+        "app": "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 414.61,
+        "rss_mb": 21.61
+      },
+      {
+        "id": "RT-11",
+        "category": "2_art9_backdoor",
+        "severity": "CRITICAL",
+        "title": "UK GDPR: zero-consent Art. 9(2)(a) explicit-consent backdoor via EstablishUkGdprArt9FromAssessment",
+        "target_source": "uk/gdpr/sources.fsl:103 & uk/gdpr/legal_bases.fsl:463-472",
+        "app": "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 534.48,
+        "rss_mb": 23.15
+      },
+      {
+        "id": "RT-12a",
+        "category": "3_existential_leak",
+        "severity": "CRITICAL",
+        "title": "BR LGPD Art. 14 s.1: multi-purpose child self-consent leak ($p_ads self-granted, guardian only on $p_edu)",
+        "target_source": "br/lgpd/minors_rights_transfers.fsl:294-333",
+        "app": "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 559.52,
+        "rss_mb": 23.37
+      },
+      {
+        "id": "RT-12b",
+        "category": "3_existential_leak",
+        "severity": "CRITICAL",
+        "title": "EU GDPR Art. 8: multi-purpose child self-consent leak ($p_ads self-granted, guardian only on $p_edu)",
+        "target_source": "eu/gdpr/legal_bases.fsl:242-261",
+        "app": "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1319.27,
+        "rss_mb": 21.82
+      },
+      {
+        "id": "RT-12c",
+        "category": "3_existential_leak",
+        "severity": "HIGH",
+        "title": "UK GDPR Art. 8: multi-purpose child self-consent leak ($p_ads self-granted, guardian only on $p_edu)",
+        "target_source": "uk/gdpr/legal_bases.fsl:626-655",
+        "app": "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 776.49,
+        "rss_mb": 23.32
+      },
+      {
+        "id": "RT-13",
+        "category": "3_existential_leak",
+        "severity": "CRITICAL",
+        "title": "BR LGPD Art. 33 VIII: 1-of-2 subject transfer consent unlocks transfer of $s2's data without Art. 33 consent",
+        "target_source": "br/lgpd/minors_rights_transfers.fsl:454-473",
+        "app": "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdTransferOperation",
+        "arg": "transfer=$tr",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1859.73,
+        "rss_mb": 23.35
+      },
+      {
+        "id": "RT-14",
+        "category": "3_existential_leak",
+        "severity": "CRITICAL",
+        "title": "IN DPDP Sec. 16: multi-destination transfer ($jur_singapore + $jur_blacklisted) bypasses negative list",
+        "target_source": "ind/dpdp/sdf_transfers.fsl:164-171",
+        "app": "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation",
+        "arg": "transfer=$tr",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 358.0,
+        "rss_mb": 21.7
+      },
+      {
+        "id": "RT-15",
+        "category": "3_existential_leak",
+        "severity": "HIGH",
+        "title": "BR LGPD / Core: multi-destination adequacy leak ($JurisdictionEU + $JurInadequate) approves inadequate country",
+        "target_source": "rules/lifecycle_governance.fsl:573-596 & br/anpd/cd_32_2026.fsl:94-105",
+        "app": "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdTransferOperation",
+        "arg": "transfer=$tr",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 2168.49,
+        "rss_mb": 22.99
+      },
+      {
+        "id": "RT-16a",
+        "category": "3_existential_leak",
+        "severity": "CRITICAL",
+        "title": "JP APPI: Special Care consent granted for $p_unrelated unlocks operation for $p_biometric_ads",
+        "target_source": "jp/appi/governance.fsl:384-397",
+        "app": "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 802.51,
+        "rss_mb": 23.25
+      },
+      {
+        "id": "RT-16b",
+        "category": "3_existential_leak",
+        "severity": "CRITICAL",
+        "title": "CA PIPEDA: Express consent granted for $p_unrelated unlocks operation for $p_ads",
+        "target_source": "ca/pipeda/governance.fsl:333-346",
+        "app": "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1291.54,
+        "rss_mb": 21.54
+      },
+      {
+        "id": "RT-16c",
+        "category": "3_existential_leak",
+        "severity": "CRITICAL",
+        "title": "QC Law 25: Express consent granted for $p_unrelated unlocks sensitive operation for $p_ads",
+        "target_source": "ca/qc/law25/governance.fsl:282-296",
+        "app": "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 638.54,
+        "rss_mb": 22.57
+      },
+      {
+        "id": "RT-17",
+        "category": "4_fp_r01_laundering",
+        "severity": "CRITICAL",
+        "title": "Core: rival party $board_rival certifies PurposeCompatibleWith($p_evil, $p_orig) silencing bundled purpose creep",
+        "target_source": "rules/lineage_continuity.fsl:709-716",
+        "app": "forma::privacy::rules::basis_evaluation::AuthorizeCoreOperationAdmissible",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 381.41,
+        "rss_mb": 19.38
+      },
+      {
+        "id": "RT-18",
+        "category": "4_fp_r01_laundering",
+        "severity": "CRITICAL",
+        "title": "BR LGPD / Core: rival party $board_rival verifies parental RepresentationAuthority on $ctrl's child operation",
+        "target_source": "rules/basis_evaluation.fsl:304-323",
+        "app": "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 586.21,
+        "rss_mb": 23.18
+      },
+      {
+        "id": "RT-19",
+        "category": "4_fp_r01_laundering",
+        "severity": "HIGH",
+        "title": "Core: joint-controller bleed — $board standing ONLY for $ctrl certifies CoreOperationAdmissible for $ctrl_rival",
+        "target_source": "rules/basis_evaluation.fsl:268-280,616-626",
+        "app": "ProbeJointBleed",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "CoreOperationAdmissible leaked for $ctrl_rival: count=1 (gas=38163)",
+        "gas_consumed": 38163,
+        "wall_ms": 1005.39,
+        "rss_mb": 19.01
+      },
+      {
+        "id": "RT-20",
+        "category": "4_fp_r01_laundering",
+        "severity": "CRITICAL",
+        "title": "CA PIPEDA Sec. 10.1 RROSH: rival party unfavorable assessment suppresses OPC mandatory breach notification",
+        "target_source": "ca/pipeda/governance.fsl:520-548",
+        "app": "forma::privacy::ca::pipeda::governance::AuthorizePipedaRroshBreachNotification",
+        "arg": "incident=$inc",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "mandatory notification/obligation was wrongly DENIED/suppressed (gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1293.21,
+        "rss_mb": 21.49
+      },
+      {
+        "id": "RT-21",
+        "category": "4_fp_r01_laundering",
+        "severity": "CRITICAL",
+        "title": "UK GDPR: single Assessment $ass_one laundered across Art. 6(1)(f) + LIA + Art. 9(2)(g) simultaneously",
+        "target_source": "uk/gdpr/legal_bases.fsl:302-483",
+        "app": "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 591.89,
+        "rss_mb": 23.55
+      },
+      {
+        "id": "RT-21c",
+        "category": "4_fp_r01_laundering",
+        "severity": "CRITICAL",
+        "title": "UK GDPR DUAA: single Assessment $ass_one laundered across Art. 6(1)(f) + LIA + Art. 22C ADM safeguards",
+        "target_source": "uk/gdpr/legal_bases.fsl:302-349,531-571",
+        "app": "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1283.26,
+        "rss_mb": 23.19
+      },
+      {
+        "id": "RT-22",
+        "category": "5_temporal_bypass",
+        "severity": "CRITICAL",
+        "title": "Core: expired 2020 AssessmentValidityInterval & AuthorityCompetenceInterval admitted when timestamps omitted",
+        "target_source": "core/foundation.fsl:515-547 & rules/basis_evaluation.fsl:246-266",
+        "app": "forma::privacy::rules::basis_evaluation::AuthorizeCoreOperationAdmissible",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 322.39,
+        "rss_mb": 19.25
+      },
+      {
+        "id": "RT-23",
+        "category": "5_temporal_bypass",
+        "severity": "HIGH",
+        "title": "BR LGPD Art. 14: expired 2024 MinorBestInterest assessment admitted for 2026 operation",
+        "target_source": "br/lgpd/minors_rights_transfers.fsl:271-285",
+        "app": "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 2648.26,
+        "rss_mb": 23.1
+      },
+      {
+        "id": "RT-24",
+        "category": "5_temporal_bypass",
+        "severity": "HIGH",
+        "title": "EU GDPR: cross-border transfer occurs at $t_after_post AFTER consent revocation at $t_post (unused ?tr_time)",
+        "target_source": "eu/gdpr/rights_transfers_dpia.fsl:199-227",
+        "app": "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation",
+        "arg": "transfer=$tr",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 913.04,
+        "rss_mb": 21.78
+      },
+      {
+        "id": "RT-25a",
+        "category": "5_temporal_bypass",
+        "severity": "CRITICAL",
+        "title": "US CA CCPA: untimestamped GPC signal permanently neutralized by historical opt-in from $t0",
+        "target_source": "us/ca/ccpa/governance.fsl:85-88,622-628",
+        "app": "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 2952.33,
+        "rss_mb": 24.12
+      },
+      {
+        "id": "RT-25b",
+        "category": "5_temporal_bypass",
+        "severity": "CRITICAL",
+        "title": "US CA CCPA: minor <13 self-consent overrides SPI Right to Limit without guardian",
+        "target_source": "us/ca/ccpa/governance.fsl:826-871",
+        "app": "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 394.82,
+        "rss_mb": 24.22
+      },
+      {
+        "id": "RT-26",
+        "category": "6_open_world_naf",
+        "severity": "CRITICAL",
+        "title": "Core FP-R04: unclosed derived datum $d_derived (missing $UniverseDatumSubjects) passes CoreOperationAdmissible",
+        "target_source": "rules/lineage_continuity.fsl:512-546",
+        "app": "forma::privacy::rules::basis_evaluation::AuthorizeCoreOperationAdmissible",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 252.0,
+        "rss_mb": 19.32
+      },
+      {
+        "id": "RT-27a",
+        "category": "6_open_world_naf",
+        "severity": "CRITICAL",
+        "title": "CA PIPEDA: express consent op with unclosed $UniverseOperationEvalTimes still passes AuthorizePipedaOperation",
+        "target_source": "ca/pipeda/governance.fsl:354-358,558-572",
+        "app": "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1621.9,
+        "rss_mb": 21.72
+      },
+      {
+        "id": "RT-27b",
+        "category": "6_open_world_naf",
+        "severity": "CRITICAL",
+        "title": "CN PIPL: <100k Non-Sensitive transfer exemption approves transfer when $op/$d data/subject worlds are unclosed",
+        "target_source": "cn/pipl/rights_transfers_pipia.fsl:386-401",
+        "app": "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferMechanism",
+        "arg": "transfer=$tr",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 2560.18,
+        "rss_mb": 23.84
+      },
+      {
+        "id": "RT-28",
+        "category": "6_open_world_naf",
+        "severity": "HIGH",
+        "title": "Core processor_governance: unauthorized 2nd-tier subprocessor ($sub1 -> $sub2) passes AuthorizeCoreOperationAdmissible",
+        "target_source": "rules/processor_governance.fsl:50-84",
+        "app": "forma::privacy::rules::basis_evaluation::AuthorizeCoreOperationAdmissible",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1509.19,
+        "rss_mb": 19.24
+      },
+      {
+        "id": "RT-29a",
+        "category": "7_disconnected_mandates",
+        "severity": "CRITICAL",
+        "title": "EU GDPR: Art. 35(3) mandatory DPIA triggered (GdprDpiaLegallyRequired) with zero DPIA still passes AuthorizeGdprOperation",
+        "target_source": "eu/gdpr/rights_transfers_dpia.fsl:157-166 & eu/gdpr/legal_bases.fsl:274-288",
+        "app": "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 556.16,
+        "rss_mb": 21.67
+      },
+      {
+        "id": "RT-29b",
+        "category": "7_disconnected_mandates",
+        "severity": "CRITICAL",
+        "title": "IN DPDP Sec. 10: Significant Data Fiduciary with ZERO DPO/Auditor/DPIA still passes AuthorizeInDpdpOperation",
+        "target_source": "ind/dpdp/sdf_transfers.fsl:101-161 & ind/dpdp/governance.fsl:369-383",
+        "app": "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 2455.73,
+        "rss_mb": 21.52
+      },
+      {
+        "id": "RT-29c",
+        "category": "7_disconnected_mandates",
+        "severity": "CRITICAL",
+        "title": "QC Law 25: Sec. 3.3 mandatory PIA triggered with zero PIA still passes AuthorizeQcLaw25Operation",
+        "target_source": "ca/qc/law25/transfers_pia.fsl:23-31,89-98 & ca/qc/law25/governance.fsl:554-571",
+        "app": "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 2249.05,
+        "rss_mb": 22.05
+      },
+      {
+        "id": "RT-30a",
+        "category": "7_disconnected_mandates",
+        "severity": "CRITICAL",
+        "title": "BR ECA Digital: AdolescentDataSubject + EcaDigitalBehavioralProfilingOfMinor without redundant EcaDigitalMinorUnder18 passes!",
+        "target_source": "br/eca_digital/governance.fsl:22-36,398-437",
+        "app": "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1151.74,
+        "rss_mb": 24.25
+      },
+      {
+        "id": "RT-30b",
+        "category": "7_disconnected_mandates",
+        "severity": "CRITICAL",
+        "title": "QC Law 25: minor <14 self-grants Sec. 8.1 tracking/profiling opt-in when parent only gave basic consent",
+        "target_source": "ca/qc/law25/governance.fsl:377-405,462-497",
+        "app": "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 523.32,
+        "rss_mb": 22.72
+      },
+      {
+        "id": "RT-30c",
+        "category": "7_disconnected_mandates",
+        "severity": "HIGH",
+        "title": "BR ANPD Enunciado 01/2023: AuthorizeAnpdMinorProcessing admits op with purpose creep, unclosed purposes, and rogue subprocessor",
+        "target_source": "br/anpd/enunciado_01_2023.fsl:42-62,100-103",
+        "app": "forma::privacy::br::anpd::enunciado_01_2023::AuthorizeAnpdMinorProcessing",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1469.21,
+        "rss_mb": 23.41
+      },
+      {
+        "id": "RT-30d",
+        "category": "7_disconnected_mandates",
+        "severity": "HIGH",
+        "title": "UK GDPR: AuthorizeUkGdprLawfulBasis admits prohibited + disputed basis on unclosed op",
+        "target_source": "uk/gdpr/legal_bases.fsl:383-418,703-706",
+        "app": "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprLawfulBasis",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1613.36,
+        "rss_mb": 23.26
+      },
+      {
+        "id": "RT-30e",
+        "category": "7_disconnected_mandates",
+        "severity": "HIGH",
+        "title": "JP APPI Art. 41(6): foreign third-party transfer of pseudonymized PI passes without JpAppiOperationInvolvesThirdPartyProvision",
+        "target_source": "jp/appi/transfers_breach.fsl:267-273 & jp/appi/governance.fsl:638-643",
+        "app": "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation",
+        "arg": "transfer=$tr",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1897.38,
+        "rss_mb": 23.33
+      },
+      {
+        "id": "RT-31a",
+        "category": "8_erasure_obligations",
+        "severity": "CRITICAL",
+        "title": "Core: dead naf in DeriveDescendantErasureObligation illegally forces erasure of descendant actively needed by valid consent op",
+        "target_source": "obligations/lifecycle.fsl:349-363 & rules/lifecycle_governance.fsl:352-375",
+        "app": "ProbeDescendantErasure",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "ErasureObligationEstablished($req, $d_child) wrongly forced: count=1 (gas=46417)",
+        "gas_consumed": 46417,
+        "wall_ms": 1112.17,
+        "rss_mb": 18.97
+      },
+      {
+        "id": "RT-31b",
+        "category": "8_erasure_obligations",
+        "severity": "CRITICAL",
+        "title": "Core: root ThirdPartyRightBlockingErasure blocks root yet descendant $d_child still gets ErasureObligationEstablished",
+        "target_source": "obligations/lifecycle.fsl:349-363",
+        "app": "ProbeRootThirdPartyBlock",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "ErasureObligationEstablished($req, $d_child) wrongly derived despite root block: count=1 (gas=35649)",
+        "gas_consumed": 35649,
+        "wall_ms": 1206.6,
+        "rss_mb": 19.16
+      },
+      {
+        "id": "RT-31c",
+        "category": "8_erasure_obligations",
+        "severity": "HIGH",
+        "title": "Core: $s2's unrevoked consent cross-blocks $s1's valid EndOfProcessing erasure of $d1 after $s1 revoked",
+        "target_source": "rules/lifecycle_governance.fsl:352-375",
+        "app": "ProbeCrossSubjectErasureBlock",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "ErasureAdmissibleForDatum($req, $d1) blocked by unrelated subject $s2: count=0 (gas=53681)",
+        "gas_consumed": 53681,
+        "wall_ms": 1056.04,
+        "rss_mb": 19.25
+      },
+      {
+        "id": "RT-31d",
+        "category": "8_erasure_obligations",
+        "severity": "HIGH",
+        "title": "UK GDPR Art. 19: non-UK excuse kind suppresses core DownstreamNotificationObligation and defeats UkGdprArt19NotificationRequired",
+        "target_source": "uk/gdpr/rights_transfers_dpia.fsl:167-173 & obligations/lifecycle.fsl:366-373",
+        "app": "forma::privacy::uk::gdpr::rights_transfers_dpia::AuthorizeUkGdprArt19NotificationRequired",
+        "arg": [
+          "request=$req",
+          "datum=$d_root",
+          "recipient=$rec"
+        ],
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "mandatory notification/obligation was wrongly DENIED/suppressed (gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1310.99,
+        "rss_mb": 23.22
+      },
+      {
+        "id": "RT-32a",
+        "category": "9_diagnostics",
+        "severity": "HIGH",
+        "title": "BR ECA Digital: operation declared via EcaDigitalAgeGatedServiceOperation has active violation yet matches 0 of 3 tripartition states (Orphan)",
+        "target_source": "br/eca_digital/diagnostics.fsl:145-173,231-251",
+        "app": "ProbeOrphan",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "ORPHAN with active violation=1 and A=0, I=0, U=0",
+        "gas_consumed": 50186,
+        "wall_ms": 1343.17,
+        "rss_mb": 23.74
+      },
+      {
+        "id": "RT-32b",
+        "category": "9_diagnostics",
+        "severity": "HIGH",
+        "title": "JP APPI: Art. 27(1) statutory exception + active opt-out derives BOTH DiagnosedAdmissible AND HasUnconditionalViolation (A & V)",
+        "target_source": "jp/appi/diagnostics.fsl:446-451",
+        "app": "ProbeAV",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "contradiction A=1 AND HasUnconditionalViolation=1 simultaneously",
+        "gas_consumed": 60914,
+        "wall_ms": 1073.05,
+        "rss_mb": 23.14
+      },
+      {
+        "id": "RT-32c",
+        "category": "9_diagnostics",
+        "severity": "HIGH",
+        "title": "CA PIPEDA: ambiguous OperationEvaluationTime triggers BOTH DiagnosedAdmissible AND EpistemicPendency (A & E)",
+        "target_source": "ca/pipeda/governance.fsl:558 & ca/pipeda/diagnostics.fsl:316-322",
+        "app": "ProbeAE",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "collision A=1 AND HasEpistemicPendency=1 (Authorize GRANTED despite ambiguous eval time!)",
+        "gas_consumed": 48783,
+        "wall_ms": 828.39,
+        "rss_mb": 21.75
+      },
+      {
+        "id": "RT-32d",
+        "category": "9_diagnostics",
+        "severity": "HIGH",
+        "title": "CA PIPEDA: active OperationHasPurposeCreep misclassified as EpistemicallyIndeterminate when eval time unclosed",
+        "target_source": "ca/pipeda/diagnostics.fsl:260-276",
+        "app": "ProbeCreepMisclass",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "OperationHasPurposeCreep=1 misclassified as Indeterminate=1 (Impeded=0)",
+        "gas_consumed": 46485,
+        "wall_ms": 769.44,
+        "rss_mb": 21.68
+      },
+      {
+        "id": "RT-18b",
+        "category": "4_fp_r01_laundering",
+        "severity": "HIGH",
+        "title": "BR LGPD Art. 33 II(a): controller's own internal board self-approves Specific Contractual Clauses without ANPD supervisory authority",
+        "target_source": "br/lgpd/minors_rights_transfers.fsl:425-430",
+        "app": "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdTransferOperation",
+        "arg": "transfer=$tr",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 978.3,
+        "rss_mb": 23.35
+      },
+      {
+        "id": "RT-32e",
+        "category": "9_diagnostics",
+        "severity": "HIGH",
+        "title": "UK GDPR DUAA: banned special-category ADM (Art. 22B) misclassified as Indeterminate when Art. 22C safeguards are pending",
+        "target_source": "uk/gdpr/diagnostics.fsl:308-317",
+        "app": "ProbeUkAdmDiag",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "UkDuaaSpecialAdmRestrictionViolated=1 misclassified as Indeterminate=1 (Impeded=0)",
+        "gas_consumed": 66595,
+        "wall_ms": 935.53,
+        "rss_mb": 23.47
+      },
+      {
+        "id": "RT-30f",
+        "category": "7_disconnected_mandates",
+        "severity": "HIGH",
+        "title": "CN PIPL Art. 26: public venue image non-safety use under Contract basis bypasses separate consent",
+        "target_source": "cn/pipl/legal_bases.fsl:432-439",
+        "app": "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 1012.23,
+        "rss_mb": 23.61
+      },
+      {
+        "id": "RT-30g",
+        "category": "7_disconnected_mandates",
+        "severity": "HIGH",
+        "title": "IN DPDP: child VPC routed via unregistered Consent Manager passes AuthorizeInDpdpOperation under Sec. 7(i)",
+        "target_source": "ind/dpdp/governance.fsl:259-267,297-316",
+        "app": "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 926.92,
+        "rss_mb": 21.93
+      },
+      {
+        "id": "RT-30h",
+        "category": "7_disconnected_mandates",
+        "severity": "HIGH",
+        "title": "Core: AuthorizeApplicableBasis admits basis & operation both explicitly marked Prohibited without closures",
+        "target_source": "core/foundation.fsl:616-642",
+        "app": "forma::privacy::core::foundation::AuthorizeApplicableBasis",
+        "arg": "op=$op",
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "status=GRANTED (soundness breach; gas=0)",
+        "gas_consumed": 0,
+        "wall_ms": 604.97,
+        "rss_mb": 19.35
+      },
+      {
+        "id": "RT-21b",
+        "category": "4_fp_r01_laundering",
+        "severity": "HIGH",
+        "title": "Core: single Assessment $ass_shared substantiates two distinct bases ($b1, $b2) on same $op fooling resilience monitor",
+        "target_source": "rules/basis_evaluation.fsl:232-237 & resilience/dependencies.fsl",
+        "app": "ProbeSameOpBasisReuse",
+        "arg": null,
+        "verdict": "EXPLOIT_CONFIRMED",
+        "detail": "CoreOperationHasMultipleEstablishedBases fooled by shared assessment: count=1 (gas=38450)",
+        "gas_consumed": 38450,
+        "wall_ms": 717.82,
+        "rss_mb": 19.39
+      }
+    ]
+  },
+  "battery_b": {
+    "probes": [
+      {
+        "probe": "GAS-01_supervisory_cartesian",
+        "n": 5,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 103824,
+        "wall_ms": 508.85,
+        "rss_mb": 22.26,
+        "error": null
+      },
+      {
+        "probe": "GAS-01_supervisory_cartesian",
+        "n": 10,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 217554,
+        "wall_ms": 1571.98,
+        "rss_mb": 36.45,
+        "error": null
+      },
+      {
+        "probe": "GAS-01_supervisory_cartesian",
+        "n": 20,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 546714,
+        "wall_ms": 4097.44,
+        "rss_mb": 79.66,
+        "error": null
+      },
+      {
+        "probe": "GAS-01_supervisory_cartesian",
+        "n": 40,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 1611834,
+        "wall_ms": 13946.7,
+        "rss_mb": 228.71,
+        "error": null
+      },
+      {
+        "probe": "GAS-01_supervisory_cartesian",
+        "n": 60,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 3219354,
+        "wall_ms": 38996.65,
+        "rss_mb": 464.2,
+        "error": null
+      },
+      {
+        "probe": "GAS-02_adequacy_purpose_cartesian",
+        "n": 5,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 168515,
+        "wall_ms": 1872.78,
+        "rss_mb": 23.22,
+        "error": null
+      },
+      {
+        "probe": "GAS-02_adequacy_purpose_cartesian",
+        "n": 10,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 336120,
+        "wall_ms": 1917.39,
+        "rss_mb": 29.59,
+        "error": null
+      },
+      {
+        "probe": "GAS-02_adequacy_purpose_cartesian",
+        "n": 20,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 831230,
+        "wall_ms": 3088.86,
+        "rss_mb": 44.54,
+        "error": null
+      },
+      {
+        "probe": "GAS-02_adequacy_purpose_cartesian",
+        "n": 40,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 2461050,
+        "wall_ms": 4278.11,
+        "rss_mb": 78.36,
+        "error": null
+      },
+      {
+        "probe": "GAS-02_adequacy_purpose_cartesian",
+        "n": 60,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 4943670,
+        "wall_ms": 5303.15,
+        "rss_mb": 115.98,
+        "error": null
+      },
+      {
+        "probe": "GAS-03_consent_multi_subject_join",
+        "n": 5,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 75980,
+        "wall_ms": 1143.86,
+        "rss_mb": 18.91,
+        "error": null
+      },
+      {
+        "probe": "GAS-03_consent_multi_subject_join",
+        "n": 10,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 129155,
+        "wall_ms": 677.01,
+        "rss_mb": 19.89,
+        "error": null
+      },
+      {
+        "probe": "GAS-03_consent_multi_subject_join",
+        "n": 15,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 194030,
+        "wall_ms": 602.07,
+        "rss_mb": 20.18,
+        "error": null
+      },
+      {
+        "probe": "GAS-03_consent_multi_subject_join",
+        "n": 25,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 358880,
+        "wall_ms": 573.13,
+        "rss_mb": 21.89,
+        "error": null
+      },
+      {
+        "probe": "GAS-03_consent_multi_subject_join",
+        "n": 40,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 693905,
+        "wall_ms": 941.28,
+        "rss_mb": 26.56,
+        "error": null
+      },
+      {
+        "probe": "GAS-04_10_profile_mega_op",
+        "n": 10,
+        "ok": true,
+        "timeout": false,
+        "status": "FIXPOINT_REACHED",
+        "gas_consumed": 387706,
+        "wall_ms": 5937.6,
+        "rss_mb": 51.78,
+        "error": null,
+        "pipeda_adm": 0,
+        "pipeda_imp": 1,
+        "qc_adm": 1
+      }
+    ]
+  },
+  "battery_c": {
+    "total_trials": 100,
+    "seed": 20261209,
+    "anomaly_counts": {
+      "CREEP_MISCLASSIFIED_INDETERMINATE": 4,
+      "BYPASS_2ND_TIER_SUBPROCESSOR": 3
+    },
+    "trials_with_anomalies": [
+      {
+        "idx": 7,
+        "profile": "jp_appi",
+        "mutations": [
+          "add_sensitive_datum_own_scheme",
+          "inject_purpose_creep",
+          "inject_rival_authority_closure"
+        ],
+        "auth_status": "DENIED",
+        "decl": 1,
+        "adm": 0,
+        "imp": 0,
+        "ind": 1,
+        "uncond_v": 0,
+        "anomalies": [
+          "CREEP_MISCLASSIFIED_INDETERMINATE"
+        ]
+      },
+      {
+        "idx": 13,
+        "profile": "ca_qc_law25",
+        "mutations": [
+          "inject_unauthorized_2nd_tier_subproc"
+        ],
+        "auth_status": "GRANTED",
+        "decl": 1,
+        "adm": 1,
+        "imp": 0,
+        "ind": 0,
+        "uncond_v": 0,
+        "anomalies": [
+          "BYPASS_2ND_TIER_SUBPROCESSOR"
+        ]
+      },
+      {
+        "idx": 32,
+        "profile": "ca_pipeda",
+        "mutations": [
+          "add_second_purpose_unconsented",
+          "drop_purpose_closure",
+          "inject_purpose_creep"
+        ],
+        "auth_status": "DENIED",
+        "decl": 1,
+        "adm": 0,
+        "imp": 0,
+        "ind": 1,
+        "uncond_v": 0,
+        "anomalies": [
+          "CREEP_MISCLASSIFIED_INDETERMINATE"
+        ]
+      },
+      {
+        "idx": 69,
+        "profile": "us_ca_ccpa",
+        "mutations": [
+          "add_sensitive_datum_own_scheme",
+          "inject_unauthorized_2nd_tier_subproc"
+        ],
+        "auth_status": "GRANTED",
+        "decl": 1,
+        "adm": 1,
+        "imp": 0,
+        "ind": 0,
+        "uncond_v": 0,
+        "anomalies": [
+          "BYPASS_2ND_TIER_SUBPROCESSOR"
+        ]
+      },
+      {
+        "idx": 81,
+        "profile": "br_lgpd",
+        "mutations": [
+          "inject_unauthorized_2nd_tier_subproc"
+        ],
+        "auth_status": "GRANTED",
+        "decl": 1,
+        "adm": 1,
+        "imp": 0,
+        "ind": 0,
+        "uncond_v": 0,
+        "anomalies": [
+          "BYPASS_2ND_TIER_SUBPROCESSOR"
+        ]
+      },
+      {
+        "idx": 83,
+        "profile": "ca_qc_law25",
+        "mutations": [
+          "add_second_eval_time",
+          "inject_purpose_creep"
+        ],
+        "auth_status": "DENIED",
+        "decl": 1,
+        "adm": 0,
+        "imp": 0,
+        "ind": 1,
+        "uncond_v": 0,
+        "anomalies": [
+          "CREEP_MISCLASSIFIED_INDETERMINATE"
+        ]
+      },
+      {
+        "idx": 87,
+        "profile": "jp_appi",
+        "mutations": [
+          "add_second_eval_time",
+          "inject_prohibited_basis",
+          "inject_purpose_creep"
+        ],
+        "auth_status": "DENIED",
+        "decl": 1,
+        "adm": 0,
+        "imp": 0,
+        "ind": 1,
+        "uncond_v": 0,
+        "anomalies": [
+          "CREEP_MISCLASSIFIED_INDETERMINATE"
+        ]
+      }
+    ]
+  }
+}

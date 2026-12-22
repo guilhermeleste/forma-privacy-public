@@ -1,0 +1,173 @@
+format = 1
+name = "fixture_health"
+
+[world]
+roots = ["forma::privacy::examples::fixture_health_composition"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "health_clinical_triage_lawful"
+operation = "run"
+application = "TriageLawful"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "TriageLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "health_clinical_triage_granted"
+operation = "run"
+application = "AuthorizeClinicalTriage"
+gas = 120000
+args = { op = "$op_clinical_triage" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeClinicalTriage"
+status = "GRANTED"
+
+[[case]]
+name = "health_clinical_triage_unified_granted"
+operation = "run"
+application = "AuthorizeClinicalTriageUnified"
+gas = 120000
+args = { op = "$op_clinical_triage" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeClinicalTriageUnified"
+status = "GRANTED"
+
+[[case]]
+name = "health_research_anon_lawful"
+operation = "run"
+application = "ResearchLawful"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "ResearchLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "health_research_anon_granted"
+operation = "run"
+application = "AuthorizeResearchAnon"
+gas = 120000
+args = { op = "$op_research_anon" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeResearchAnon"
+status = "GRANTED"
+
+[[case]]
+name = "health_ehr_erasure_blocked_art16"
+operation = "run"
+application = "EhrErasureAdmissible"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "EhrErasureAdmissible"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ErasureAdmissibleForDatum"
+exact = 0
+
+[[case]]
+name = "health_ehr_erasure_denied"
+operation = "run"
+application = "AuthorizeEhrErasure"
+gas = 120000
+args = { request = "$req_erase_ehr" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeEhrErasure"
+status = "DENIED"
+
+[[case]]
+name = "health_cache_erasure_admissible"
+operation = "run"
+application = "CacheErasureAdmissible"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CacheErasureAdmissible"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ErasureAdmissibleForDatum"
+exact = 1
+
+[[case]]
+name = "health_cache_erasure_granted"
+operation = "run"
+application = "AuthorizeCacheErasure"
+gas = 120000
+args = { request = "$req_erase_portal_cache" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCacheErasure"
+status = "GRANTED"
+
+[[case]]
+name = "health_architecture_composed"
+operation = "run"
+application = "HealthDomainPrivacyArchitecture"
+gas = 120000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "HealthDomainPrivacyArchitecture"
+status = "COMPOSED"
+
+[[case]]
+name = "health_out_of_gas_incomplete"
+operation = "run"
+application = "TriageLawful"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "TriageLawful"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "health_low_gas_authorize_unresolved"
+operation = "run"
+application = "AuthorizeClinicalTriage"
+gas = 1
+args = { op = "$op_clinical_triage" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeClinicalTriage"
+status = "UNRESOLVED"

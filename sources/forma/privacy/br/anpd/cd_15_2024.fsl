@@ -1,0 +1,140 @@
+/// FormaPrivacy BR ANPD: Resolution CD/ANPD No. 15/2024 (security incident communication
+/// to BOTH ANPD and affected data subjects, 3 business days from knowledge_time by default,
+/// and 6 business days double window when qualified under Res. CD/ANPD No. 2/2022).
+module forma::privacy::br::anpd::cd_15_2024 {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::anpd::cd_02_2022
+
+    content Anpd15Context
+
+    assert claim anpd_15_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $AnpdRes15_2024,
+        normative_revision: $rev_2024_04_26_original,
+        publication_time: $t_2024_04_26,
+        validity_interval: $interval_2024_04_26_onward,
+        applicability_scope: $scope_br_security_incidents,
+        review_obligation: $review_anpd15_none
+    ) { by : $LgpdNormativeRegistry }
+
+    relation Anpd15StandardWindowMarker {
+        role deadline_window: std::world::time::Duration
+    }
+
+    relation Anpd15SmallScaleDoubleWindowMarker {
+        role deadline_window: std::world::time::Duration
+    }
+
+    assert claim anpd_15_window_3bd : Anpd15StandardWindowMarker(
+        deadline_window: $Duration3BusinessDays
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_15_window_6bd : Anpd15SmallScaleDoubleWindowMarker(
+        deadline_window: $Duration6BusinessDays
+    ) { by : $LgpdNormativeRegistry }
+
+    relation Anpd15IncidentEligibleForDoubleWindow {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    relation Anpd15NoticeWindowDuration {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role deadline_window: std::world::time::Duration
+        premise_origin : $consequence_only
+    }
+
+    relation Anpd15IncidentNoticeRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role knowledge_time: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation Anpd15NoticeToAuthorityRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role knowledge_time: std::world::time::Instant
+        role deadline_window: std::world::time::Duration
+        premise_origin : $consequence_only
+    }
+
+    relation Anpd15NoticeToSubjectsRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role knowledge_time: std::world::time::Instant
+        role deadline_window: std::world::time::Duration
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveIncidentSmallScaleDoubleWindowEligibility using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::IncidentAffectingOperation(incident: ?inc, operation: ?op)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?r, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?r)
+        when forma::privacy::br::anpd::cd_02_2022::AnpdSmallScaleFlexApplicable(operation: ?op, agent: ?ctrl)
+        derive positive Anpd15IncidentEligibleForDoubleWindow(incident: ?inc)
+    }
+
+    rule DeriveAnpd15DoubleWindowDuration using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd15IncidentNoticeRequired(incident: ?inc, knowledge_time: ?kt)
+        when Anpd15IncidentEligibleForDoubleWindow(incident: ?inc)
+        when Anpd15SmallScaleDoubleWindowMarker(deadline_window: ?w)
+        derive positive Anpd15NoticeWindowDuration(incident: ?inc, deadline_window: ?w)
+    }
+
+    rule DeriveAnpd15StandardWindowDuration using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd15IncidentNoticeRequired(incident: ?inc, knowledge_time: ?kt)
+        when Anpd15StandardWindowMarker(deadline_window: ?w)
+        naf Anpd15IncidentEligibleForDoubleWindow(incident: ?inc)
+        derive positive Anpd15NoticeWindowDuration(incident: ?inc, deadline_window: ?w)
+    }
+
+    rule DeriveAnpd15Notice using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdIncidentCommunicationRequired(
+            incident: ?inc,
+            knowledge_time: ?kt,
+            assessment: ?ass
+        )
+        derive positive Anpd15IncidentNoticeRequired(incident: ?inc, knowledge_time: ?kt)
+    }
+
+    rule DeriveAnpd15NoticeToAuthority using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd15IncidentNoticeRequired(incident: ?inc, knowledge_time: ?kt)
+        when Anpd15NoticeWindowDuration(incident: ?inc, deadline_window: ?w)
+        derive positive Anpd15NoticeToAuthorityRequired(
+            incident: ?inc,
+            knowledge_time: ?kt,
+            deadline_window: ?w
+        )
+    }
+
+    rule DeriveAnpd15NoticeToSubjects using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd15IncidentNoticeRequired(incident: ?inc, knowledge_time: ?kt)
+        when Anpd15NoticeWindowDuration(incident: ?inc, deadline_window: ?w)
+        derive positive Anpd15NoticeToSubjectsRequired(
+            incident: ?inc,
+            knowledge_time: ?kt,
+            deadline_window: ?w
+        )
+    }
+
+    export {
+        Anpd15Context,
+        Anpd15StandardWindowMarker,
+        Anpd15SmallScaleDoubleWindowMarker,
+        Anpd15IncidentEligibleForDoubleWindow,
+        Anpd15NoticeWindowDuration,
+        Anpd15IncidentNoticeRequired,
+        Anpd15NoticeToAuthorityRequired,
+        Anpd15NoticeToSubjectsRequired,
+        DeriveIncidentSmallScaleDoubleWindowEligibility,
+        DeriveAnpd15DoubleWindowDuration,
+        DeriveAnpd15StandardWindowDuration,
+        DeriveAnpd15Notice,
+        DeriveAnpd15NoticeToAuthority,
+        DeriveAnpd15NoticeToSubjects
+    }
+}

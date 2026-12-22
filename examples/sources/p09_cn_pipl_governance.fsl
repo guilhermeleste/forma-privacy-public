@@ -1,0 +1,194 @@
+/// P09 — China PIPL Governance, Separate Consent, Minors <14, Mandatory PIPIA/Audit & Cap. III Transfers:
+/// executable example demonstrating PIPL's closed Art. 13 taxonomy (NO Legitimate Interest),
+/// Arts. 28-29 safeguards + separate consent, Art. 31 minor <14 protections, Art. 55 PIPIA,
+/// Art. 54 / CAC 2025 Compliance Audits (>10M subjects), and Cap. III transfers (<100k exemption vs. SCC backup).
+module forma::privacy::examples::p09_cn_pipl_governance {
+    import std::world::party
+    import std::world::classification
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::cn::pipl::sources
+    import forma::privacy::cn::pipl::legal_bases
+    import forma::privacy::cn::pipl::rights_transfers_pipia
+    import forma::privacy::cn::pipl::diagnostics
+    import forma::privacy::cn::pipl::resilience
+
+    // Authorities, handler (>10M subjects), and clock
+    assert claim p09_ctrl_r : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $registry }
+    assert claim p09_auth_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $cn_board_ex, scope: $ScopeBasisAssessment) { by : $registry }
+    assert claim p09_auth_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $cn_board_ex, scope: $ScopeWorldClosure) { by : $registry }
+    assert claim p09_auth_r : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $cn_board_ex, scope: $ScopeRepresentationVerification) { by : $registry }
+    assert claim p09_stand : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $cn_board_ex, governed_party: $cn_platform_handler) { by : $registry }
+    assert claim p09_10m : forma::privacy::cn::pipl::rights_transfers_pipia::PiplHandlerExceeds10MSubjects(handler: $cn_platform_handler) { by : $reg }
+    assert claim p09_clk : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+
+    // Common & sensitive datums
+    assert claim p09_dg_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_cn_order, subject: $subj_mei) { by : $reg }
+    assert claim p09_dg_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_cn_order, purpose: $purp_cn_orders) { by : $reg }
+    assert claim p09_dg_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_cn_order, universe: $UniverseDatumSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+
+    assert claim p09_db_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_cn_faceid, subject: $subj_mei) { by : $reg }
+    assert claim p09_db_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_cn_faceid, purpose: $purp_cn_faceid) { by : $reg }
+    assert claim p09_db_k : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_cn_faceid, category: $PiplCatBiometric, scheme: $PiplSensitiveCategoryScheme) { by : $reg }
+    assert claim p09_db_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_cn_faceid, universe: $UniverseDatumSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+
+    // 1. Legitimate Interest attempt -> DENIED + SubstantivelyImpeded + Deficiency
+    assert claim p09_li_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $cn_platform_handler, privacy_role: $role_controller, operation: $op_cn_li_rejected) { by : $reg }
+    assert claim p09_li_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_cn_li_rejected, datum: $d_cn_order) { by : $reg }
+    assert claim p09_li_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_cn_li_rejected, purpose: $purp_cn_orders) { by : $reg }
+    assert claim p09_li_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_li_rejected, universe: $UniverseOperationData, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_li_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_li_rejected, universe: $UniverseOperationSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_li_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_li_rejected, universe: $UniverseOperationPurposes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_li_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_cn_li_rejected, basis: $b_cn_li, permission: $pm_1) { by : $comp }
+    assert claim p09_li_k : forma::privacy::core::basis::BasisHasKind(basis: $b_cn_li, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+    assert claim p09_li_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_cn_li, operation: $op_cn_li_rejected, assessment: $ass_li) { by : $cn_board_ex }
+    assert claim p09_li_by : std::world::observation::AssessedBy(assessment: $ass_li, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_li_v : std::world::observation::AssessmentValue(assessment: $ass_li, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+
+    // 2. Art. 13(2) Contract/HR ($op_cn_contract_ok) -> GRANTED (and not sole consent)
+    assert claim p09_c2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $cn_platform_handler, privacy_role: $role_controller, operation: $op_cn_contract_ok) { by : $reg }
+    assert claim p09_c2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_cn_contract_ok, datum: $d_cn_order) { by : $reg }
+    assert claim p09_c2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_cn_contract_ok, purpose: $purp_cn_orders) { by : $reg }
+    assert claim p09_c2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_contract_ok, universe: $UniverseOperationData, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_c2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_contract_ok, universe: $UniverseOperationSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_c2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_contract_ok, universe: $UniverseOperationPurposes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_c2_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_cn_contract_ok, basis: $b_cn_c2, permission: $pm_2) { by : $comp }
+    assert claim p09_c2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_cn_c2, kind: $PiplArt13_2_ContractOrHr) { by : $comp }
+    assert claim p09_c2_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_cn_c2, operation: $op_cn_contract_ok, assessment: $ass_c2) { by : $cn_board_ex }
+    assert claim p09_c2_by : std::world::observation::AssessedBy(assessment: $ass_c2, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_c2_v : std::world::observation::AssessmentValue(assessment: $ass_c2, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+    assert claim p09_c2_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $op_cn_contract_ok, assessment: $ass_c2_pipia) { by : $comp }
+    assert claim p09_c2_iaby : std::world::observation::AssessedBy(assessment: $ass_c2_pipia, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_c2_iav : std::world::observation::AssessmentValue(assessment: $ass_c2_pipia, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+
+    // 3. Art. 13(1) sole consent ($op_cn_sole_consent) -> GRANTED + DependsSolelyOnConsent=1
+    assert claim p09_c1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $cn_platform_handler, privacy_role: $role_controller, operation: $op_cn_sole_consent) { by : $reg }
+    assert claim p09_c1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_cn_sole_consent, datum: $d_cn_order) { by : $reg }
+    assert claim p09_c1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_cn_sole_consent, purpose: $purp_cn_orders) { by : $reg }
+    assert claim p09_c1_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_cn_sole_consent, evaluated_at: $t_eval) { by : $clock }
+    assert claim p09_c1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_sole_consent, universe: $UniverseOperationData, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_c1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_sole_consent, universe: $UniverseOperationSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_c1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_sole_consent, universe: $UniverseOperationPurposes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_c1_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_sole_consent, universe: $UniverseOperationEvalTimes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_c1_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_cn_sole, subject: $subj_mei, basis: $b_cn_sole, purpose: $purp_cn_orders, granted_at: $t0) { by : $clog }
+    assert claim p09_c1_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_cn_sole, operation: $op_cn_sole_consent) { by : $clog }
+    assert claim p09_c1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_cn_sole, kind: $PiplArt13_1_Consent) { by : $clog }
+
+    // 4. Sensitive biometric PI (Arts. 28-29 & Art. 55):
+    //    4a. Bundled consent missing Art. 29 separate consent -> DENIED ($op_cn_bio_no_sep)
+    //    4b. Valid Art. 28 safeguards + Art. 29 separate consent -> GRANTED + PIPIA Required ($op_cn_bio_ok)
+    assert claim p09_b1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $cn_platform_handler, privacy_role: $role_controller, operation: $op_cn_bio_no_sep) { by : $reg }
+    assert claim p09_b1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_cn_bio_no_sep, datum: $d_cn_faceid) { by : $reg }
+    assert claim p09_b1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_cn_bio_no_sep, purpose: $purp_cn_faceid) { by : $reg }
+    assert claim p09_b1_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_cn_bio_no_sep, evaluated_at: $t_eval) { by : $clock }
+    assert claim p09_b1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_bio_no_sep, universe: $UniverseOperationData, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_b1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_bio_no_sep, universe: $UniverseOperationSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_b1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_bio_no_sep, universe: $UniverseOperationPurposes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_b1_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_bio_no_sep, universe: $UniverseOperationEvalTimes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_b1_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_bio_1, subject: $subj_mei, basis: $b_bio_1, purpose: $purp_cn_faceid, granted_at: $t0) { by : $clog }
+    assert claim p09_b1_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_bio_1, operation: $op_cn_bio_no_sep) { by : $clog }
+    assert claim p09_b1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_bio_1, kind: $PiplArt13_1_Consent) { by : $clog }
+    assert claim p09_b1_sg : forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: $op_cn_bio_no_sep, assessment: $ass_sg_1) { by : $comp }
+    assert claim p09_b1_sgby : std::world::observation::AssessedBy(assessment: $ass_sg_1, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_b1_sgv : std::world::observation::AssessmentValue(assessment: $ass_sg_1, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+
+    assert claim p09_b2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $cn_platform_handler, privacy_role: $role_controller, operation: $op_cn_bio_ok) { by : $reg }
+    assert claim p09_b2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_cn_bio_ok, datum: $d_cn_faceid) { by : $reg }
+    assert claim p09_b2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_cn_bio_ok, purpose: $purp_cn_faceid) { by : $reg }
+    assert claim p09_b2_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_cn_bio_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim p09_b2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_bio_ok, universe: $UniverseOperationData, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_b2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_bio_ok, universe: $UniverseOperationSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_b2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_bio_ok, universe: $UniverseOperationPurposes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_b2_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_bio_ok, universe: $UniverseOperationEvalTimes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_b2_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_bio_2, subject: $subj_mei, basis: $b_bio_2, purpose: $purp_cn_faceid, granted_at: $t0) { by : $clog }
+    assert claim p09_b2_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_bio_2, operation: $op_cn_bio_ok) { by : $clog }
+    assert claim p09_b2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_bio_2, kind: $PiplArt13_1_Consent) { by : $clog }
+    assert claim p09_b2_sp : forma::privacy::cn::pipl::legal_bases::PiplSeparateConsentRecorded(operation: $op_cn_bio_ok, consent: $c_bio_2, subject: $subj_mei, trigger: $PiplSepConsentArt29SensitiveInfo) { by : $clog }
+    assert claim p09_b2_sg : forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: $op_cn_bio_ok, assessment: $ass_sg_2) { by : $comp }
+    assert claim p09_b2_sgby : std::world::observation::AssessedBy(assessment: $ass_sg_2, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_b2_sgv : std::world::observation::AssessmentValue(assessment: $ass_sg_2, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+    assert claim p09_b2_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $op_cn_bio_ok, assessment: $ass_b2_pipia) { by : $comp }
+    assert claim p09_b2_iaby : std::world::observation::AssessedBy(assessment: $ass_b2_pipia, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_b2_iav : std::world::observation::AssessmentValue(assessment: $ass_b2_pipia, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+
+    // 5. Art. 31 Minors <14:
+    //    5a. Unassessed Art. 31 minor rules -> EpistemicallyIndeterminate ($op_cn_minor_unassessed)
+    //    5b. Guardian consent + admitted safeguards + minor rules -> GRANTED ($op_cn_minor_ok)
+    assert claim p09_m_tag : forma::privacy::cn::pipl::legal_bases::PiplMinorUnder14Subject(subject: $minor_wei) { by : $reg }
+    assert claim p09_m_rep : forma::privacy::core::roles::LegalRepresentativeOfSubject(representative: $parent_li, subject: $minor_wei, representation_authority: $ra_li) { by : $reg }
+    assert claim p09_m_rv : forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: $ra_li, assessment: $ass_rep_li) { by : $cn_board_ex }
+    assert claim p09_m_rby : std::world::observation::AssessedBy(assessment: $ass_rep_li, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_m_rvv : std::world::observation::AssessmentValue(assessment: $ass_rep_li, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+
+    assert claim p09_m1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $cn_platform_handler, privacy_role: $role_controller, operation: $op_cn_minor_unassessed) { by : $reg }
+    assert claim p09_m1_s : forma::privacy::core::roles::DataSubjectOfOperation(subject: $minor_wei, operation: $op_cn_minor_unassessed) { by : $reg }
+    assert claim p09_m1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_cn_minor_unassessed, purpose: $purp_cn_edu) { by : $reg }
+    assert claim p09_m1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_minor_unassessed, universe: $UniverseOperationData, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_m1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_minor_unassessed, universe: $UniverseOperationSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_m1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_minor_unassessed, universe: $UniverseOperationPurposes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_m1_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_cn_minor_unassessed, basis: $b_cn_m1, permission: $pm_m1) { by : $comp }
+    assert claim p09_m1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_cn_m1, kind: $PiplArt13_2_ContractOrHr) { by : $comp }
+    assert claim p09_m1_s2 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_cn_m1, operation: $op_cn_minor_unassessed, assessment: $ass_m1) { by : $cn_board_ex }
+    assert claim p09_m1_by2 : std::world::observation::AssessedBy(assessment: $ass_m1, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_m1_v2 : std::world::observation::AssessmentValue(assessment: $ass_m1, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+    assert claim p09_m1_sg : forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: $op_cn_minor_unassessed, assessment: $ass_m1_sg) { by : $comp }
+    assert claim p09_m1_sgby : std::world::observation::AssessedBy(assessment: $ass_m1_sg, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_m1_sgv : std::world::observation::AssessmentValue(assessment: $ass_m1_sg, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+    assert claim p09_m1_mr : forma::privacy::cn::pipl::legal_bases::PiplMinorRulesClaimed(operation: $op_cn_minor_unassessed, assessment: $ass_m1_mr_unass) { by : $comp }
+    assert claim p09_m1_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $op_cn_minor_unassessed, assessment: $ass_m1_pipia) { by : $comp }
+    assert claim p09_m1_iaby : std::world::observation::AssessedBy(assessment: $ass_m1_pipia, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_m1_iav : std::world::observation::AssessmentValue(assessment: $ass_m1_pipia, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+
+    assert claim p09_m2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $cn_platform_handler, privacy_role: $role_controller, operation: $op_cn_minor_ok) { by : $reg }
+    assert claim p09_m2_s : forma::privacy::core::roles::DataSubjectOfOperation(subject: $minor_wei, operation: $op_cn_minor_ok) { by : $reg }
+    assert claim p09_m2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_cn_minor_ok, purpose: $purp_cn_edu) { by : $reg }
+    assert claim p09_m2_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_cn_minor_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim p09_m2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_minor_ok, universe: $UniverseOperationData, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_m2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_minor_ok, universe: $UniverseOperationSubjects, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_m2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_minor_ok, universe: $UniverseOperationPurposes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_m2_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_cn_minor_ok, universe: $UniverseOperationEvalTimes, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_m2_g : forma::privacy::core::basis::ConsentGrantedByRepresentative(consent: $c_m2, grantor: $parent_li, subject: $minor_wei, representation_authority: $ra_li, basis: $b_m2, purpose: $purp_cn_edu, granted_at: $t0) { by : $clog }
+    assert claim p09_m2_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_m2, operation: $op_cn_minor_ok) { by : $clog }
+    assert claim p09_m2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_m2, kind: $PiplArt13_1_Consent) { by : $clog }
+    assert claim p09_m2_sp : forma::privacy::cn::pipl::legal_bases::PiplSeparateConsentRecorded(operation: $op_cn_minor_ok, consent: $c_m2, subject: $minor_wei, trigger: $PiplSepConsentArt29SensitiveInfo) { by : $clog }
+    assert claim p09_m2_sg : forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: $op_cn_minor_ok, assessment: $ass_m2_sg) { by : $comp }
+    assert claim p09_m2_sgby : std::world::observation::AssessedBy(assessment: $ass_m2_sg, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_m2_sgv : std::world::observation::AssessmentValue(assessment: $ass_m2_sg, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+    assert claim p09_m2_mr : forma::privacy::cn::pipl::legal_bases::PiplMinorRulesClaimed(operation: $op_cn_minor_ok, assessment: $ass_m2_mr) { by : $comp }
+    assert claim p09_m2_mrby : std::world::observation::AssessedBy(assessment: $ass_m2_mr, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_m2_mrv : std::world::observation::AssessmentValue(assessment: $ass_m2_mr, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+    assert claim p09_m2_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $op_cn_minor_ok, assessment: $ass_m2_pipia) { by : $comp }
+    assert claim p09_m2_iaby : std::world::observation::AssessedBy(assessment: $ass_m2_pipia, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_m2_iav : std::world::observation::AssessmentValue(assessment: $ass_m2_pipia, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+
+    // 6. Cap. III transfers anchored on $op_cn_contract_ok:
+    //    6a. Solely on CAC <100k non-sensitive exemption -> GRANTED, SolelyOnExemption=1, SingleMech=1
+    //    6b. Exemption + CAC Standard Contract backup -> GRANTED, SolelyOnExemption=0, SingleMech=0
+    assert claim p09_t1_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_cn_ex_only, operation: $op_cn_contract_ok) { by : $reg }
+    assert claim p09_t1_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_cn_ex_only, occurred_at: $t_eval) { by : $tlog }
+    assert claim p09_t1_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_cn_ex_only, universe: $UniverseTransferConditions, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_t1_ex : forma::privacy::cn::pipl::rights_transfers_pipia::PiplCrossBorderExemptionClaimed(transfer: $tr_cn_ex_only, exemption_kind: $PiplCbExemptionUnder100kNonSensitive, assessment: $ass_t1_ex) { by : $comp }
+    assert claim p09_t1_exby : std::world::observation::AssessedBy(assessment: $ass_t1_ex, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_t1_exv : std::world::observation::AssessmentValue(assessment: $ass_t1_ex, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+    assert claim p09_t1_nt : forma::privacy::cn::pipl::rights_transfers_pipia::PiplTransferArt39NoticeProvided(transfer: $tr_cn_ex_only) { by : $comp }
+
+    assert claim p09_t2_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_cn_ex_scc, operation: $op_cn_contract_ok) { by : $reg }
+    assert claim p09_t2_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_cn_ex_scc, occurred_at: $t_eval) { by : $tlog }
+    assert claim p09_t2_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_cn_ex_scc, universe: $UniverseTransferConditions, authority: $cn_board_ex, closure_basis: $cb) { by : $cn_board_ex }
+    assert claim p09_t2_ex : forma::privacy::cn::pipl::rights_transfers_pipia::PiplCrossBorderExemptionClaimed(transfer: $tr_cn_ex_scc, exemption_kind: $PiplCbExemptionUnder100kNonSensitive, assessment: $ass_t2_ex) { by : $comp }
+    assert claim p09_t2_exby : std::world::observation::AssessedBy(assessment: $ass_t2_ex, assessor: $cn_board_ex) { by : $cn_board_ex }
+    assert claim p09_t2_exv : std::world::observation::AssessmentValue(assessment: $ass_t2_ex, assessment_value: $AssessmentFavorable) { by : $cn_board_ex }
+    assert claim p09_t2_sc : forma::privacy::cn::pipl::rights_transfers_pipia::PiplCacStandardContractFiled(transfer: $tr_cn_ex_scc, mechanism: $cn_scc_backup) { by : $comp }
+    assert claim p09_t2_nt : forma::privacy::cn::pipl::rights_transfers_pipia::PiplTransferArt39NoticeProvided(transfer: $tr_cn_ex_scc) { by : $comp }
+}

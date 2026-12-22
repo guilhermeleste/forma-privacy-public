@@ -1,0 +1,108 @@
+/// FormaPrivacy India DPDP Act 2023 static structural resilience analysis:
+///   - Single-basis & consent-only fragility (exposed to easy Sec. 6(4) withdrawal),
+///   - Sec. 16 blacklist exposure for cross-border transfers lacking a local-only fallback.
+module forma::privacy::ind::dpdp::resilience {
+    import forma::privacy::core::foundation
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::ind::dpdp::governance
+    import forma::privacy::ind::dpdp::sdf_transfers
+
+    content InDpdpResilienceContext
+
+    relation InDpdpOperationHasMultipleEstablishedBases {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationHasEstablishedNonConsentBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationHasSingleEstablishedBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationDependsSolelyOnConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpTransferHasLocalFallback {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+    }
+
+    relation InDpdpTransferExposedToFutureBlacklist {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveInDpdpMultipleEstablishedBases using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpLawfulBasisEstablished(operation: ?op, fiduciary: ?f1, basis: ?b1)
+        when forma::privacy::ind::dpdp::governance::InDpdpLawfulBasisEstablished(operation: ?op, fiduciary: ?f2, basis: ?b2)
+        where ?b1 != ?b2
+        derive positive InDpdpOperationHasMultipleEstablishedBases(operation: ?op)
+    }
+
+    rule DeriveInDpdpSingleEstablishedBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpLawfulBasisEstablished(operation: ?op, fiduciary: ?fid, basis: ?b)
+        naf InDpdpOperationHasMultipleEstablishedBases(operation: ?op)
+        derive positive InDpdpOperationHasSingleEstablishedBasis(operation: ?op, basis: ?b)
+    }
+
+    rule MarkInDpdpHasEstablishedNonConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpLawfulBasisEstablished(operation: ?op, fiduciary: ?fid, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(operation: ?op, controller: ?fid, basis: ?b, kind: ?k)
+        derive positive InDpdpOperationHasEstablishedNonConsentBasis(operation: ?op)
+    }
+
+    rule DeriveInDpdpDependsSolelyOnConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpLawfulBasisEstablished(operation: ?op, fiduciary: ?fid, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?fid, subject: ?subj, consent: ?c, basis: ?b
+        )
+        naf InDpdpOperationHasEstablishedNonConsentBasis(operation: ?op)
+        derive positive InDpdpOperationDependsSolelyOnConsent(operation: ?op)
+    }
+
+    rule DeriveInDpdpTransferExposedBlacklist using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::sdf_transfers::InDpdpTransferPermittedBySec16(transfer: ?tr)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        naf InDpdpTransferHasLocalFallback(transfer: ?tr)
+        derive positive InDpdpTransferExposedToFutureBlacklist(transfer: ?tr)
+    }
+
+    infer CheckInDpdpSingleEstablishedBasis($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpOperationHasSingleEstablishedBasis(operation: $op, basis: ?b)
+    }
+
+    infer CheckInDpdpDependsSolelyOnConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpOperationDependsSolelyOnConsent(operation: $op)
+    }
+
+    infer CheckInDpdpTransferExposedBlacklist($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpTransferExposedToFutureBlacklist(transfer: $transfer)
+    }
+
+    export {
+        InDpdpResilienceContext,
+        InDpdpOperationHasMultipleEstablishedBases,
+        InDpdpOperationHasEstablishedNonConsentBasis,
+        InDpdpOperationHasSingleEstablishedBasis,
+        InDpdpOperationDependsSolelyOnConsent,
+        InDpdpTransferHasLocalFallback,
+        InDpdpTransferExposedToFutureBlacklist,
+        DeriveInDpdpMultipleEstablishedBases,
+        DeriveInDpdpSingleEstablishedBasis,
+        MarkInDpdpHasEstablishedNonConsent,
+        DeriveInDpdpDependsSolelyOnConsent,
+        DeriveInDpdpTransferExposedBlacklist,
+        CheckInDpdpSingleEstablishedBasis,
+        CheckInDpdpDependsSolelyOnConsent,
+        CheckInDpdpTransferExposedBlacklist
+    }
+}

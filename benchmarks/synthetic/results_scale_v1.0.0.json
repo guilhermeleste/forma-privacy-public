@@ -1,0 +1,600 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-08T19:23:01Z",
+  "host": {
+    "platform": "Linux-7.0.0-48-generic-x86_64-desconhecido-with-glibc2.43",
+    "python_version": "3.12.12"
+  },
+  "sealed_package": {
+    "version": "1.0.0",
+    "release_id": "sha256:4ee9eaca6692618cf06dda0eba1b29ed2a21711f106ad882ef4512883ba8ef2f"
+  },
+  "summary": {
+    "total_records": 200,
+    "tripartition_records_matched": 200,
+    "total_overlaps": 0,
+    "total_orphans": 0,
+    "authorize_checked": 200,
+    "authorize_matched": 200,
+    "overall_accuracy_pct": 100.0
+  },
+  "by_jurisdiction": {
+    "br_eca_digital": {
+      "records": 25,
+      "batches": 2,
+      "expected_tripartition": {
+        "admissible": 12,
+        "impeded": 9,
+        "indeterminate": 4
+      },
+      "actual_tripartition": {
+        "admissible": 12,
+        "impeded": 9,
+        "indeterminate": 4
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 25,
+      "authorize_matched": 25,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 3351.81,
+      "auth_ms_median": 483.22,
+      "max_rss_mb": 45.55,
+      "total_gas": 1212159
+    },
+    "br_lgpd": {
+      "records": 22,
+      "batches": 2,
+      "expected_tripartition": {
+        "admissible": 6,
+        "impeded": 10,
+        "indeterminate": 6
+      },
+      "actual_tripartition": {
+        "admissible": 6,
+        "impeded": 10,
+        "indeterminate": 6
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 22,
+      "authorize_matched": 22,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 575.42,
+      "auth_ms_median": 462.67,
+      "max_rss_mb": 31.2,
+      "total_gas": 526149
+    },
+    "ca_pipeda": {
+      "records": 25,
+      "batches": 2,
+      "expected_tripartition": {
+        "admissible": 9,
+        "impeded": 12,
+        "indeterminate": 4
+      },
+      "actual_tripartition": {
+        "admissible": 9,
+        "impeded": 12,
+        "indeterminate": 4
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 25,
+      "authorize_matched": 25,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 624.1,
+      "auth_ms_median": 365.38,
+      "max_rss_mb": 30.95,
+      "total_gas": 814860
+    },
+    "ca_qc_law25": {
+      "records": 21,
+      "batches": 2,
+      "expected_tripartition": {
+        "admissible": 11,
+        "impeded": 8,
+        "indeterminate": 2
+      },
+      "actual_tripartition": {
+        "admissible": 11,
+        "impeded": 8,
+        "indeterminate": 2
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 21,
+      "authorize_matched": 21,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 337.24,
+      "auth_ms_median": 232.36,
+      "max_rss_mb": 29.71,
+      "total_gas": 532676
+    },
+    "cn_pipl": {
+      "records": 15,
+      "batches": 1,
+      "expected_tripartition": {
+        "admissible": 4,
+        "impeded": 8,
+        "indeterminate": 3
+      },
+      "actual_tripartition": {
+        "admissible": 4,
+        "impeded": 8,
+        "indeterminate": 3
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 236.02,
+      "auth_ms_median": 246.71,
+      "max_rss_mb": 27.52,
+      "total_gas": 271640
+    },
+    "eu_gdpr": {
+      "records": 17,
+      "batches": 1,
+      "expected_tripartition": {
+        "admissible": 7,
+        "impeded": 6,
+        "indeterminate": 4
+      },
+      "actual_tripartition": {
+        "admissible": 7,
+        "impeded": 6,
+        "indeterminate": 4
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 17,
+      "authorize_matched": 17,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 245.92,
+      "auth_ms_median": 245.57,
+      "max_rss_mb": 27.98,
+      "total_gas": 294310
+    },
+    "ind_dpdp": {
+      "records": 16,
+      "batches": 1,
+      "expected_tripartition": {
+        "admissible": 9,
+        "impeded": 1,
+        "indeterminate": 6
+      },
+      "actual_tripartition": {
+        "admissible": 9,
+        "impeded": 1,
+        "indeterminate": 6
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 16,
+      "authorize_matched": 16,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 219.13,
+      "auth_ms_median": 219.06,
+      "max_rss_mb": 27.89,
+      "total_gas": 613299
+    },
+    "jp_appi": {
+      "records": 19,
+      "batches": 1,
+      "expected_tripartition": {
+        "admissible": 9,
+        "impeded": 4,
+        "indeterminate": 6
+      },
+      "actual_tripartition": {
+        "admissible": 9,
+        "impeded": 4,
+        "indeterminate": 6
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 19,
+      "authorize_matched": 19,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 221.51,
+      "auth_ms_median": 228.0,
+      "max_rss_mb": 27.2,
+      "total_gas": 484737
+    },
+    "uk_gdpr": {
+      "records": 19,
+      "batches": 1,
+      "expected_tripartition": {
+        "admissible": 6,
+        "impeded": 8,
+        "indeterminate": 5
+      },
+      "actual_tripartition": {
+        "admissible": 6,
+        "impeded": 8,
+        "indeterminate": 5
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 19,
+      "authorize_matched": 19,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 386.16,
+      "auth_ms_median": 292.16,
+      "max_rss_mb": 30.48,
+      "total_gas": 525705
+    },
+    "us_ca_ccpa": {
+      "records": 21,
+      "batches": 2,
+      "expected_tripartition": {
+        "admissible": 13,
+        "impeded": 4,
+        "indeterminate": 4
+      },
+      "actual_tripartition": {
+        "admissible": 13,
+        "impeded": 4,
+        "indeterminate": 4
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 21,
+      "authorize_matched": 21,
+      "accuracy_pct": 100.0,
+      "diag_ms_total": 462.88,
+      "auth_ms_median": 435.95,
+      "max_rss_mb": 29.75,
+      "total_gas": 384025
+    }
+  },
+  "batches": [
+    {
+      "batch_id": "br_eca_digital_0",
+      "jurisdiction": "br_eca_digital",
+      "ops": 20,
+      "expected": {
+        "admissible": 8,
+        "impeded": 8,
+        "indeterminate": 4
+      },
+      "actual": {
+        "admissible": 8,
+        "impeded": 8,
+        "indeterminate": 4
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 3090.24,
+      "rss_mb": 45.55,
+      "gas_consumed": 1029624,
+      "authorize_checked": 20,
+      "authorize_matched": 20,
+      "mismatches": []
+    },
+    {
+      "batch_id": "br_eca_digital_1",
+      "jurisdiction": "br_eca_digital",
+      "ops": 5,
+      "expected": {
+        "admissible": 4,
+        "impeded": 1,
+        "indeterminate": 0
+      },
+      "actual": {
+        "admissible": 4,
+        "impeded": 1,
+        "indeterminate": 0
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 261.57,
+      "rss_mb": 23.32,
+      "gas_consumed": 182535,
+      "authorize_checked": 5,
+      "authorize_matched": 5,
+      "mismatches": []
+    },
+    {
+      "batch_id": "br_lgpd_0",
+      "jurisdiction": "br_lgpd",
+      "ops": 20,
+      "expected": {
+        "admissible": 6,
+        "impeded": 8,
+        "indeterminate": 6
+      },
+      "actual": {
+        "admissible": 6,
+        "impeded": 8,
+        "indeterminate": 6
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 340.16,
+      "rss_mb": 31.2,
+      "gas_consumed": 472223,
+      "authorize_checked": 20,
+      "authorize_matched": 20,
+      "mismatches": []
+    },
+    {
+      "batch_id": "br_lgpd_1",
+      "jurisdiction": "br_lgpd",
+      "ops": 2,
+      "expected": {
+        "admissible": 0,
+        "impeded": 2,
+        "indeterminate": 0
+      },
+      "actual": {
+        "admissible": 0,
+        "impeded": 2,
+        "indeterminate": 0
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 235.26,
+      "rss_mb": 19.34,
+      "gas_consumed": 53926,
+      "authorize_checked": 2,
+      "authorize_matched": 2,
+      "mismatches": []
+    },
+    {
+      "batch_id": "ca_pipeda_0",
+      "jurisdiction": "ca_pipeda",
+      "ops": 20,
+      "expected": {
+        "admissible": 5,
+        "impeded": 11,
+        "indeterminate": 4
+      },
+      "actual": {
+        "admissible": 5,
+        "impeded": 11,
+        "indeterminate": 4
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 452.62,
+      "rss_mb": 30.95,
+      "gas_consumed": 701838,
+      "authorize_checked": 20,
+      "authorize_matched": 20,
+      "mismatches": []
+    },
+    {
+      "batch_id": "ca_pipeda_1",
+      "jurisdiction": "ca_pipeda",
+      "ops": 5,
+      "expected": {
+        "admissible": 4,
+        "impeded": 1,
+        "indeterminate": 0
+      },
+      "actual": {
+        "admissible": 4,
+        "impeded": 1,
+        "indeterminate": 0
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 171.48,
+      "rss_mb": 19.43,
+      "gas_consumed": 113022,
+      "authorize_checked": 5,
+      "authorize_matched": 5,
+      "mismatches": []
+    },
+    {
+      "batch_id": "ca_qc_law25_0",
+      "jurisdiction": "ca_qc_law25",
+      "ops": 20,
+      "expected": {
+        "admissible": 10,
+        "impeded": 8,
+        "indeterminate": 2
+      },
+      "actual": {
+        "admissible": 10,
+        "impeded": 8,
+        "indeterminate": 2
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 231.17,
+      "rss_mb": 29.71,
+      "gas_consumed": 502741,
+      "authorize_checked": 20,
+      "authorize_matched": 20,
+      "mismatches": []
+    },
+    {
+      "batch_id": "ca_qc_law25_1",
+      "jurisdiction": "ca_qc_law25",
+      "ops": 1,
+      "expected": {
+        "admissible": 1,
+        "impeded": 0,
+        "indeterminate": 0
+      },
+      "actual": {
+        "admissible": 1,
+        "impeded": 0,
+        "indeterminate": 0
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 106.07,
+      "rss_mb": 16.98,
+      "gas_consumed": 29935,
+      "authorize_checked": 1,
+      "authorize_matched": 1,
+      "mismatches": []
+    },
+    {
+      "batch_id": "cn_pipl_0",
+      "jurisdiction": "cn_pipl",
+      "ops": 15,
+      "expected": {
+        "admissible": 4,
+        "impeded": 8,
+        "indeterminate": 3
+      },
+      "actual": {
+        "admissible": 4,
+        "impeded": 8,
+        "indeterminate": 3
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 236.02,
+      "rss_mb": 27.52,
+      "gas_consumed": 271640,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "mismatches": []
+    },
+    {
+      "batch_id": "eu_gdpr_0",
+      "jurisdiction": "eu_gdpr",
+      "ops": 17,
+      "expected": {
+        "admissible": 7,
+        "impeded": 6,
+        "indeterminate": 4
+      },
+      "actual": {
+        "admissible": 7,
+        "impeded": 6,
+        "indeterminate": 4
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 245.92,
+      "rss_mb": 27.98,
+      "gas_consumed": 294310,
+      "authorize_checked": 17,
+      "authorize_matched": 17,
+      "mismatches": []
+    },
+    {
+      "batch_id": "ind_dpdp_0",
+      "jurisdiction": "ind_dpdp",
+      "ops": 16,
+      "expected": {
+        "admissible": 9,
+        "impeded": 1,
+        "indeterminate": 6
+      },
+      "actual": {
+        "admissible": 9,
+        "impeded": 1,
+        "indeterminate": 6
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 219.13,
+      "rss_mb": 27.89,
+      "gas_consumed": 613299,
+      "authorize_checked": 16,
+      "authorize_matched": 16,
+      "mismatches": []
+    },
+    {
+      "batch_id": "jp_appi_0",
+      "jurisdiction": "jp_appi",
+      "ops": 19,
+      "expected": {
+        "admissible": 9,
+        "impeded": 4,
+        "indeterminate": 6
+      },
+      "actual": {
+        "admissible": 9,
+        "impeded": 4,
+        "indeterminate": 6
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 221.51,
+      "rss_mb": 27.2,
+      "gas_consumed": 484737,
+      "authorize_checked": 19,
+      "authorize_matched": 19,
+      "mismatches": []
+    },
+    {
+      "batch_id": "uk_gdpr_0",
+      "jurisdiction": "uk_gdpr",
+      "ops": 19,
+      "expected": {
+        "admissible": 6,
+        "impeded": 8,
+        "indeterminate": 5
+      },
+      "actual": {
+        "admissible": 6,
+        "impeded": 8,
+        "indeterminate": 5
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 386.16,
+      "rss_mb": 30.48,
+      "gas_consumed": 525705,
+      "authorize_checked": 19,
+      "authorize_matched": 19,
+      "mismatches": []
+    },
+    {
+      "batch_id": "us_ca_ccpa_0",
+      "jurisdiction": "us_ca_ccpa",
+      "ops": 20,
+      "expected": {
+        "admissible": 12,
+        "impeded": 4,
+        "indeterminate": 4
+      },
+      "actual": {
+        "admissible": 12,
+        "impeded": 4,
+        "indeterminate": 4
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 285.0,
+      "rss_mb": 29.75,
+      "gas_consumed": 345310,
+      "authorize_checked": 20,
+      "authorize_matched": 20,
+      "mismatches": []
+    },
+    {
+      "batch_id": "us_ca_ccpa_1",
+      "jurisdiction": "us_ca_ccpa",
+      "ops": 1,
+      "expected": {
+        "admissible": 1,
+        "impeded": 0,
+        "indeterminate": 0
+      },
+      "actual": {
+        "admissible": 1,
+        "impeded": 0,
+        "indeterminate": 0
+      },
+      "overlaps": 0,
+      "orphans": 0,
+      "diag_ms": 177.88,
+      "rss_mb": 18.2,
+      "gas_consumed": 38715,
+      "authorize_checked": 1,
+      "authorize_matched": 1,
+      "mismatches": []
+    }
+  ]
+}

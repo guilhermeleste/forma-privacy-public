@@ -1,0 +1,71 @@
+/// FormaPrivacy Brazil ECA Digital static structural resilience analysis:
+///   - Sole reliance on OS / App Store Age Signal (Decreto 12.880/2026 Tier 1) without
+///     provider's own verification fallback (breaks if content tier shifts to restricted/high-risk);
+///   - Minor service depending solely on LGPD Art. 7(I)/Art. 14 consent without non-consent fallback.
+module forma::privacy::br::eca_digital::resilience {
+    import forma::privacy::core::foundation
+    import forma::privacy::br::lgpd::resilience
+    import forma::privacy::br::eca_digital::governance
+
+    content EcaDigitalResilienceContext
+
+    relation EcaDigitalHasIndependentAgeVerification {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalDependsSolelyOnAppStoreSignal {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalMinorServiceDependsSolelyOnLgpdConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    rule MarkEcaIndependentAgeVerFromNonSignal using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::eca_digital::governance::EcaDigitalNonSignalReliableAdmitted(operation: ?op)
+        derive positive EcaDigitalHasIndependentAgeVerification(operation: ?op)
+    }
+
+    rule MarkEcaIndependentAgeVerFromOwn using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::eca_digital::governance::EcaDigitalProviderOwnVerificationAdmitted(operation: ?op)
+        derive positive EcaDigitalHasIndependentAgeVerification(operation: ?op)
+    }
+
+    rule DeriveEcaSolelyAppStoreSignal using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::eca_digital::governance::EcaDigitalOperationAdmissible(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::br::eca_digital::governance::EcaDigitalReliableAgeClaimAdmitted(operation: ?op)
+        naf EcaDigitalHasIndependentAgeVerification(operation: ?op)
+        derive positive EcaDigitalDependsSolelyOnAppStoreSignal(operation: ?op)
+    }
+
+    rule DeriveEcaMinorServiceSolelyConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::eca_digital::governance::EcaDigitalOperationAdmissible(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::br::eca_digital::governance::EcaDigitalServiceCoversMinors(operation: ?op)
+        when forma::privacy::br::lgpd::resilience::LgpdOperationDependsSolelyOnConsent(operation: ?op)
+        derive positive EcaDigitalMinorServiceDependsSolelyOnLgpdConsent(operation: ?op)
+    }
+
+    infer CheckEcaSolelyAppStoreSignal($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal EcaDigitalDependsSolelyOnAppStoreSignal(operation: $op)
+    }
+
+    infer CheckEcaMinorSolelyConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal EcaDigitalMinorServiceDependsSolelyOnLgpdConsent(operation: $op)
+    }
+
+    export {
+        EcaDigitalResilienceContext,
+        EcaDigitalHasIndependentAgeVerification,
+        EcaDigitalDependsSolelyOnAppStoreSignal,
+        EcaDigitalMinorServiceDependsSolelyOnLgpdConsent,
+        MarkEcaIndependentAgeVerFromNonSignal,
+        MarkEcaIndependentAgeVerFromOwn,
+        DeriveEcaSolelyAppStoreSignal,
+        DeriveEcaMinorServiceSolelyConsent,
+        CheckEcaSolelyAppStoreSignal,
+        CheckEcaMinorSolelyConsent
+    }
+}

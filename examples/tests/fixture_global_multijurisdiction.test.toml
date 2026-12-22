@@ -1,0 +1,409 @@
+format = 1
+name = "fixture_global_multijurisdiction"
+
+[world]
+roots = ["forma::privacy::examples::fixture_global_multijurisdiction"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# 1. Core SaaS service GRANTED simultaneously in ALL 4 regimes
+[[case]]
+name = "global_core_service_lgpd_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$op_global_core_service" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_core_service_gdpr_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 2000000
+args = { op = "$op_global_core_service" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_core_service_pipl_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 2000000
+args = { op = "$op_global_core_service" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_core_service_ccpa_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 2000000
+args = { op = "$op_global_core_service" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+# 2. LI marketing: GRANTED in BR LGPD, EU GDPR, US-CA CCPA; DENIED + SubstantivelyImpeded in CN PIPL
+[[case]]
+name = "global_li_marketing_lgpd_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$op_global_li_marketing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_li_marketing_gdpr_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 2000000
+args = { op = "$op_global_li_marketing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_li_marketing_ccpa_granted_and_exposed_optout"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaExposedToOptOut"
+gas = 2000000
+args = { op = "$op_global_li_marketing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaExposedToOptOut"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationExposedToOptOut"
+exact = 1
+
+[[case]]
+name = "global_li_marketing_pipl_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 2000000
+args = { op = "$op_global_li_marketing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "global_li_marketing_pipl_impeded"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$op_global_li_marketing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationSubstantivelyImpeded"
+exact = 1
+
+# 3. GPC retargeting: GRANTED BR & EU, DENIED US-CA CCPA & CN PIPL
+[[case]]
+name = "global_gpc_retargeting_lgpd_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$op_global_gpc_retargeting" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_gpc_retargeting_gdpr_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 2000000
+args = { op = "$op_global_gpc_retargeting" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_gpc_retargeting_ccpa_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 2000000
+args = { op = "$op_global_gpc_retargeting" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "global_gpc_retargeting_ccpa_impeded"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$op_global_gpc_retargeting" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationSubstantivelyImpeded"
+exact = 1
+
+# 4. Health AI: GRANTED in all 4 regimes + DPIA / PIPIA / CCPA Risk Assessment / Universal Mandate
+[[case]]
+name = "global_health_ai_lgpd_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$op_global_health_ai" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_health_ai_gdpr_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 2000000
+args = { op = "$op_global_health_ai" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_health_ai_pipl_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 2000000
+args = { op = "$op_global_health_ai" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_health_ai_ccpa_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 2000000
+args = { op = "$op_global_health_ai" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_health_ai_three_statutory_assessments_plus_universal"
+operation = "run"
+application = "CheckHealthAiThreeAssessments"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckHealthAiThreeAssessments"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprDpiaLegallyRequired"
+exact = 1
+[[case.expect.goal]]
+name = "PiplPipiaLegallyRequired"
+exact = 1
+[[case.expect.goal]]
+name = "CcpaRiskAssessmentLegallyRequired"
+exact = 1
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+# 5. Three international transfer corridors & resilience checks
+[[case]]
+name = "global_transfer_br_to_eu_granted"
+operation = "run"
+application = "forma::privacy::br::anpd::cd_19_2024::AuthorizeAnpdTransferCompliance"
+gas = 2000000
+args = { transfer = "$tr_br_to_eu" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::anpd::cd_19_2024::AuthorizeAnpdTransferCompliance"
+status = "GRANTED"
+
+[[case]]
+name = "global_transfer_br_to_eu_solely_adequacy"
+operation = "run"
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdTransferSolelyOnAdequacy"
+gas = 2000000
+args = { transfer = "$tr_br_to_eu" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferDependsSolelyOnAdequacyInstrument"
+exact = 1
+
+[[case]]
+name = "global_transfer_eu_to_br_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_eu_to_br" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_transfer_eu_to_br_solely_adequacy"
+operation = "run"
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprTransferSolelyOnAdequacy"
+gas = 2000000
+args = { transfer = "$tr_eu_to_br" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprTransferDependsSolelyOnAdequacyInstrument"
+exact = 1
+
+[[case]]
+name = "global_transfer_cn_to_eu_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_cn_to_eu" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "global_transfer_cn_to_eu_single_mechanism"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSingleMechanismOnly"
+gas = 2000000
+args = { transfer = "$tr_cn_to_eu" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSingleMechanismOnly"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplTransferHasSingleMechanismOnly"
+exact = 1
+
+# 6. Four-regime tripartition mutual-exclusion & exhaustiveness audit + COMPOSED architecture
+[[case]]
+name = "global_four_regime_tripartitions_zero_overlaps_zero_orphans"
+operation = "run"
+application = "CheckGlobalFourRegimeTripartitions"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckGlobalFourRegimeTripartitions"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DeclaredProcessingOperation"
+exact = 4
+[[case.expect.goal]]
+name = "GlobalLgpdOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "GlobalLgpdOrphan"
+exact = 0
+[[case.expect.goal]]
+name = "GlobalGdprOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "GlobalGdprOrphan"
+exact = 0
+[[case.expect.goal]]
+name = "GlobalPiplOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "GlobalPiplOrphan"
+exact = 0
+[[case.expect.goal]]
+name = "GlobalCcpaOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "GlobalCcpaOrphan"
+exact = 0
+
+[[case]]
+name = "global_architecture_composed"
+operation = "run"
+application = "GlobalMultijurisdictionArchitecture"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "GlobalMultijurisdictionArchitecture"
+status = "COMPOSED"

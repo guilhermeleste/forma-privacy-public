@@ -1,0 +1,91 @@
+/// P01 — N-ary processing operation, declared purposes, and historical consent lifecycle
+/// (adopt, retract, supersede preserving prior occurrences per INV-TIME-03).
+module forma::privacy::examples::p01_processing_purpose_consent {
+    import std::world::party
+    import std::world::dynamics
+    import std::world::normative
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+
+    assert claim op_act : forma::privacy::core::processing::OperationHasActivity(
+        operation: $op_newsletter,
+        activity: $act_email_send,
+        context: $ctx_marketing
+    ) { by : $ops_catalog }
+
+    assert claim op_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_newsletter,
+        purpose: $purpose_updates
+    ) { by : $ops_catalog }
+
+    assert claim op_datum : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_newsletter,
+        datum: $datum_email
+    ) { by : $ops_catalog }
+
+    assert claim consent_v1 : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $consent_1,
+        subject: $person_bruno,
+        basis: $basis_consent_1,
+        purpose: $purpose_updates,
+        granted_at: $t0
+    ) { by : $consent_portal }
+
+    assert claim consent_v1_scope : forma::privacy::core::basis::ConsentScopedToOperation(
+        consent: $consent_1,
+        operation: $op_newsletter
+    ) { by : $consent_portal }
+
+    // Historical lifecycle preservation: adopt, retract, supersede + explicit revocation record.
+    adopt claim consent_v1 as consent_v1_accepted {
+        by : $dpo_office
+        based_on : $audit_review_1
+        recorded_at : $t1
+    }
+
+    retract claim consent_v1_accepted {
+        by : $dpo_office
+        based_on : $subject_optout_1
+        recorded_at : $t2
+    }
+
+    assert claim consent_revoked_1 : forma::privacy::core::basis::ConsentRevoked(
+        consent: $consent_1,
+        subject: $person_bruno,
+        revoked_at: $t2
+    ) { by : $consent_portal }
+
+    assert claim consent_v2 : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $consent_2,
+        subject: $person_bruno,
+        basis: $basis_consent_2,
+        purpose: $purpose_updates,
+        granted_at: $t3
+    ) { by : $consent_portal }
+
+    supersede claim consent_v1 with consent_v2 {
+        by : $consent_portal
+        based_on : $reconsent_receipt
+        recorded_at : $t3
+    }
+
+    match ConsentsForBruno() {
+        pattern ?c: forma::privacy::core::basis::ConsentGrantedBySubject(
+            consent: ?cid,
+            subject: "person_bruno",
+            purpose: ?p,
+            granted_at: ?t
+        )
+    }
+
+    match RevocationsForBruno() {
+        pattern ?r: forma::privacy::core::basis::ConsentRevoked(
+            consent: ?cid,
+            subject: "person_bruno",
+            revoked_at: ?t
+        )
+    }
+}

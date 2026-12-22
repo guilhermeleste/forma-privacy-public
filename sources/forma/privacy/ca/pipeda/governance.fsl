@@ -1,0 +1,972 @@
+/// FormaPrivacy Canada Federal PIPEDA Operational Governance, Accountability Transfers & RROSH Breach Reporting:
+///   - Sec. 5(3) reasonable-person Appropriate Purpose test ("no-go zones" block EVEN WITH express consent);
+///   - Schedule 1 Cl. 4.3 / Sec. 6.1 Express vs. Implied meaningful consent:
+///       * Express consent requires universal non-revoked coverage across all required subjects;
+///       * Implied consent is admitted ONLY for non-sensitive data within reasonable expectations;
+///       * Sec. 7 statutory exceptions bypass consent via non-reused FP-R01 assessment;
+///   - Principle 1 Cl. 4.1.3 comparable-level protection for cross-border processing transfers (+ closed world);
+///   - Sec. 10.1 Real Risk of Significant Harm (RROSH) breach reporting to OPC & individuals.
+module forma::privacy::ca::pipeda::governance {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::ca::pipeda::sources
+
+    content PipedaGovernanceContext
+
+    // Helper for safe eval time NAF
+    relation PipedaOperationHasDeclaredEvalTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. Sec. 5(3) Appropriate Purpose (FP-R01)
+    relation PipedaAppropriatePurposeClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedPipedaAppPurposeAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAppPurposeHasTemporalBound {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAppPurposeMissingEvalTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAppPurposeExpired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAppPurposeHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAppPurposeHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAppPurposeHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAppropriatePurposeEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec5_3InappropriatePurposeViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 2. Sensitivity & Meaningful Consent (Express vs. Implied) + Sec. 7
+    relation PipedaOperationInvolvesSensitiveDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationHasSensitiveDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOutsideReasonableExpectations {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation PipedaExpressConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+    }
+
+    relation PipedaExpressConsentCoversSubjectPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaExpressConsentCoversSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaUncoveredExpressSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaExpressConsentEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaImpliedConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedPipedaImpliedAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaImpliedHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaImpliedHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaImpliedHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaImpliedConsentInsufficientViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaImpliedConsentEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec7ExceptionClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::pipeda::sources::PipedaSec7ExceptionKind
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedPipedaSec7Assessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec7ExceptionContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::pipeda::sources::PipedaSec7ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec7ExceptionEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAuthorityForProcessingEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 3. Cross-border transfer (Principle 1 Cl. 4.1.3) & Sec. 10.1 RROSH Breach Reporting
+    relation PipedaComparableProtectionClaimed {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedPipedaTransferAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaTransferAssessmentContradicted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaTransferMechanismEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaRroshAssessmentClaimed {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedPipedaRroshAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaRroshContradicted {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaRroshAllowedScope {
+        role scope: forma::privacy::core::foundation::AuthorityScope
+    }
+
+    assert claim pip_rrosh_sc_inc : PipedaRroshAllowedScope(scope: $ScopeIncidentRisk) { by : $PipedaNormativeRegistry }
+    assert claim pip_rrosh_sc_bas : PipedaRroshAllowedScope(scope: $ScopeBasisAssessment) { by : $PipedaNormativeRegistry }
+
+    relation PipedaRroshSupervisoryNotification {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaRroshBreachNotificationRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    // 4. Unified Operation & Transfer Admissibility ($consequence_only)
+    relation PipedaOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role organization: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaTransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role organization: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaTransferExpressConsentCoversSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaTransferExpressConsentInvalidForTransfer {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // --- Sec. 5(3) Appropriate Purpose rules ---
+    rule ProjectPipedaDeclaredEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        derive positive PipedaOperationHasDeclaredEvalTime(operation: ?op)
+    }
+
+    rule DetectReusedPipedaAppPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppropriatePurposeClaimed(operation: ?op1, assessment: ?ass)
+        when PipedaAppropriatePurposeClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedPipedaAppPurposeAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundPipedaAppPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedPipedaAppPurposeAssessment(assessment: ?ass)
+    }
+
+    rule MarkPipedaAppPurposeTemporalValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        derive positive PipedaAppPurposeHasTemporalBound(operation: ?op, assessment: ?ass)
+    }
+
+    rule MarkPipedaAppPurposeTemporalAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        derive positive PipedaAppPurposeHasTemporalBound(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectPipedaAppPurposeMissingEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppPurposeHasTemporalBound(operation: ?op, assessment: ?ass)
+        naf PipedaOperationHasDeclaredEvalTime(operation: ?op)
+        derive positive PipedaAppPurposeMissingEvalTime(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectExpiredPipedaAppPurposeValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive PipedaAppPurposeExpired(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectExpiredPipedaAppPurposeAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive PipedaAppPurposeExpired(operation: ?op, assessment: ?ass)
+    }
+
+    rule MarkPipedaAppPurposeFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedPipedaAppPurposeAssessment(assessment: ?ass)
+        naf PipedaAppPurposeMissingEvalTime(operation: ?op, assessment: ?ass)
+        naf PipedaAppPurposeExpired(operation: ?op, assessment: ?ass)
+        derive positive PipedaAppPurposeHasFavorable(operation: ?op)
+    }
+
+    rule MarkPipedaAppPurposeUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaAppPurposeHasUnfavorable(operation: ?op)
+    }
+
+    rule MarkPipedaAppPurposeInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaAppPurposeHasInconclusive(operation: ?op)
+    }
+
+    rule DerivePipedaAppropriatePurposeEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppPurposeHasFavorable(operation: ?op)
+        naf PipedaAppPurposeHasUnfavorable(operation: ?op)
+        naf PipedaAppPurposeHasInconclusive(operation: ?op)
+        derive positive PipedaAppropriatePurposeEstablished(operation: ?op)
+    }
+
+    rule DetectPipedaSec5_3InappropriateViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppPurposeHasUnfavorable(operation: ?op)
+        naf PipedaAppPurposeHasFavorable(operation: ?op)
+        derive positive PipedaSec5_3InappropriatePurposeViolation(operation: ?op)
+    }
+
+    // --- Sensitivity, Express Consent, Implied Consent & Sec. 7 ---
+    rule DerivePipedaSensitiveDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when forma::privacy::ca::pipeda::sources::PipedaSensitiveSchemeTag(scheme: ?sch)
+        derive positive PipedaOperationInvolvesSensitiveDatum(operation: ?op, datum: ?d, category: ?cat)
+    }
+
+    rule ProjectPipedaHasSensitiveDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaOperationInvolvesSensitiveDatum(operation: ?op, datum: ?d, category: ?cat)
+        derive positive PipedaOperationHasSensitiveDatum(operation: ?op)
+    }
+
+    rule DerivePipedaExpressConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when PipedaExpressConsentRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        derive positive PipedaExpressConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+    }
+
+    rule ProjectPipedaExpressConsentCoversSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaExpressConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive PipedaExpressConsentCoversSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectPipedaUncoveredExpressSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf PipedaExpressConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive PipedaUncoveredExpressSubject(operation: ?op)
+    }
+
+    rule EstablishPipedaExpressConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaExpressConsentCoversSubject(operation: ?op, subject: ?subj)
+        naf PipedaUncoveredExpressSubject(operation: ?op)
+        derive positive PipedaExpressConsentEstablished(operation: ?op)
+    }
+
+    rule DetectReusedPipedaImplied using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaImpliedConsentRecorded(operation: ?op1, assessment: ?ass)
+        when PipedaImpliedConsentRecorded(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedPipedaImpliedAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundPipedaImplied using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedPipedaImpliedAssessment(assessment: ?ass)
+    }
+
+    rule MarkPipedaImpliedFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedPipedaImpliedAssessment(assessment: ?ass)
+        derive positive PipedaImpliedHasFavorable(operation: ?op)
+    }
+
+    rule MarkPipedaImpliedUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaImpliedHasUnfavorable(operation: ?op)
+    }
+
+    rule MarkPipedaImpliedInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaImpliedHasInconclusive(operation: ?op)
+    }
+
+    rule DetectPipedaImpliedInsufficientSens using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        when PipedaOperationHasSensitiveDatum(operation: ?op)
+        derive positive PipedaImpliedConsentInsufficientViolation(operation: ?op)
+    }
+
+    rule DetectPipedaImpliedInsufficientExpect using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        when PipedaOutsideReasonableExpectations(operation: ?op)
+        derive positive PipedaImpliedConsentInsufficientViolation(operation: ?op)
+    }
+
+    rule EstablishPipedaImpliedConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaImpliedHasFavorable(operation: ?op)
+        naf PipedaImpliedHasUnfavorable(operation: ?op)
+        naf PipedaImpliedHasInconclusive(operation: ?op)
+        naf PipedaOperationHasSensitiveDatum(operation: ?op)
+        naf PipedaOutsideReasonableExpectations(operation: ?op)
+        derive positive PipedaImpliedConsentEstablished(operation: ?op)
+    }
+
+    rule DetectReusedPipedaSec7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaSec7ExceptionClaimed(operation: ?op1, exception_kind: ?k1, assessment: ?ass)
+        when PipedaSec7ExceptionClaimed(operation: ?op2, exception_kind: ?k2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedPipedaSec7Assessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundPipedaSec7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedPipedaSec7Assessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorablePipedaSec7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaSec7ExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DetectInconclusivePipedaSec7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaSec7ExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule EstablishPipedaSec7Exception using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::ca::pipeda::sources::PipedaSec7AllowedExceptionKind(exception_kind: ?k)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedPipedaSec7Assessment(assessment: ?ass)
+        naf PipedaSec7ExceptionContradicted(operation: ?op, exception_kind: ?k)
+        derive positive PipedaSec7ExceptionEstablished(operation: ?op)
+    }
+
+    rule DerivePipedaAuthorityFromExpress using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaExpressConsentEstablished(operation: ?op)
+        derive positive PipedaAuthorityForProcessingEstablished(operation: ?op)
+    }
+
+    rule DerivePipedaAuthorityFromImplied using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaImpliedConsentEstablished(operation: ?op)
+        derive positive PipedaAuthorityForProcessingEstablished(operation: ?op)
+    }
+
+    rule DerivePipedaAuthorityFromSec7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaSec7ExceptionEstablished(operation: ?op)
+        derive positive PipedaAuthorityForProcessingEstablished(operation: ?op)
+    }
+
+    // --- Principle 1 Cl. 4.1.3 Transfer & Sec. 10.1 RROSH ---
+    rule DetectReusedPipedaTransfer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaComparableProtectionClaimed(transfer: ?tr1, mechanism: ?m1, assessment: ?ass)
+        when PipedaComparableProtectionClaimed(transfer: ?tr2, mechanism: ?m2, assessment: ?ass)
+        where ?tr1 != ?tr2
+        derive positive AmbiguousReusedPipedaTransferAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundPipedaTransfer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaComparableProtectionClaimed(transfer: ?tr, mechanism: ?m, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?tr
+        derive positive AmbiguousReusedPipedaTransferAssessment(assessment: ?ass)
+    }
+
+    rule DetectContradictedPipedaTransferUnf using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaComparableProtectionClaimed(transfer: ?tr, mechanism: ?m, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive PipedaTransferAssessmentContradicted(transfer: ?tr)
+    }
+
+    rule DetectContradictedPipedaTransferInc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaComparableProtectionClaimed(transfer: ?tr, mechanism: ?m, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive PipedaTransferAssessmentContradicted(transfer: ?tr)
+    }
+
+    rule EstablishPipedaTransferMechanism using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PipedaComparableProtectionClaimed(transfer: ?tr, mechanism: ?mech, assessment: ?ass)
+        when forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        naf AmbiguousReusedPipedaTransferAssessment(assessment: ?ass)
+        naf PipedaTransferAssessmentContradicted(transfer: ?tr)
+        derive positive PipedaTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DetectReusedPipedaRrosh using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaRroshAssessmentClaimed(incident: ?i1, assessment: ?ass)
+        when PipedaRroshAssessmentClaimed(incident: ?i2, assessment: ?ass)
+        where ?i1 != ?i2
+        derive positive AmbiguousReusedPipedaRroshAssessment(assessment: ?ass)
+    }
+
+    rule DeriveAuthorityCompetentForPipedaRroshViaSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when PipedaRroshAllowedScope(scope: ?sc)
+        when PipedaRroshAssessmentClaimed(incident: ?inc, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        naf forma::privacy::core::foundation::AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive forma::privacy::core::foundation::AuthorityCompetentForTarget(
+            authority: ?auth,
+            target: ?inc,
+            scope: ?sc
+        )
+    }
+
+    rule MarkPipedaRroshSupervisoryNotification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaRroshAllowedScope(scope: ?sc)
+        when PipedaRroshAssessmentClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?inc, scope: ?sc)
+        naf AmbiguousReusedPipedaRroshAssessment(assessment: ?ass)
+        derive positive PipedaRroshSupervisoryNotification(incident: ?inc)
+    }
+
+    rule DetectContradictedPipedaRroshUnfSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaRroshAllowedScope(scope: ?sc)
+        when PipedaRroshAssessmentClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?inc, scope: ?sc)
+        derive positive PipedaRroshContradicted(incident: ?inc)
+    }
+
+    rule DetectContradictedPipedaRroshIncSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaRroshAllowedScope(scope: ?sc)
+        when PipedaRroshAssessmentClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?inc, scope: ?sc)
+        derive positive PipedaRroshContradicted(incident: ?inc)
+    }
+
+    rule DetectContradictedPipedaRroshUnf using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaRroshAllowedScope(scope: ?sc)
+        when PipedaRroshAssessmentClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?inc, scope: ?sc)
+        naf forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        naf PipedaRroshSupervisoryNotification(incident: ?inc)
+        derive positive PipedaRroshContradicted(incident: ?inc)
+    }
+
+    rule DetectContradictedPipedaRroshInc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaRroshAllowedScope(scope: ?sc)
+        when PipedaRroshAssessmentClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?inc, scope: ?sc)
+        naf forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        naf PipedaRroshSupervisoryNotification(incident: ?inc)
+        derive positive PipedaRroshContradicted(incident: ?inc)
+    }
+
+    rule DerivePipedaRroshNotificationFromClaim using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaRroshAllowedScope(scope: ?sc)
+        when PipedaRroshAssessmentClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?inc, scope: ?sc)
+        naf AmbiguousReusedPipedaRroshAssessment(assessment: ?ass)
+        naf PipedaRroshContradicted(incident: ?inc)
+        derive positive PipedaRroshBreachNotificationRequired(incident: ?inc)
+    }
+
+    rule DerivePipedaRroshNotificationFromCore using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::IncidentRequiresNotification(
+            incident: ?inc, knowledge_time: ?kt, assessment: ?ass
+        )
+        derive positive PipedaRroshBreachNotificationRequired(incident: ?inc)
+    }
+
+    // --- Unified Admissibility ---
+    rule DerivePipedaOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?org, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when PipedaAppropriatePurposeEstablished(operation: ?op)
+        when PipedaAuthorityForProcessingEstablished(operation: ?op)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        naf PipedaSec5_3InappropriatePurposeViolation(operation: ?op)
+        derive positive PipedaOperationAdmissible(operation: ?op, organization: ?org)
+    }
+
+    rule DerivePipedaTransferExpressConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when PipedaExpressConsentRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::rules::lifecycle_governance::TransferConsentGrantedByTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b
+        )
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentInvalidAtTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj
+        )
+        derive positive PipedaTransferExpressConsentCoversSubject(transfer: ?tr, subject: ?subj)
+    }
+
+    rule DetectPipedaTransferExpressInvalid using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when PipedaExpressConsentEstablished(operation: ?op)
+        naf PipedaImpliedConsentEstablished(operation: ?op)
+        naf PipedaSec7ExceptionEstablished(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        naf PipedaTransferExpressConsentCoversSubject(transfer: ?tr, subject: ?subj)
+        derive positive PipedaTransferExpressConsentInvalidForTransfer(transfer: ?tr, operation: ?op)
+    }
+
+    rule DerivePipedaTransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when PipedaOperationAdmissible(operation: ?op, organization: ?org)
+        when PipedaTransferMechanismEstablished(transfer: ?tr)
+        naf PipedaTransferExpressConsentInvalidForTransfer(transfer: ?tr, operation: ?op)
+        derive positive PipedaTransferOperationAdmissible(transfer: ?tr, operation: ?op, organization: ?org)
+    }
+
+    relation GateTagIsPipedaPurpose {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsPipedaImpliedConsent {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsPipedaSec7 {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsPipedaComparableProtection {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsPipedaRrosh {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_pipeda_purpose : GateTagIsPipedaPurpose(
+        gate_tag: $GatePipedaPurpose
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_pipeda_implied : GateTagIsPipedaImpliedConsent(
+        gate_tag: $GatePipedaImpliedConsent
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_pipeda_sec7 : GateTagIsPipedaSec7(
+        gate_tag: $GatePipedaSec7
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_pipeda_transfer : GateTagIsPipedaComparableProtection(
+        gate_tag: $GatePipedaComparableProtection
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_pipeda_rrosh : GateTagIsPipedaRrosh(
+        gate_tag: $GatePipedaRrosh
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkPipedaPurposeAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsPipedaPurpose(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkPipedaImpliedConsentAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        when GateTagIsPipedaImpliedConsent(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkPipedaSec7AssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?ek, assessment: ?ass)
+        when GateTagIsPipedaSec7(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkPipedaTransferAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaComparableProtectionClaimed(transfer: ?tr, mechanism: ?mech, assessment: ?ass)
+        when GateTagIsPipedaComparableProtection(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkPipedaRroshAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaRroshAssessmentClaimed(incident: ?inc, assessment: ?ass)
+        when GateTagIsPipedaRrosh(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 Policies & Gates
+    policy PipedaOperationAdmissiblePolicy using PipedaGovernanceContext {
+        clause allow {
+            where $pipeda_op_admissible
+            note: "PIPEDA operation admissibility enforces Sec. 5(3) appropriate purpose, Express/Implied consent or Sec. 7 exception, closed world, and processor accountability"
+        }
+    }
+
+    policy PipedaTransferOperationPolicy using PipedaGovernanceContext {
+        clause allow {
+            where $pipeda_transfer_admissible
+            note: "PIPEDA Principle 1 Cl. 4.1.3 cross-border processing transfer requires admissible operation + comparable protection contract + closed $UniverseTransferConditions"
+        }
+    }
+
+    policy PipedaRroshBreachPolicy using PipedaGovernanceContext {
+        clause allow {
+            where $pipeda_rrosh_notify
+            note: "PIPEDA Sec. 10.1 mandates reporting breaches creating a Real Risk of Significant Harm to the OPC and affected individuals"
+        }
+    }
+
+    infer CheckPipedaOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaOperationAdmissible(operation: $op, organization: ?org)
+    }
+
+    infer CheckPipedaTransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaTransferOperationAdmissible(transfer: $transfer, operation: ?op, organization: ?org)
+    }
+
+    infer CheckPipedaRroshBreachRequired($incident: forma::privacy::core::lifecycle::SecurityIncident) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaRroshBreachNotificationRequired(incident: $incident)
+    }
+
+    authorize AuthorizePipedaOperation($op: forma::privacy::core::foundation::ProcessingOperation) using PipedaOperationAdmissiblePolicy {
+        authority : PipedaGovernanceContext
+        pipeda_op_admissible : CheckPipedaOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizePipedaTransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using PipedaTransferOperationPolicy {
+        authority : PipedaGovernanceContext
+        pipeda_transfer_admissible : CheckPipedaTransferOperationAdmissible(transfer: $transfer)
+    }
+
+    authorize AuthorizePipedaRroshBreachNotification($incident: forma::privacy::core::lifecycle::SecurityIncident) using PipedaRroshBreachPolicy {
+        authority : PipedaGovernanceContext
+        pipeda_rrosh_notify : CheckPipedaRroshBreachRequired(incident: $incident)
+    }
+
+    export {
+        PipedaGovernanceContext,
+        PipedaOperationHasDeclaredEvalTime,
+        PipedaAppropriatePurposeClaimed,
+        AmbiguousReusedPipedaAppPurposeAssessment,
+        PipedaAppPurposeHasTemporalBound,
+        PipedaAppPurposeMissingEvalTime,
+        PipedaAppPurposeExpired,
+        PipedaAppPurposeHasFavorable,
+        PipedaAppPurposeHasUnfavorable,
+        PipedaAppPurposeHasInconclusive,
+        PipedaAppropriatePurposeEstablished,
+        PipedaSec5_3InappropriatePurposeViolation,
+        PipedaOperationInvolvesSensitiveDatum,
+        PipedaOperationHasSensitiveDatum,
+        PipedaOutsideReasonableExpectations,
+        PipedaExpressConsentRecorded,
+        PipedaExpressConsentCoversSubjectPurpose,
+        PipedaExpressConsentCoversSubject,
+        PipedaUncoveredExpressSubject,
+        PipedaExpressConsentEstablished,
+        PipedaImpliedConsentRecorded,
+        AmbiguousReusedPipedaImpliedAssessment,
+        PipedaImpliedHasFavorable,
+        PipedaImpliedHasUnfavorable,
+        PipedaImpliedHasInconclusive,
+        PipedaImpliedConsentInsufficientViolation,
+        PipedaImpliedConsentEstablished,
+        PipedaSec7ExceptionClaimed,
+        AmbiguousReusedPipedaSec7Assessment,
+        PipedaSec7ExceptionContradicted,
+        PipedaSec7ExceptionEstablished,
+        PipedaAuthorityForProcessingEstablished,
+        PipedaComparableProtectionClaimed,
+        AmbiguousReusedPipedaTransferAssessment,
+        PipedaTransferAssessmentContradicted,
+        PipedaTransferMechanismEstablished,
+        PipedaRroshAssessmentClaimed,
+        AmbiguousReusedPipedaRroshAssessment,
+        PipedaRroshContradicted,
+        PipedaRroshAllowedScope,
+        PipedaRroshSupervisoryNotification,
+        PipedaRroshBreachNotificationRequired,
+        GateTagIsPipedaPurpose,
+        GateTagIsPipedaImpliedConsent,
+        GateTagIsPipedaSec7,
+        GateTagIsPipedaComparableProtection,
+        GateTagIsPipedaRrosh,
+        PipedaOperationAdmissible,
+        PipedaTransferOperationAdmissible,
+        PipedaTransferExpressConsentCoversSubject,
+        PipedaTransferExpressConsentInvalidForTransfer,
+        ProjectPipedaDeclaredEvalTime,
+        DetectReusedPipedaAppPurpose,
+        DetectMismatchedBoundPipedaAppPurpose,
+        MarkPipedaAppPurposeTemporalValidity,
+        MarkPipedaAppPurposeTemporalAuthTerm,
+        DetectPipedaAppPurposeMissingEvalTime,
+        DetectExpiredPipedaAppPurposeValidity,
+        DetectExpiredPipedaAppPurposeAuthTerm,
+        MarkPipedaAppPurposeFavorable,
+        MarkPipedaAppPurposeUnfavorable,
+        MarkPipedaAppPurposeInconclusive,
+        DerivePipedaAppropriatePurposeEstablished,
+        DetectPipedaSec5_3InappropriateViolation,
+        DerivePipedaSensitiveDatum,
+        ProjectPipedaHasSensitiveDatum,
+        DerivePipedaExpressConsentCovers,
+        ProjectPipedaExpressConsentCoversSubject,
+        DetectPipedaUncoveredExpressSubject,
+        EstablishPipedaExpressConsent,
+        DetectReusedPipedaImplied,
+        DetectMismatchedBoundPipedaImplied,
+        MarkPipedaImpliedFavorable,
+        MarkPipedaImpliedUnfavorable,
+        MarkPipedaImpliedInconclusive,
+        DetectPipedaImpliedInsufficientSens,
+        DetectPipedaImpliedInsufficientExpect,
+        EstablishPipedaImpliedConsent,
+        DetectReusedPipedaSec7,
+        DetectMismatchedBoundPipedaSec7,
+        DetectUnfavorablePipedaSec7,
+        DetectInconclusivePipedaSec7,
+        EstablishPipedaSec7Exception,
+        DerivePipedaAuthorityFromExpress,
+        DerivePipedaAuthorityFromImplied,
+        DerivePipedaAuthorityFromSec7,
+        DetectReusedPipedaTransfer,
+        DetectMismatchedBoundPipedaTransfer,
+        DetectContradictedPipedaTransferUnf,
+        DetectContradictedPipedaTransferInc,
+        EstablishPipedaTransferMechanism,
+        DetectReusedPipedaRrosh,
+        DeriveAuthorityCompetentForPipedaRroshViaSupervisory,
+        MarkPipedaRroshSupervisoryNotification,
+        DetectContradictedPipedaRroshUnfSupervisory,
+        DetectContradictedPipedaRroshIncSupervisory,
+        DetectContradictedPipedaRroshUnf,
+        DetectContradictedPipedaRroshInc,
+        DerivePipedaRroshNotificationFromClaim,
+        DerivePipedaRroshNotificationFromCore,
+        MarkPipedaPurposeAssessmentGate,
+        MarkPipedaImpliedConsentAssessmentGate,
+        MarkPipedaSec7AssessmentGate,
+        MarkPipedaTransferAssessmentGate,
+        MarkPipedaRroshAssessmentGate,
+        DerivePipedaOperationAdmissible,
+        DerivePipedaTransferExpressConsentCovers,
+        DetectPipedaTransferExpressInvalid,
+        DerivePipedaTransferOperationAdmissible,
+        PipedaOperationAdmissiblePolicy,
+        PipedaTransferOperationPolicy,
+        PipedaRroshBreachPolicy,
+        CheckPipedaOperationAdmissible,
+        CheckPipedaTransferOperationAdmissible,
+        CheckPipedaRroshBreachRequired,
+        AuthorizePipedaOperation,
+        AuthorizePipedaTransferOperation,
+        AuthorizePipedaRroshBreachNotification
+    }
+}

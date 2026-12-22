@@ -1,0 +1,201 @@
+/// FormaPrivacy China PIPL: statutory & CAC/SAMR normative source identities with 6-coordinate
+/// metadata covering:
+///   - Personal Information Protection Law of the PRC (PIPL, adopted 2021-08-20, eff. 2021-11-01);
+///   - CAC Security Assessment Measures for Outbound Data Transfers (2022-07-07, eff. 2022-09-01);
+///   - CAC Standard Contract Measures for Outbound PI Transfers (2023-02-24, eff. 2023-06-01);
+///   - CAC Provisions on Promoting and Regulating Cross-Border Data Flows (2024-03-22, eff. 2024-03-22);
+///   - CAC Administrative Measures for PI Protection Compliance Audits (2025-02-14, eff. 2025-05-01);
+///   - CAC/SAMR Measures for Certification of Cross-Border PI Transfers (2025-10-14, eff. 2026-01-01).
+module forma::privacy::cn::pipl::sources {
+    import std::world::time
+    import std::world::classification
+    import forma::privacy::core::basis
+
+    content PiplNormativeRegistry
+
+    type PiplSeparateConsentTrigger
+    type PiplArt47ClauseKind
+    type PiplArt55TriggerKind
+    type PiplCrossBorderExemptionKind
+
+    // 6-coordinate normative metadata (PIPL + CAC/SAMR instruments)
+    assert claim cn_pipl_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $CnPipl_2021,
+        normative_revision: $rev_cn_pipl_adopted_2021_08_20,
+        publication_time: $t_2021_08_20,
+        validity_interval: $interval_2021_11_01_onward,
+        applicability_scope: $scope_cn_pipl_art3_extraterritorial,
+        review_obligation: $review_cn_pipl_statutory
+    ) { by : $PiplNormativeRegistry }
+
+    assert claim cn_cac_sec_2022_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $CnCacSecurityAssessment_2022,
+        normative_revision: $rev_cac_sec_assess_2022_07_07,
+        publication_time: $t_2022_07_07,
+        validity_interval: $interval_2022_09_01_onward,
+        applicability_scope: $scope_cn_cac_sec_assessment,
+        review_obligation: $review_cn_cac_sec_assessment_2_years
+    ) { by : $PiplNormativeRegistry }
+
+    assert claim cn_cac_scc_2023_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $CnCacStandardContract_2023,
+        normative_revision: $rev_cac_scc_2023_02_24,
+        publication_time: $t_2023_02_24,
+        validity_interval: $interval_2023_06_01_onward,
+        applicability_scope: $scope_cn_cac_standard_contract,
+        review_obligation: $review_cn_cac_scc_periodic
+    ) { by : $PiplNormativeRegistry }
+
+    assert claim cn_cac_cbdf_2024_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $CnCacCrossBorderFlow_2024,
+        normative_revision: $rev_cac_cbdf_2024_03_22,
+        publication_time: $t_2024_03_22,
+        validity_interval: $interval_2024_03_22_onward,
+        applicability_scope: $scope_cn_cac_cbdf_thresholds,
+        review_obligation: $review_cn_cac_cbdf_sec_assess_3_years
+    ) { by : $PiplNormativeRegistry }
+
+    assert claim cn_cac_cbdf_2024_sec_assess_3y_dur : forma::privacy::core::basis::ReviewPeriodDuration(
+        review_obligation: $review_cn_cac_cbdf_sec_assess_3_years,
+        duration: $dur_3_years
+    ) { by : $PiplNormativeRegistry }
+
+    assert claim cn_cac_audit_2025_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $CnCacComplianceAudit_2025,
+        normative_revision: $rev_cac_audit_2025_02_14,
+        publication_time: $t_2025_02_14,
+        validity_interval: $interval_2025_05_01_onward,
+        applicability_scope: $scope_cn_cac_audit_measures,
+        review_obligation: $review_cn_cac_audit_2_years
+    ) { by : $PiplNormativeRegistry }
+
+    assert claim cn_cac_audit_2025_review_dur : forma::privacy::core::basis::ReviewPeriodDuration(
+        review_obligation: $review_cn_cac_audit_2_years,
+        duration: $dur_2_years
+    ) { by : $PiplNormativeRegistry }
+
+    assert claim cn_cac_cert_2025_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $CnCacSamrCertification_2025,
+        normative_revision: $rev_cac_samr_cert_2025_10_14,
+        publication_time: $t_2025_10_14,
+        validity_interval: $interval_2026_01_01_onward,
+        applicability_scope: $scope_cn_cac_cert_measures,
+        review_obligation: $review_cn_cac_cert_periodic
+    ) { by : $PiplNormativeRegistry }
+
+    // Canonical PIPL taxonomies and markers
+    relation PiplSensitiveSchemeTag {
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    relation PiplArt13AllowedKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation PiplSeparateConsentTriggerMarker {
+        role trigger: PiplSeparateConsentTrigger
+    }
+
+    relation PiplTriggerIsArt23ThirdParty {
+        role trigger: PiplSeparateConsentTrigger
+    }
+
+    relation PiplTriggerIsArt25PublicDisclosure {
+        role trigger: PiplSeparateConsentTrigger
+    }
+
+    relation PiplTriggerIsArt26PublicImage {
+        role trigger: PiplSeparateConsentTrigger
+    }
+
+    relation PiplTriggerIsArt29Sensitive {
+        role trigger: PiplSeparateConsentTrigger
+    }
+
+    relation PiplTriggerIsArt39CrossBorder {
+        role trigger: PiplSeparateConsentTrigger
+    }
+
+    relation PiplArt47AllowedClauseKind {
+        role kind: PiplArt47ClauseKind
+    }
+
+    relation PiplArt55TriggerMarker {
+        role factor: PiplArt55TriggerKind
+    }
+
+    relation PiplCrossBorderExemptionAllowedKind {
+        role exemption_kind: PiplCrossBorderExemptionKind
+    }
+
+    relation PiplCbExemptionExcludesSensitive {
+        role exemption_kind: PiplCrossBorderExemptionKind
+    }
+
+    assert claim pipl_sensitive_scheme : PiplSensitiveSchemeTag(
+        scheme: $PiplSensitiveCategoryScheme
+    ) { by : $PiplNormativeRegistry }
+
+    assert claim pipl_art13_consent_marker : forma::privacy::core::basis::BasisKindIsConsent(
+        kind: $PiplArt13_1_Consent
+    ) { by : $PiplNormativeRegistry }
+
+    // PIPL Art. 13(1)-(7) closed taxonomy: deliberately omits Legitimate Interest.
+    assert claim pipl_a13_1 : PiplArt13AllowedKind(kind: $PiplArt13_1_Consent) { by : $PiplNormativeRegistry }
+    assert claim pipl_a13_2 : PiplArt13AllowedKind(kind: $PiplArt13_2_ContractOrHr) { by : $PiplNormativeRegistry }
+    assert claim pipl_a13_3 : PiplArt13AllowedKind(kind: $PiplArt13_3_LegalObligation) { by : $PiplNormativeRegistry }
+    assert claim pipl_a13_4 : PiplArt13AllowedKind(kind: $PiplArt13_4_PublicHealthEmergency) { by : $PiplNormativeRegistry }
+    assert claim pipl_a13_5 : PiplArt13AllowedKind(kind: $PiplArt13_5_NewsPublicSupervision) { by : $PiplNormativeRegistry }
+    assert claim pipl_a13_6 : PiplArt13AllowedKind(kind: $PiplArt13_6_PubliclyDisclosed) { by : $PiplNormativeRegistry }
+    assert claim pipl_a13_7 : PiplArt13AllowedKind(kind: $PiplArt13_7_OtherStatutoryCircumstances) { by : $PiplNormativeRegistry }
+
+    // Separate consent triggers (Arts. 23, 25, 26, 29, 39)
+    assert claim pipl_sep_23 : PiplSeparateConsentTriggerMarker(trigger: $PiplSepConsentArt23ThirdPartyHandler) { by : $PiplNormativeRegistry }
+    assert claim pipl_sep_25 : PiplSeparateConsentTriggerMarker(trigger: $PiplSepConsentArt25PublicDisclosure) { by : $PiplNormativeRegistry }
+    assert claim pipl_sep_26 : PiplSeparateConsentTriggerMarker(trigger: $PiplSepConsentArt26PublicImage) { by : $PiplNormativeRegistry }
+    assert claim pipl_sep_29 : PiplSeparateConsentTriggerMarker(trigger: $PiplSepConsentArt29SensitiveInfo) { by : $PiplNormativeRegistry }
+    assert claim pipl_sep_39 : PiplSeparateConsentTriggerMarker(trigger: $PiplSepConsentArt39CrossBorderTransfer) { by : $PiplNormativeRegistry }
+    assert claim pipl_trig_23 : PiplTriggerIsArt23ThirdParty(trigger: $PiplSepConsentArt23ThirdPartyHandler) { by : $PiplNormativeRegistry }
+    assert claim pipl_trig_25 : PiplTriggerIsArt25PublicDisclosure(trigger: $PiplSepConsentArt25PublicDisclosure) { by : $PiplNormativeRegistry }
+    assert claim pipl_trig_26 : PiplTriggerIsArt26PublicImage(trigger: $PiplSepConsentArt26PublicImage) { by : $PiplNormativeRegistry }
+    assert claim pipl_trig_29 : PiplTriggerIsArt29Sensitive(trigger: $PiplSepConsentArt29SensitiveInfo) { by : $PiplNormativeRegistry }
+    assert claim pipl_trig_39 : PiplTriggerIsArt39CrossBorder(trigger: $PiplSepConsentArt39CrossBorderTransfer) { by : $PiplNormativeRegistry }
+
+    // Art. 47 retention/deletion clauses
+    assert claim pipl_a47_ret : PiplArt47AllowedClauseKind(kind: $PiplArt47_StatutoryRetentionNotExpired) { by : $PiplNormativeRegistry }
+    assert claim pipl_a47_tech : PiplArt47AllowedClauseKind(kind: $PiplArt47_TechnicallyDifficultErasure) { by : $PiplNormativeRegistry }
+
+    // Art. 55 mandatory PIPIA triggers
+    assert claim pipl_a55_1 : PiplArt55TriggerMarker(factor: $PiplArt55_1_SensitivePersonalInfo) { by : $PiplNormativeRegistry }
+    assert claim pipl_a55_2 : PiplArt55TriggerMarker(factor: $PiplArt55_2_AutomatedDecisionMaking) { by : $PiplNormativeRegistry }
+    assert claim pipl_a55_3 : PiplArt55TriggerMarker(factor: $PiplArt55_3_EntrustedOrThirdPartyOrPublicDisclosure) { by : $PiplNormativeRegistry }
+    assert claim pipl_a55_4 : PiplArt55TriggerMarker(factor: $PiplArt55_4_CrossBorderTransfer) { by : $PiplNormativeRegistry }
+    assert claim pipl_a55_5 : PiplArt55TriggerMarker(factor: $PiplArt55_5_OtherSignificantImpact) { by : $PiplNormativeRegistry }
+
+    // CAC 2024 Cross-Border Data Flow Provisions exemptions
+    assert claim pipl_cb_ex_100k : PiplCrossBorderExemptionAllowedKind(exemption_kind: $PiplCbExemptionUnder100kNonSensitive) { by : $PiplNormativeRegistry }
+    assert claim pipl_cb_ex_contract : PiplCrossBorderExemptionAllowedKind(exemption_kind: $PiplCbExemptionContractOrHrArt5) { by : $PiplNormativeRegistry }
+    assert claim pipl_cb_ex_emergency : PiplCrossBorderExemptionAllowedKind(exemption_kind: $PiplCbExemptionEmergencyArt5) { by : $PiplNormativeRegistry }
+    assert claim pipl_cb_ex_foreign : PiplCrossBorderExemptionAllowedKind(exemption_kind: $PiplCbExemptionForeignCollectedArt4) { by : $PiplNormativeRegistry }
+    assert claim pipl_cb_ex_100k_no_spi : PiplCbExemptionExcludesSensitive(exemption_kind: $PiplCbExemptionUnder100kNonSensitive) { by : $PiplNormativeRegistry }
+
+    export {
+        PiplNormativeRegistry,
+        PiplSeparateConsentTrigger,
+        PiplArt47ClauseKind,
+        PiplArt55TriggerKind,
+        PiplCrossBorderExemptionKind,
+        PiplSensitiveSchemeTag,
+        PiplArt13AllowedKind,
+        PiplSeparateConsentTriggerMarker,
+        PiplTriggerIsArt23ThirdParty,
+        PiplTriggerIsArt25PublicDisclosure,
+        PiplTriggerIsArt26PublicImage,
+        PiplTriggerIsArt29Sensitive,
+        PiplTriggerIsArt39CrossBorder,
+        PiplArt47AllowedClauseKind,
+        PiplArt55TriggerMarker,
+        PiplCrossBorderExemptionAllowedKind,
+        PiplCbExemptionExcludesSensitive
+    }
+}

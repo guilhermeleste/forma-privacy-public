@@ -1,0 +1,30 @@
+/// FormaPrivacy BR LGPD: statutory normative source identities and 6-coordinate metadata
+/// (Lei 13.709/2018 compiled up to Lei 15.352/2026).
+module forma::privacy::br::lgpd::sources {
+    import std::world::time
+    import forma::privacy::core::basis
+
+    content LgpdNormativeRegistry
+
+    assert claim lgpd_2018_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $Lei_13709_2018,
+        normative_revision: $rev_compiled_with_15352_2026,
+        publication_time: $t_2018_08_14,
+        validity_interval: $interval_2020_09_18_onward,
+        applicability_scope: $scope_br_art3_lgpd,
+        review_obligation: $review_legislative_tracking
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim lei_15352_2026_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $Lei_15352_2026,
+        normative_revision: $rev_conversion_mp_1317_2025,
+        publication_time: $t_2026_02_25,
+        validity_interval: $interval_2026_02_25_onward,
+        applicability_scope: $scope_br_anpd_autarquia_and_art5_viii,
+        review_obligation: $review_none_statutory
+    ) { by : $LgpdNormativeRegistry }
+
+    export {
+        LgpdNormativeRegistry
+    }
+}

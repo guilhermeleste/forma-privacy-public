@@ -1,0 +1,531 @@
+/// FormaPrivacy China PIPL situated portfolio diagnostics: extends core diagnostics with
+/// Art. 13(1)-(7) eligibility (no Legitimate Interest), Art. 28 safeguard assessment tracking,
+/// Arts. 23/25/26/29 separate consent checks, and Art. 31 minor <14 specialized rule/parental
+/// checks in a strictly mutually exclusive & exhaustive Boolean tripartition over declared operations:
+///   - PiplOperationDiagnosedAdmissible (A)
+///   - PiplOperationSubstantivelyImpeded (~A & (V | ~E))
+///   - PiplOperationEpistemicallyIndeterminate (~A & ~V & E)
+module forma::privacy::cn::pipl::diagnostics {
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::cn::pipl::sources
+    import forma::privacy::cn::pipl::legal_bases
+
+    content PiplDiagnosticsContext
+
+    // PIPL-specific deficiency kinds
+    relation PiplDeficiencyArt13IneligibleKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation PiplDeficiencySensitiveSafeguardsMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation PiplDeficiencySensitiveSepConsentMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation PiplDeficiencyDisclosureSepConsentMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation PiplDeficiencyMinorViolationKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+
+    assert claim pipl_def_art13 : PiplDeficiencyArt13IneligibleKind(
+        kind: $DeficiencyPiplBasisNotArt13
+    ) { by : forma::privacy::cn::pipl::sources::PiplNormativeRegistry }
+    assert claim pipl_def_safeguards : PiplDeficiencySensitiveSafeguardsMissingKind(
+        kind: $DeficiencyPiplArt28SafeguardsMissing
+    ) { by : forma::privacy::cn::pipl::sources::PiplNormativeRegistry }
+    assert claim pipl_def_sep_sens : PiplDeficiencySensitiveSepConsentMissingKind(
+        kind: $DeficiencyPiplArt29SeparateConsentMissing
+    ) { by : forma::privacy::cn::pipl::sources::PiplNormativeRegistry }
+    assert claim pipl_def_sep_disc : PiplDeficiencyDisclosureSepConsentMissingKind(
+        kind: $DeficiencyPiplDisclosureSeparateConsentMissing
+    ) { by : forma::privacy::cn::pipl::sources::PiplNormativeRegistry }
+    assert claim pipl_def_minor : PiplDeficiencyMinorViolationKind(
+        kind: $DeficiencyPiplArt31MinorViolation
+    ) { by : forma::privacy::cn::pipl::sources::PiplNormativeRegistry }
+
+    // Helper relations
+    relation PiplBasisIneligibleForArt13 {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation PiplSafeguardHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplSafeguardHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplSafeguardHasInconclusiveOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplSafeguardSubstantivelyRefuted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplSafeguardPendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplMinorRulesHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplMinorRulesHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplMinorRulesHasInconclusiveOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplMinorRulesSubstantivelyRefuted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplMinorRulesPendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Derived verdict relations ($consequence_only)
+    relation PiplBasisCandidateDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role deficiency: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation PiplOperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplOperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplOperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplOperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplOperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. PIPL statutory Art. 13(1)-(7) eligibility check (omits Legitimate Interest)
+    rule DetectPiplIneligibleBasisKind using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        naf forma::privacy::cn::pipl::sources::PiplArt13AllowedKind(kind: ?k)
+        derive positive PiplBasisIneligibleForArt13(operation: ?op, basis: ?b)
+    }
+
+    // 2. Art. 28 Safeguards assessment tracking
+    rule MarkPiplSafeguardFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PiplSafeguardHasFavorableOutcome(operation: ?op)
+    }
+
+    rule MarkPiplSafeguardUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PiplSafeguardHasUnfavorableOutcome(operation: ?op)
+    }
+
+    rule MarkPiplSafeguardInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PiplSafeguardHasInconclusiveOutcome(operation: ?op)
+    }
+
+    rule DerivePiplSafeguardRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when PiplSafeguardHasUnfavorableOutcome(operation: ?op)
+        naf PiplSafeguardHasFavorableOutcome(operation: ?op)
+        naf PiplSafeguardHasInconclusiveOutcome(operation: ?op)
+        naf forma::privacy::cn::pipl::legal_bases::AmbiguousReusedPiplSafeguardAssessment(assessment: ?ass)
+        derive positive PiplSafeguardSubstantivelyRefuted(operation: ?op)
+    }
+
+    rule DerivePiplSafeguardPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: ?op, assessment: ?ass)
+        naf PiplSafeguardHasFavorableOutcome(operation: ?op)
+        naf PiplSafeguardHasUnfavorableOutcome(operation: ?op)
+        derive positive PiplSafeguardPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePiplSafeguardPendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplSafeguardHasInconclusiveOutcome(operation: ?op)
+        derive positive PiplSafeguardPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePiplSafeguardPendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplSafeguardHasFavorableOutcome(operation: ?op)
+        when PiplSafeguardHasUnfavorableOutcome(operation: ?op)
+        derive positive PiplSafeguardPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePiplSafeguardPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::cn::pipl::legal_bases::AmbiguousReusedPiplSafeguardAssessment(assessment: ?ass)
+        derive positive PiplSafeguardPendingOrConflicting(operation: ?op)
+    }
+
+    // 3. Art. 31 Specialized Minor Rules assessment tracking
+    rule MarkPiplMinorRulesFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::cn::pipl::legal_bases::PiplMinorRulesClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PiplMinorRulesHasFavorableOutcome(operation: ?op)
+    }
+
+    rule MarkPiplMinorRulesUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::cn::pipl::legal_bases::PiplMinorRulesClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PiplMinorRulesHasUnfavorableOutcome(operation: ?op)
+    }
+
+    rule MarkPiplMinorRulesInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::cn::pipl::legal_bases::PiplMinorRulesClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PiplMinorRulesHasInconclusiveOutcome(operation: ?op)
+    }
+
+    rule DerivePiplMinorRulesRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplMinorRulesClaimed(operation: ?op, assessment: ?ass)
+        when PiplMinorRulesHasUnfavorableOutcome(operation: ?op)
+        naf PiplMinorRulesHasFavorableOutcome(operation: ?op)
+        naf PiplMinorRulesHasInconclusiveOutcome(operation: ?op)
+        naf forma::privacy::cn::pipl::legal_bases::AmbiguousReusedPiplMinorRulesAssessment(assessment: ?ass)
+        derive positive PiplMinorRulesSubstantivelyRefuted(operation: ?op)
+    }
+
+    rule DerivePiplMinorRulesPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplMinorRulesClaimed(operation: ?op, assessment: ?ass)
+        naf PiplMinorRulesHasFavorableOutcome(operation: ?op)
+        naf PiplMinorRulesHasUnfavorableOutcome(operation: ?op)
+        derive positive PiplMinorRulesPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePiplMinorRulesPendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplMinorRulesHasInconclusiveOutcome(operation: ?op)
+        derive positive PiplMinorRulesPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePiplMinorRulesPendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplMinorRulesHasFavorableOutcome(operation: ?op)
+        when PiplMinorRulesHasUnfavorableOutcome(operation: ?op)
+        derive positive PiplMinorRulesPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePiplMinorRulesPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplMinorRulesClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::cn::pipl::legal_bases::AmbiguousReusedPiplMinorRulesAssessment(assessment: ?ass)
+        derive positive PiplMinorRulesPendingOrConflicting(operation: ?op)
+    }
+
+    // 4. PIPL per-basis deficiency attribution
+    rule ProjectCoreDeficiencyToPipl using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::BasisCandidateDeficiency(
+            operation: ?op, basis: ?b, deficiency: ?dk
+        )
+        derive positive PiplBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagPiplArt13Ineligible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplDeficiencyArt13IneligibleKind(kind: ?dk)
+        when PiplBasisIneligibleForArt13(operation: ?op, basis: ?b)
+        derive positive PiplBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagPiplSensitiveSafeguardsMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplDeficiencySensitiveSafeguardsMissingKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationMissingSensitiveSafeguards(operation: ?op)
+        derive positive PiplBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagPiplSensitiveSepConsentMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplDeficiencySensitiveSepConsentMissingKind(kind: ?dk)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationMissingSensitiveSepConsent(operation: ?op, basis: ?b)
+        derive positive PiplBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagPiplDisclosureSepConsentMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplDeficiencyDisclosureSepConsentMissingKind(kind: ?dk)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationMissingDisclosureSepConsent(operation: ?op, basis: ?b)
+        derive positive PiplBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagPiplMinorViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplDeficiencyMinorViolationKind(kind: ?dk)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationHasMinorViolation(operation: ?op, basis: ?b)
+        derive positive PiplBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    // 5. Operation-level PIPL Boolean signals: A_PIPL, V_PIPL, E_PIPL
+    rule DerivePiplDiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationAdmissible(
+            operation: ?op, handler: ?h, basis: ?b
+        )
+        derive positive PiplOperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    rule InheritCoreViolationToPipl using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::CoreOperationHasUnconditionalViolation(operation: ?op)
+        derive positive PiplOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DerivePiplViolationFromSafeguardRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationMissingSensitiveSafeguards(operation: ?op)
+        when PiplSafeguardSubstantivelyRefuted(operation: ?op)
+        derive positive PiplOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DerivePiplViolationFromMinorRulesRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationInvolvesMinorUnder14(operation: ?op, subject: ?child)
+        when PiplMinorRulesSubstantivelyRefuted(operation: ?op)
+        derive positive PiplOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritStatutoryMandateViolationToPipl using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsCnPipl(regime: ?mreg)
+        when forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        derive positive PiplOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritExplicitStatutoryMandateViolationToPipl using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive PiplOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // PIPL epistemic pendency ($E_PIPL)
+    rule DerivePiplEpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicEvalTimeClosedMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicBasisConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+        naf PiplBasisIneligibleForArt13(operation: ?op, basis: ?b)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicMissingNonConsentOutcome using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::BasisHasAnyAdmittedOutcome(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf PiplBasisIneligibleForArt13(operation: ?op, basis: ?b)
+        naf forma::privacy::cn::pipl::legal_bases::PiplOperationHasMinorViolation(operation: ?op, basis: ?b)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicSafeguardPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationMissingSensitiveSafeguards(operation: ?op)
+        when PiplSafeguardPendingOrConflicting(operation: ?op)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePiplEpistemicMinorRulesPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationInvolvesMinorUnder14(operation: ?op, subject: ?child)
+        naf forma::privacy::cn::pipl::legal_bases::PiplMinorRulesEstablished(operation: ?op)
+        when PiplMinorRulesPendingOrConflicting(operation: ?op)
+        derive positive PiplOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 6. Exhaustive & mutually exclusive PIPL tripartition
+    rule DerivePiplImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when PiplOperationHasUnconditionalViolation(operation: ?op)
+        naf PiplOperationDiagnosedAdmissible(operation: ?op)
+        derive positive PiplOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DerivePiplImpededViaClosedNoBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf PiplOperationDiagnosedAdmissible(operation: ?op)
+        naf PiplOperationHasEpistemicPendency(operation: ?op)
+        derive positive PiplOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DerivePiplIndeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when PiplOperationHasEpistemicPendency(operation: ?op)
+        naf PiplOperationDiagnosedAdmissible(operation: ?op)
+        naf PiplOperationHasUnconditionalViolation(operation: ?op)
+        derive positive PiplOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    // Reusable Amendment 51 parameterized PIPL diagnostic gates
+    infer CheckPiplOperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplOperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckPiplOperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplOperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckPiplOperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplOperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckPiplBasisCandidateDeficiency($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplBasisCandidateDeficiency(operation: $op, basis: $basis, deficiency: ?deficiency)
+    }
+
+    export {
+        PiplDiagnosticsContext,
+        PiplDeficiencyArt13IneligibleKind,
+        PiplDeficiencySensitiveSafeguardsMissingKind,
+        PiplDeficiencySensitiveSepConsentMissingKind,
+        PiplDeficiencyDisclosureSepConsentMissingKind,
+        PiplDeficiencyMinorViolationKind,
+        PiplBasisIneligibleForArt13,
+        PiplSafeguardHasFavorableOutcome,
+        PiplSafeguardHasUnfavorableOutcome,
+        PiplSafeguardHasInconclusiveOutcome,
+        PiplSafeguardSubstantivelyRefuted,
+        PiplSafeguardPendingOrConflicting,
+        PiplMinorRulesHasFavorableOutcome,
+        PiplMinorRulesHasUnfavorableOutcome,
+        PiplMinorRulesHasInconclusiveOutcome,
+        PiplMinorRulesSubstantivelyRefuted,
+        PiplMinorRulesPendingOrConflicting,
+        PiplBasisCandidateDeficiency,
+        PiplOperationDiagnosedAdmissible,
+        PiplOperationHasUnconditionalViolation,
+        PiplOperationHasEpistemicPendency,
+        PiplOperationSubstantivelyImpeded,
+        PiplOperationEpistemicallyIndeterminate,
+        DetectPiplIneligibleBasisKind,
+        MarkPiplSafeguardFavorable,
+        MarkPiplSafeguardUnfavorable,
+        MarkPiplSafeguardInconclusive,
+        DerivePiplSafeguardRefuted,
+        DerivePiplSafeguardPendingUnassessed,
+        DerivePiplSafeguardPendingInconclusive,
+        DerivePiplSafeguardPendingConflicting,
+        DerivePiplSafeguardPendingReused,
+        MarkPiplMinorRulesFavorable,
+        MarkPiplMinorRulesUnfavorable,
+        MarkPiplMinorRulesInconclusive,
+        DerivePiplMinorRulesRefuted,
+        DerivePiplMinorRulesPendingUnassessed,
+        DerivePiplMinorRulesPendingInconclusive,
+        DerivePiplMinorRulesPendingConflicting,
+        DerivePiplMinorRulesPendingReused,
+        ProjectCoreDeficiencyToPipl,
+        DiagPiplArt13Ineligible,
+        DiagPiplSensitiveSafeguardsMissing,
+        DiagPiplSensitiveSepConsentMissing,
+        DiagPiplDisclosureSepConsentMissing,
+        DiagPiplMinorViolation,
+        DerivePiplDiagnosedAdmissible,
+        InheritCoreViolationToPipl,
+        DerivePiplViolationFromSafeguardRefuted,
+        DerivePiplViolationFromMinorRulesRefuted,
+        InheritStatutoryMandateViolationToPipl,
+        InheritExplicitStatutoryMandateViolationToPipl,
+        DerivePiplEpistemicMissingClosures,
+        DerivePiplEpistemicMissingDatumClosure,
+        DerivePiplEpistemicLacksAttribution,
+        DerivePiplEpistemicAmbiguousEvalTime,
+        DerivePiplEpistemicPendingDatum,
+        DerivePiplEpistemicEvalTimeClosedMissing,
+        DerivePiplEpistemicBasisConflict,
+        DerivePiplEpistemicMissingNonConsentOutcome,
+        DerivePiplEpistemicSafeguardPending,
+        DerivePiplEpistemicMinorRulesPending,
+        DerivePiplImpededViaViolation,
+        DerivePiplImpededViaClosedNoBasis,
+        DerivePiplIndeterminate,
+        CheckPiplOperationAdmissibleDiag,
+        CheckPiplOperationSubstantivelyImpeded,
+        CheckPiplOperationEpistemicallyIndeterminate,
+        CheckPiplBasisCandidateDeficiency
+    }
+}

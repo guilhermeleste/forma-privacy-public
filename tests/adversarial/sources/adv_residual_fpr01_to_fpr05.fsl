@@ -1,0 +1,558 @@
+/// Adversarial Residual Soundness Closure Suite (v0.2.1) — Direct positive and negative
+/// witnesses for independent review findings FP-R01 (party-situated vs. supervisory
+/// authority standing, target uniqueness, temporal validity, automatic contradiction,
+/// and anti-sabotage), FP-R02 (established erasure grounds & closed datum operations),
+/// FP-R03 (universal multi-datum erasure request coverage), and FP-R04 (well-founded
+/// non-vacuous lineage subject closure across cycles, multi-root joins, intermediate
+/// subject injection, and reidentification reopening).
+module forma::privacy::adversarial::adv_residual_fpr01_to_fpr05 {
+    import std::world::party
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+
+    assert claim r_ctrl_kind : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    // Situated organizational authorities vs. supervisory authority vs. bare no-standing authority
+    assert claim auth_bare : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $board_no_standing, scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim auth_org_a_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $board_org_A, scope: $ScopeBasisAssessment
+    ) { by : $org_A }
+    assert claim auth_org_a_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $board_org_A, scope: $ScopeWorldClosure
+    ) { by : $org_A }
+    assert claim st_org_a : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $board_org_A, governed_party: $org_A
+    ) { by : $org_A }
+
+    assert claim auth_org_b_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $board_org_B, scope: $ScopeBasisAssessment
+    ) { by : $org_B }
+    assert claim auth_org_b_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $board_org_B, scope: $ScopeWorldClosure
+    ) { by : $org_B }
+    assert claim auth_org_b_an : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $board_org_B, scope: $ScopeAnonymization
+    ) { by : $org_B }
+    assert claim auth_org_b_re : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $board_org_B, scope: $ScopeReidentification
+    ) { by : $org_B }
+    assert claim st_org_b : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $board_org_B, governed_party: $org_B
+    ) { by : $org_B }
+
+    assert claim auth_sup_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $anpd_supervisory, scope: $ScopeBasisAssessment
+    ) { by : $registry }
+    assert claim auth_sup_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $anpd_supervisory, scope: $ScopeWorldClosure
+    ) { by : $registry }
+    assert claim st_sup : forma::privacy::core::foundation::IndependentSupervisoryAuthority(
+        authority: $anpd_supervisory
+    ) { by : $registry }
+
+    // Timeline: $t_past < $t_eval < $t_future; $vi_active_2026 contains $t_eval; $vi_expired_2024 does not.
+    assert claim ord_past_eval : std::world::time::Before(earlier: $t_past, later: $t_eval) { by : $clock }
+    assert claim ord_eval_fut : std::world::time::Before(earlier: $t_eval, later: $t_future) { by : $clock }
+    assert claim vi_active_ok : std::world::time::TemporalContains(container: $vi_active_2026, contained: $t_eval) { by : $clock }
+
+    // Base closed datum for R01 tests
+    assert claim d_base_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_base, subject: $s_1) { by : $registry }
+    assert claim d_base_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_base, purpose: $p_ops) { by : $registry }
+    assert claim d_base_cl : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $d_base, universe: $UniverseDatumSubjects, authority: $anpd_supervisory, closure_basis: $cb
+    ) { by : $anpd_supervisory }
+
+    // =========================================================================
+    // FP-R01: Situated competence, anti-sabotage, contradiction, reuse, expiration
+    // =========================================================================
+
+    // R01.1: Bare CompetentPrivacyAuthority with ZERO standing -> DENIED
+    assert claim r01_1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_no_standing) { by : $org_B }
+    assert claim r01_1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_no_standing, datum: $d_base) { by : $org_B }
+    assert claim r01_1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_no_standing, purpose: $p_ops) { by : $org_B }
+    assert claim r01_1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_no_standing, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_no_standing, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_no_standing, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_1_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_no_standing, basis: $b_r01_1, permission: $pm_1) { by : $org_B }
+    assert claim r01_1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_1, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r01_1_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_1, operation: $op_r01_no_standing, assessment: $ass_r01_bare) { by : $org_B }
+    assert claim r01_1_by : std::world::observation::AssessedBy(assessment: $ass_r01_bare, assessor: $board_no_standing) { by : $board_no_standing }
+    assert claim r01_1_val : std::world::observation::AssessmentValue(assessment: $ass_r01_bare, assessment_value: $AssessmentFavorable) { by : $board_no_standing }
+
+    // R01.2: Cross-org basis laundering ($board_org_A validating $org_B's op) -> DENIED
+    assert claim r01_2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_cross_org) { by : $org_B }
+    assert claim r01_2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_cross_org, datum: $d_base) { by : $org_B }
+    assert claim r01_2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_cross_org, purpose: $p_ops) { by : $org_B }
+    assert claim r01_2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_cross_org, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_cross_org, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_cross_org, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_2_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_cross_org, basis: $b_r01_2, permission: $pm_2) { by : $org_B }
+    assert claim r01_2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_2, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r01_2_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_2, operation: $op_r01_cross_org, assessment: $ass_r01_cross) { by : $org_B }
+    assert claim r01_2_by : std::world::observation::AssessedBy(assessment: $ass_r01_cross, assessor: $board_org_A) { by : $board_org_A }
+    assert claim r01_2_val : std::world::observation::AssessmentValue(assessment: $ass_r01_cross, assessment_value: $AssessmentFavorable) { by : $board_org_A }
+
+    // R01.3: Cross-org world-closure laundering ($board_org_A closing $org_B's op) -> DENIED
+    assert claim r01_3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_cross_clos) { by : $org_B }
+    assert claim r01_3_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_cross_clos, datum: $d_base) { by : $org_B }
+    assert claim r01_3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_cross_clos, purpose: $p_ops) { by : $org_B }
+    assert claim r01_3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_cross_clos, universe: $UniverseOperationData, authority: $board_org_A, closure_basis: $cb) { by : $board_org_A }
+    assert claim r01_3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_cross_clos, universe: $UniverseOperationSubjects, authority: $board_org_A, closure_basis: $cb) { by : $board_org_A }
+    assert claim r01_3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_cross_clos, universe: $UniverseOperationPurposes, authority: $board_org_A, closure_basis: $cb) { by : $board_org_A }
+    assert claim r01_3_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_cross_clos, basis: $b_r01_3, permission: $pm_3) { by : $org_B }
+    assert claim r01_3_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_3, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r01_3_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_3, operation: $op_r01_cross_clos, assessment: $ass_r01_3) { by : $org_B }
+    assert claim r01_3_by : std::world::observation::AssessedBy(assessment: $ass_r01_3, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r01_3_val : std::world::observation::AssessmentValue(assessment: $ass_r01_3, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    // R01.4: Anti-sabotage + Supervisory standing ($anpd_supervisory validates $org_B; rival $board_org_A injects Unfavorable -> ignored!) -> GRANTED
+    assert claim r01_4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_sup_nosabotage) { by : $org_B }
+    assert claim r01_4_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_sup_nosabotage, datum: $d_base) { by : $org_B }
+    assert claim r01_4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_sup_nosabotage, purpose: $p_ops) { by : $org_B }
+    assert claim r01_4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_sup_nosabotage, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_sup_nosabotage, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_sup_nosabotage, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_4_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_sup_nosabotage, basis: $b_r01_4, permission: $pm_4) { by : $org_B }
+    assert claim r01_4_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_4, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r01_4_s1 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_4, operation: $op_r01_sup_nosabotage, assessment: $ass_r01_sup_ok) { by : $org_B }
+    assert claim r01_4_by1 : std::world::observation::AssessedBy(assessment: $ass_r01_sup_ok, assessor: $anpd_supervisory) { by : $anpd_supervisory }
+    assert claim r01_4_v1 : std::world::observation::AssessmentValue(assessment: $ass_r01_sup_ok, assessment_value: $AssessmentFavorable) { by : $anpd_supervisory }
+    assert claim r01_4_s2 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_4, operation: $op_r01_sup_nosabotage, assessment: $ass_r01_rival_sabotage) { by : $org_A }
+    assert claim r01_4_by2 : std::world::observation::AssessedBy(assessment: $ass_r01_rival_sabotage, assessor: $board_org_A) { by : $board_org_A }
+    assert claim r01_4_v2 : std::world::observation::AssessmentValue(assessment: $ass_r01_rival_sabotage, assessment_value: $AssessmentUnfavorable) { by : $board_org_A }
+
+    // R01.5: Intra-assessment contradiction (Favorable + Unfavorable on same $ass_schrodinger) -> DENIED
+    assert claim r01_5_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_both_vals) { by : $org_B }
+    assert claim r01_5_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_both_vals, datum: $d_base) { by : $org_B }
+    assert claim r01_5_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_both_vals, purpose: $p_ops) { by : $org_B }
+    assert claim r01_5_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_both_vals, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_5_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_both_vals, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_5_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_both_vals, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_5_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_both_vals, basis: $b_r01_5, permission: $pm_5) { by : $org_B }
+    assert claim r01_5_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_5, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r01_5_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_5, operation: $op_r01_both_vals, assessment: $ass_schrodinger) { by : $org_B }
+    assert claim r01_5_by : std::world::observation::AssessedBy(assessment: $ass_schrodinger, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r01_5_v1 : std::world::observation::AssessmentValue(assessment: $ass_schrodinger, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+    assert claim r01_5_v2 : std::world::observation::AssessmentValue(assessment: $ass_schrodinger, assessment_value: $AssessmentUnfavorable) { by : $board_org_B }
+
+    // R01.6: Inter-assessment contradiction ($board_org_B Favorable vs. $anpd_supervisory Unfavorable) -> DENIED
+    assert claim r01_6_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_two_ass) { by : $org_B }
+    assert claim r01_6_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_two_ass, datum: $d_base) { by : $org_B }
+    assert claim r01_6_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_two_ass, purpose: $p_ops) { by : $org_B }
+    assert claim r01_6_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_two_ass, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_6_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_two_ass, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_6_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_two_ass, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_6_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_two_ass, basis: $b_r01_6, permission: $pm_6) { by : $org_B }
+    assert claim r01_6_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_6, kind: $LgpdArt7LegitimateInterest) { by : $org_B }
+    assert claim r01_6_s1 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_6, operation: $op_r01_two_ass, assessment: $ass_r01_fav) { by : $org_B }
+    assert claim r01_6_by1 : std::world::observation::AssessedBy(assessment: $ass_r01_fav, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r01_6_v1 : std::world::observation::AssessmentValue(assessment: $ass_r01_fav, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+    assert claim r01_6_s2 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_6, operation: $op_r01_two_ass, assessment: $ass_r01_unfav) { by : $anpd_supervisory }
+    assert claim r01_6_by2 : std::world::observation::AssessedBy(assessment: $ass_r01_unfav, assessor: $anpd_supervisory) { by : $anpd_supervisory }
+    assert claim r01_6_v2 : std::world::observation::AssessmentValue(assessment: $ass_r01_unfav, assessment_value: $AssessmentUnfavorable) { by : $anpd_supervisory }
+
+    // R01.7: Reusing a single favorable assessment across two distinct operations of the SAME org -> DENIED
+    assert claim r01_7a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_reuse_1) { by : $org_B }
+    assert claim r01_7a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_reuse_1, datum: $d_base) { by : $org_B }
+    assert claim r01_7a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_reuse_1, purpose: $p_ops) { by : $org_B }
+    assert claim r01_7a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_reuse_1, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_7a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_reuse_1, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_7a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_reuse_1, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_7a_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_reuse_1, basis: $b_r01_7a, permission: $pm_7a) { by : $org_B }
+    assert claim r01_7a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_7a, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r01_7a_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_7a, operation: $op_r01_reuse_1, assessment: $ass_r01_reused) { by : $org_B }
+    assert claim r01_7_by : std::world::observation::AssessedBy(assessment: $ass_r01_reused, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r01_7_v : std::world::observation::AssessmentValue(assessment: $ass_r01_reused, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    assert claim r01_7b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_reuse_2) { by : $org_B }
+    assert claim r01_7b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_reuse_2, datum: $d_base) { by : $org_B }
+    assert claim r01_7b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_reuse_2, purpose: $p_ops) { by : $org_B }
+    assert claim r01_7b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_reuse_2, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_7b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_reuse_2, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_7b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_reuse_2, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_7b_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_reuse_2, basis: $b_r01_7b, permission: $pm_7b) { by : $org_B }
+    assert claim r01_7b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_7b, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r01_7b_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_7b, operation: $op_r01_reuse_2, assessment: $ass_r01_reused) { by : $org_B }
+
+    // R01.8: Assessment temporal validity expired at OperationEvaluationTime -> DENIED (vs active -> GRANTED)
+    assert claim r01_8_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r01_expired_ass) { by : $org_B }
+    assert claim r01_8_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r01_expired_ass, datum: $d_base) { by : $org_B }
+    assert claim r01_8_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r01_expired_ass, purpose: $p_ops) { by : $org_B }
+    assert claim r01_8_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_r01_expired_ass, evaluated_at: $t_eval) { by : $clock }
+    assert claim r01_8_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_expired_ass, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_8_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_expired_ass, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_8_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r01_expired_ass, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r01_8_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r01_expired_ass, basis: $b_r01_8, permission: $pm_8) { by : $org_B }
+    assert claim r01_8_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r01_8, kind: $LgpdArt7LegitimateInterest) { by : $org_B }
+    assert claim r01_8_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r01_8, operation: $op_r01_expired_ass, assessment: $ass_r01_exp) { by : $org_B }
+    assert claim r01_8_vi : forma::privacy::core::foundation::AssessmentValidityInterval(assessment: $ass_r01_exp, validity_interval: $vi_expired_2024) { by : $board_org_B }
+    assert claim r01_8_by : std::world::observation::AssessedBy(assessment: $ass_r01_exp, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r01_8_v : std::world::observation::AssessmentValue(assessment: $ass_r01_exp, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    // =========================================================================
+    // FP-R02: DeclaredErasureGround != EstablishedErasureGround & DatumOps closure
+    // =========================================================================
+
+    // R02.1: Unilateral $ErasureGroundUnnecessaryExcessiveUnlawful with zero assessment -> DENIED
+    assert claim r02_1_er : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r02_unilat, datum: $d_r02_unilat) { by : $s_1 }
+    assert claim r02_1_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_r02_unilat, ground: $ErasureGroundUnnecessaryExcessiveUnlawful) { by : $s_1 }
+    assert claim r02_1_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_r02_unilat, evaluated_at: $t_eval) { by : $s_1 }
+    assert claim r02_1_cre : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r02_unilat, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r02_1_cdo : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r02_unilat, universe: $UniverseDatumOperations, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r02_1_crd : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_r02_unilat, universe: $UniverseErasureRequestData, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+
+    // R02.2: Substantiated $ErasureGroundUnnecessaryExcessiveUnlawful -> GRANTED
+    assert claim r02_2_er : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r02_subst_ok, datum: $d_r02_subst_ok) { by : $s_1 }
+    assert claim r02_2_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_r02_subst_ok, ground: $ErasureGroundUnnecessaryExcessiveUnlawful) { by : $s_1 }
+    assert claim r02_2_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_r02_subst_ok, evaluated_at: $t_eval) { by : $s_1 }
+    assert claim r02_2_su : forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: $req_r02_subst_ok, datum: $d_r02_subst_ok, assessment: $ass_r02_subst) { by : $anpd_supervisory }
+    assert claim r02_2_by : std::world::observation::AssessedBy(assessment: $ass_r02_subst, assessor: $anpd_supervisory) { by : $anpd_supervisory }
+    assert claim r02_2_v : std::world::observation::AssessmentValue(assessment: $ass_r02_subst, assessment_value: $AssessmentFavorable) { by : $anpd_supervisory }
+    assert claim r02_2_cre : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r02_subst_ok, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r02_2_crd : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_r02_subst_ok, universe: $UniverseErasureRequestData, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+
+    // R02.3: Fake $ErasureGroundConsentRevoked with zero ConsentRevoked -> DENIED
+    assert claim r02_3_er : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r02_fakerev, datum: $d_r02_fakerev) { by : $s_1 }
+    assert claim r02_3_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_r02_fakerev, ground: $ErasureGroundConsentRevoked) { by : $s_1 }
+    assert claim r02_3_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_r02_fakerev, evaluated_at: $t_eval) { by : $s_1 }
+    assert claim r02_3_cre : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r02_fakerev, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r02_3_cdo : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r02_fakerev, universe: $UniverseDatumOperations, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r02_3_crd : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_r02_fakerev, universe: $UniverseErasureRequestData, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+
+    // R02.4: Concrete revoked consent covering ?d at $t_past < $t_eval -> GRANTED
+    assert claim r02_4_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_r02_realrev, subject: $s_1) { by : $org_B }
+    assert claim r02_4_opd : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r02_hist, datum: $d_r02_realrev) { by : $org_B }
+    assert claim r02_4_cg : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_r02_4, subject: $s_1, basis: $b_r02_cons, purpose: $p_ops, granted_at: $t_past) { by : $s_1 }
+    assert claim r02_4_cs : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_r02_4, operation: $op_r02_hist) { by : $s_1 }
+    assert claim r02_4_cr : forma::privacy::core::basis::ConsentRevoked(consent: $c_r02_4, subject: $s_1, revoked_at: $t_past) { by : $s_1 }
+    assert claim r02_4_er : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r02_realrev, datum: $d_r02_realrev) { by : $s_1 }
+    assert claim r02_4_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_r02_realrev, ground: $ErasureGroundConsentRevoked) { by : $s_1 }
+    assert claim r02_4_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_r02_realrev, evaluated_at: $t_eval) { by : $s_1 }
+    assert claim r02_4_cre : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r02_realrev, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r02_4_cdo : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r02_realrev, universe: $UniverseDatumOperations, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r02_4_crd : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_r02_realrev, universe: $UniverseErasureRequestData, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+
+    // R02.5: End-of-processing missing $UniverseDatumOperations closure -> DENIED
+    assert claim r02_5_er : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r02_open_ops, datum: $d_r02_open_ops) { by : $s_1 }
+    assert claim r02_5_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_r02_open_ops, ground: $ErasureGroundEndOfProcessing) { by : $s_1 }
+    assert claim r02_5_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_r02_open_ops, evaluated_at: $t_eval) { by : $s_1 }
+    assert claim r02_5_cre : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r02_open_ops, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r02_5_crd : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_r02_open_ops, universe: $UniverseErasureRequestData, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+
+    // =========================================================================
+    // FP-R03: Multi-datum erasure request (partial retention blocked vs. all erasable)
+    // =========================================================================
+
+    // R03.1: Multi-datum request over (d_r03_free, d_r03_retained) -> DENIED!
+    assert claim r03_1_er1 : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r03_partial, datum: $d_r03_free) { by : $s_1 }
+    assert claim r03_1_er2 : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r03_partial, datum: $d_r03_retained) { by : $s_1 }
+    assert claim r03_1_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_r03_partial, ground: $ErasureGroundEndOfProcessing) { by : $s_1 }
+    assert claim r03_1_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_r03_partial, evaluated_at: $t_eval) { by : $s_1 }
+    assert claim r03_1_cre1 : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r03_free, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_1_cdo1 : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r03_free, universe: $UniverseDatumOperations, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_1_cre2 : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r03_retained, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_1_cdo2 : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r03_retained, universe: $UniverseDatumOperations, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_1_crd : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_r03_partial, universe: $UniverseErasureRequestData, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_1_exc : forma::privacy::core::lifecycle::RetentionExceptionActiveForDatum(exception: $exc_r03_tax, datum: $d_r03_retained) { by : $registry }
+
+    // R03.2: Multi-datum request where BOTH data are erasable and closed -> GRANTED!
+    assert claim r03_2_er1 : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r03_all_ok, datum: $d_r03_ok1) { by : $s_1 }
+    assert claim r03_2_er2 : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_r03_all_ok, datum: $d_r03_ok2) { by : $s_1 }
+    assert claim r03_2_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_r03_all_ok, ground: $ErasureGroundEndOfProcessing) { by : $s_1 }
+    assert claim r03_2_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_r03_all_ok, evaluated_at: $t_eval) { by : $s_1 }
+    assert claim r03_2_cre1 : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r03_ok1, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_2_cdo1 : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r03_ok1, universe: $UniverseDatumOperations, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_2_cre2 : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r03_ok2, universe: $UniverseRetentionExceptions, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_2_cdo2 : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_r03_ok2, universe: $UniverseDatumOperations, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r03_2_crd : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_r03_all_ok, universe: $UniverseErasureRequestData, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+
+    // =========================================================================
+    // FP-R04: Cyclic lineage, multi-root join, intermediate injection, reopening
+    // =========================================================================
+
+    // R04.1: 2-cycle d_cyc1 <-> d_cyc2 (vacuous root test) -> DENIED
+    assert claim r04_1_c1 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_cyc1, source_datum: $d_cyc2) { by : $pipe }
+    assert claim r04_1_c2 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_cyc2, source_datum: $d_cyc1) { by : $pipe }
+    assert claim r04_1_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_cyc1, subject: $s_1) { by : $pipe }
+    assert claim r04_1_pb : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_cyc1, purpose: $p_ops) { by : $pipe }
+    assert claim r04_1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r04_cycle) { by : $org_B }
+    assert claim r04_1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r04_cycle, datum: $d_cyc1) { by : $org_B }
+    assert claim r04_1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r04_cycle, purpose: $p_ops) { by : $org_B }
+    assert claim r04_1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_cycle, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_cycle, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_cycle, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_1_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r04_cycle, basis: $b_r04_1, permission: $pm_r04_1) { by : $org_B }
+    assert claim r04_1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r04_1, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r04_1_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r04_1, operation: $op_r04_cycle, assessment: $ass_r04_1) { by : $org_B }
+    assert claim r04_1_by : std::world::observation::AssessedBy(assessment: $ass_r04_1, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r04_1_v : std::world::observation::AssessmentValue(assessment: $ass_r04_1, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    // R04.2: Multi-root join (d_base closed + d_root_open unclosed -> d_join) -> DENIED
+    assert claim r04_2_so : forma::privacy::core::data::RelatesToDataSubject(datum: $d_root_open, subject: $s_3) { by : $pipe }
+    assert claim r04_2_pbo : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_root_open, purpose: $p_ops) { by : $pipe }
+    assert claim r04_2_j1 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_join, source_datum: $d_base) { by : $pipe }
+    assert claim r04_2_j2 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_join, source_datum: $d_root_open) { by : $pipe }
+    assert claim r04_2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r04_multi_root) { by : $org_B }
+    assert claim r04_2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r04_multi_root, datum: $d_join) { by : $org_B }
+    assert claim r04_2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r04_multi_root, purpose: $p_ops) { by : $org_B }
+    assert claim r04_2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_multi_root, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_multi_root, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_multi_root, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_2_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r04_multi_root, basis: $b_r04_2, permission: $pm_r04_2) { by : $org_B }
+    assert claim r04_2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r04_2, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r04_2_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r04_2, operation: $op_r04_multi_root, assessment: $ass_r04_2) { by : $org_B }
+    assert claim r04_2_by : std::world::observation::AssessedBy(assessment: $ass_r04_2, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r04_2_v : std::world::observation::AssessmentValue(assessment: $ass_r04_2, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    // R04.3: Derived node attempting self-closure to mask open upstream root -> DENIED
+    assert claim r04_3_der : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_mask_attempt, source_datum: $d_root_open) { by : $pipe }
+    assert claim r04_3_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_mask_attempt, universe: $UniverseDatumSubjects, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r04_3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r04_mask_root) { by : $org_B }
+    assert claim r04_3_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r04_mask_root, datum: $d_mask_attempt) { by : $org_B }
+    assert claim r04_3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r04_mask_root, purpose: $p_ops) { by : $org_B }
+    assert claim r04_3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mask_root, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mask_root, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mask_root, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_3_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r04_mask_root, basis: $b_r04_3, permission: $pm_r04_3) { by : $org_B }
+    assert claim r04_3_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r04_3, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r04_3_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r04_3, operation: $op_r04_mask_root, assessment: $ass_r04_3) { by : $org_B }
+    assert claim r04_3_by : std::world::observation::AssessedBy(assessment: $ass_r04_3, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r04_3_v : std::world::observation::AssessmentValue(assessment: $ass_r04_3, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    // R04.4: Intermediate subject injection WITHOUT closure on intermediate node -> DENIED (vs WITH closure -> GRANTED)
+    assert claim r04_4_d1 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_mid_inj_open, source_datum: $d_base) { by : $pipe }
+    assert claim r04_4_d2 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_leaf_inj_open, source_datum: $d_mid_inj_open) { by : $pipe }
+    assert claim r04_4_inj : forma::privacy::core::data::RelatesToDataSubject(datum: $d_mid_inj_open, subject: $s_injected) { by : $pipe }
+    assert claim r04_4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r04_mid_inj_open) { by : $org_B }
+    assert claim r04_4_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r04_mid_inj_open, datum: $d_leaf_inj_open) { by : $org_B }
+    assert claim r04_4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r04_mid_inj_open, purpose: $p_ops) { by : $org_B }
+    assert claim r04_4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mid_inj_open, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mid_inj_open, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mid_inj_open, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_4_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r04_mid_inj_open, basis: $b_r04_4, permission: $pm_r04_4) { by : $org_B }
+    assert claim r04_4_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r04_4, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r04_4_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r04_4, operation: $op_r04_mid_inj_open, assessment: $ass_r04_4) { by : $org_B }
+    assert claim r04_4_by : std::world::observation::AssessedBy(assessment: $ass_r04_4, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r04_4_v : std::world::observation::AssessmentValue(assessment: $ass_r04_4, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    assert claim r04_5_d1 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_mid_inj_closed, source_datum: $d_base) { by : $pipe }
+    assert claim r04_5_d2 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_leaf_inj_closed, source_datum: $d_mid_inj_closed) { by : $pipe }
+    assert claim r04_5_inj : forma::privacy::core::data::RelatesToDataSubject(datum: $d_mid_inj_closed, subject: $s_injected) { by : $pipe }
+    assert claim r04_5_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_mid_inj_closed, universe: $UniverseDatumSubjects, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r04_5_cl_leaf : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_leaf_inj_closed, universe: $UniverseDatumSubjects, authority: $anpd_supervisory, closure_basis: $cb) { by : $anpd_supervisory }
+    assert claim r04_5_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r04_mid_inj_closed) { by : $org_B }
+    assert claim r04_5_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r04_mid_inj_closed, datum: $d_leaf_inj_closed) { by : $org_B }
+    assert claim r04_5_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r04_mid_inj_closed, purpose: $p_ops) { by : $org_B }
+    assert claim r04_5_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mid_inj_closed, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_5_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mid_inj_closed, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_5_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_mid_inj_closed, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_5_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r04_mid_inj_closed, basis: $b_r04_5, permission: $pm_r04_5) { by : $org_B }
+    assert claim r04_5_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r04_5, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r04_5_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r04_5, operation: $op_r04_mid_inj_closed, assessment: $ass_r04_5) { by : $org_B }
+    assert claim r04_5_by : std::world::observation::AssessedBy(assessment: $ass_r04_5, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r04_5_v : std::world::observation::AssessmentValue(assessment: $ass_r04_5, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    // R04.6: Reidentification reopening on intermediate node exposes unclosed upstream root -> DENIED
+    assert claim r04_6_d1 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_mid_reop, source_datum: $d_root_open) { by : $pipe }
+    assert claim r04_6_d2 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_leaf_reop, source_datum: $d_mid_reop) { by : $pipe }
+    assert claim r04_6_an : forma::privacy::core::data::AnonymizationDeclassified(datum: $d_mid_reop, assessment: $ass_r04_anon, basis: $ab_1) { by : $board_org_B }
+    assert claim r04_6_an_by : std::world::observation::AssessedBy(assessment: $ass_r04_anon, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r04_6_an_v : std::world::observation::AssessmentValue(assessment: $ass_r04_anon, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+    assert claim r04_6_ro : forma::privacy::core::data::ReidentificationRiskReopened(datum: $d_mid_reop, assessment: $ass_r04_reid) { by : $board_org_B }
+    assert claim r04_6_ro_by : std::world::observation::AssessedBy(assessment: $ass_r04_reid, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r04_6_ro_v : std::world::observation::AssessmentValue(assessment: $ass_r04_reid, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+    assert claim r04_6_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_B, privacy_role: $role_controller, operation: $op_r04_reop) { by : $org_B }
+    assert claim r04_6_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_r04_reop, datum: $d_leaf_reop) { by : $org_B }
+    assert claim r04_6_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_r04_reop, purpose: $p_ops) { by : $org_B }
+    assert claim r04_6_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_reop, universe: $UniverseOperationData, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_6_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_reop, universe: $UniverseOperationSubjects, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_6_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_r04_reop, universe: $UniverseOperationPurposes, authority: $board_org_B, closure_basis: $cb) { by : $board_org_B }
+    assert claim r04_6_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_r04_reop, basis: $b_r04_6, permission: $pm_r04_6) { by : $org_B }
+    assert claim r04_6_k : forma::privacy::core::basis::BasisHasKind(basis: $b_r04_6, kind: $LgpdArt7LegalObligation) { by : $org_B }
+    assert claim r04_6_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_r04_6, operation: $op_r04_reop, assessment: $ass_r04_6) { by : $org_B }
+    assert claim r04_6_by : std::world::observation::AssessedBy(assessment: $ass_r04_6, assessor: $board_org_B) { by : $board_org_B }
+    assert claim r04_6_v : std::world::observation::AssessmentValue(assessment: $ass_r04_6, assessment_value: $AssessmentFavorable) { by : $board_org_B }
+
+    // =========================================================================
+    // Inferences and Target-Bound Authorizations
+    // =========================================================================
+    infer InfR01NoStanding() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_no_standing", controller: ?c, basis: ?b)
+    }
+    infer InfR01CrossOrg() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_cross_org", controller: ?c, basis: ?b)
+    }
+    infer InfR01CrossClos() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_cross_clos", controller: ?c, basis: ?b)
+    }
+    infer InfR01SupNoSabotage() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_sup_nosabotage", controller: ?c, basis: ?b)
+    }
+    infer InfR01BothVals() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_both_vals", controller: ?c, basis: ?b)
+    }
+    infer InfR01TwoAss() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_two_ass", controller: ?c, basis: ?b)
+    }
+    infer InfR01Reuse1() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_reuse_1", controller: ?c, basis: ?b)
+    }
+    infer InfR01Reuse2() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_reuse_2", controller: ?c, basis: ?b)
+    }
+    infer InfR01ExpiredAss() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r01_expired_ass", controller: ?c, basis: ?b)
+    }
+
+    infer InfR02Unilat() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(request: "req_r02_unilat")
+    }
+    infer InfR02SubstOk() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(request: "req_r02_subst_ok")
+    }
+    infer InfR02FakeRev() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(request: "req_r02_fakerev")
+    }
+    infer InfR02RealRev() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(request: "req_r02_realrev")
+    }
+    infer InfR02OpenOps() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(request: "req_r02_open_ops")
+    }
+
+    infer InfR03PartialPerDatumFree() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureAdmissibleForDatum(request: "req_r03_partial", datum: "d_r03_free")
+    }
+    infer InfR03PartialReq() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(request: "req_r03_partial")
+    }
+    infer InfR03AllOkReq() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(request: "req_r03_all_ok")
+    }
+
+    infer InfR04Cycle() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r04_cycle", controller: ?c, basis: ?b)
+    }
+    infer InfR04MultiRoot() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r04_multi_root", controller: ?c, basis: ?b)
+    }
+    infer InfR04MaskRoot() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r04_mask_root", controller: ?c, basis: ?b)
+    }
+    infer InfR04MidInjOpen() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r04_mid_inj_open", controller: ?c, basis: ?b)
+    }
+    infer InfR04MidInjClosed() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r04_mid_inj_closed", controller: ?c, basis: ?b)
+    }
+    infer InfR04Reop() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_r04_reop", controller: ?c, basis: ?b)
+    }
+    authorize AuthR01NoStanding($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR01CrossOrg($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR01CrossClos($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR01SupNoSabotage($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR01BothVals($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR01TwoAss($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR01Reuse1($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR01Reuse2($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR01ExpiredAss($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthR02Unilat($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+    authorize AuthR02SubstOk($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+    authorize AuthR02FakeRev($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+    authorize AuthR02RealRev($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+    authorize AuthR02OpenOps($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+
+    authorize AuthR03Partial($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+    authorize AuthR03AllOk($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+
+    authorize AuthR04Cycle($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR04MultiRoot($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR04MaskRoot($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR04MidInjOpen($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR04MidInjClosed($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthR04Reop($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+}

@@ -1,0 +1,297 @@
+/// P04 — LGPD Art. 7 vs. Art. 11: legitimate interest allowed for homogeneous non-sensitive data
+/// (over authority-admitted assessment and situated world closures) but prohibited for
+/// sensitive health data, which requires an Art. 11 basis.
+module forma::privacy::examples::p04_lgpd_sensitive_and_art11 {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+
+    assert claim clinic_ctrl_role_kind : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim clinic_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $dpo_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim clinic_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $dpo_board,
+        scope: $ScopeWorldClosure
+    ) { by : $registry }
+
+    assert claim clinic_auth_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $dpo_board,
+        governed_party: $clinic_ctrl
+    ) { by : $registry }
+
+    // 1. Common personal data + Art. 7, IX (legitimate interest) with admitted LIA & full closures -> GRANTED
+    assert claim op1_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $clinic_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_common_li
+    ) { by : $registry }
+    assert claim op1_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_common_li,
+        purpose: $purp_service_analytics
+    ) { by : $registry }
+    assert claim op1_datum : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_common_li,
+        datum: $datum_email
+    ) { by : $registry }
+    assert claim op1_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_email,
+        subject: $subj_paula
+    ) { by : $registry }
+    assert claim op1_datum_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_email,
+        universe: $UniverseDatumSubjects,
+        authority: $dpo_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $dpo_board }
+    assert claim op1_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_common_li,
+        universe: $UniverseOperationData,
+        authority: $dpo_board,
+        closure_basis: $closure_data_inventory
+    ) { by : $dpo_board }
+    assert claim op1_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_common_li,
+        universe: $UniverseOperationSubjects,
+        authority: $dpo_board,
+        closure_basis: $closure_subject_inventory
+    ) { by : $dpo_board }
+    assert claim op1_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_common_li,
+        universe: $UniverseOperationPurposes,
+        authority: $dpo_board,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_board }
+    assert claim op1_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_common_li,
+        basis: $basis_li_1,
+        permission: $perm_li_1
+    ) { by : $compliance }
+    assert claim op1_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_li_1,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim op1_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_li_1,
+        operation: $op_common_li,
+        assessment: $lia_common_1
+    ) { by : $dpo_board }
+    assert claim op1_by : std::world::observation::AssessedBy(
+        assessment: $lia_common_1,
+        assessor: $dpo_board
+    ) { by : $dpo_board }
+    assert claim op1_val : std::world::observation::AssessmentValue(
+        assessment: $lia_common_1,
+        assessment_value: $AssessmentFavorable
+    ) { by : $dpo_board }
+
+    // 2. Sensitive health data + Art. 7, IX (even with favorable LIA & closures) -> DENIED (violation)
+    assert claim sens_diag : forma::privacy::core::data::DatumSensitivityInScheme(
+        datum: $datum_diagnosis,
+        category: $cat_health,
+        scheme: $LgpdSensitiveCategoryScheme
+    ) { by : $clinical_registry }
+    assert claim diag_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_diagnosis,
+        subject: $subj_paula
+    ) { by : $clinical_registry }
+    assert claim diag_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_diagnosis,
+        universe: $UniverseDatumSubjects,
+        authority: $dpo_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $dpo_board }
+
+    assert claim op2_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $clinic_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_health_li
+    ) { by : $registry }
+    assert claim op2_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_health_li,
+        purpose: $purp_service_analytics
+    ) { by : $registry }
+    assert claim op2_datum : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_health_li,
+        datum: $datum_diagnosis
+    ) { by : $registry }
+    assert claim op2_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_health_li,
+        universe: $UniverseOperationData,
+        authority: $dpo_board,
+        closure_basis: $closure_data_inventory
+    ) { by : $dpo_board }
+    assert claim op2_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_health_li,
+        universe: $UniverseOperationSubjects,
+        authority: $dpo_board,
+        closure_basis: $closure_subject_inventory
+    ) { by : $dpo_board }
+    assert claim op2_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_health_li,
+        universe: $UniverseOperationPurposes,
+        authority: $dpo_board,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_board }
+    assert claim op2_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_health_li,
+        basis: $basis_li_2,
+        permission: $perm_li_2
+    ) { by : $compliance }
+    assert claim op2_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_li_2,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim op2_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_li_2,
+        operation: $op_health_li,
+        assessment: $lia_health_2
+    ) { by : $dpo_board }
+    assert claim op2_by : std::world::observation::AssessedBy(
+        assessment: $lia_health_2,
+        assessor: $dpo_board
+    ) { by : $dpo_board }
+    assert claim op2_val : std::world::observation::AssessmentValue(
+        assessment: $lia_health_2,
+        assessment_value: $AssessmentFavorable
+    ) { by : $dpo_board }
+
+    // 3. Sensitive health data + Art. 11, II, 'f' (health protection) + admitted assessment -> GRANTED
+    assert claim op3_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $clinic_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_health_art11
+    ) { by : $registry }
+    assert claim op3_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_health_art11,
+        purpose: $purp_patient_care
+    ) { by : $registry }
+    assert claim op3_datum : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_health_art11,
+        datum: $datum_diagnosis
+    ) { by : $registry }
+    assert claim op3_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_health_art11,
+        universe: $UniverseOperationData,
+        authority: $dpo_board,
+        closure_basis: $closure_data_inventory
+    ) { by : $dpo_board }
+    assert claim op3_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_health_art11,
+        universe: $UniverseOperationSubjects,
+        authority: $dpo_board,
+        closure_basis: $closure_subject_inventory
+    ) { by : $dpo_board }
+    assert claim op3_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_health_art11,
+        universe: $UniverseOperationPurposes,
+        authority: $dpo_board,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_board }
+    assert claim op3_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_health_art11,
+        basis: $basis_art11_health,
+        permission: $perm_art11_health
+    ) { by : $compliance }
+    assert claim op3_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_art11_health,
+        kind: $LgpdArt11HealthProtection
+    ) { by : $compliance }
+    assert claim op3_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_art11_health,
+        operation: $op_health_art11,
+        assessment: $ass_art11_3
+    ) { by : $dpo_board }
+    assert claim op3_by : std::world::observation::AssessedBy(
+        assessment: $ass_art11_3,
+        assessor: $dpo_board
+    ) { by : $dpo_board }
+    assert claim op3_val : std::world::observation::AssessmentValue(
+        assessment: $ass_art11_3,
+        assessment_value: $AssessmentFavorable
+    ) { by : $dpo_board }
+
+    // Goals
+    infer CommonLiLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_common_li",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+    infer CommonLiAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_common_li",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+
+    infer HealthLiLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_health_li",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+    infer HealthLiViolation() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationHasSensitiveViolation(
+            operation: "op_health_li"
+        )
+    }
+    infer HealthLiAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_health_li",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+
+    infer HealthArt11Lawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_health_art11",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+    infer HealthArt11Admissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_health_art11",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+    authorize AuthorizeCommonLi($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeCommonLiUnified($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeHealthLi($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeHealthArt11($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+}

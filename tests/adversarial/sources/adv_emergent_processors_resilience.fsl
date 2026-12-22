@@ -1,0 +1,191 @@
+/// Adversarial Emergent Sensitivity (Art. 11 § 1), Selective Erasure Incompatibility,
+/// Processor Instruction Chain, and Static Structural Resilience Suite (v0.6.0).
+module forma::privacy::adversarial::adv_emergent_processors_resilience {
+    import std::world::party
+    import std::world::classification
+    import std::world::information
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::obligations
+    import forma::privacy::br::anpd::cd_19_2024
+    import forma::privacy::br::anpd::cd_32_2026
+    import forma::privacy::resilience::dependencies
+    import forma::privacy::br::lgpd::resilience
+
+    assert claim epr_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim epr_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $epr_board, scope: $ScopeBasisAssessment
+    ) { by : $registry }
+    assert claim epr_auth_clos : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $epr_board, scope: $ScopeWorldClosure
+    ) { by : $registry }
+    assert claim epr_auth_sens : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $epr_board, scope: $ScopeSensitivityClassification
+    ) { by : $registry }
+    assert claim epr_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $epr_board, governed_party: $epr_ctrl
+    ) { by : $registry }
+
+    assert claim epr_t0_ev : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+    assert claim epr_res32_win : std::world::time::TemporalContains(
+        container: $interval_2026_01_27_onward, contained: $t_2026_03_01
+    ) { by : $clock }
+
+    // =========================================================================
+    // 1. Emergent Sensitivity (LGPD Art. 11 § 1): non-sensitive inputs -> derived datum
+    // =========================================================================
+    assert claim em_r_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_raw_purchase, subject: $subj_epr) { by : $reg }
+    assert claim em_r_purp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_raw_purchase, purpose: $p_care_analytics) { by : $reg }
+    assert claim em_r_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_raw_purchase, universe: $UniverseDatumSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim em_der : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_inferred_profile, source_datum: $d_raw_purchase) { by : $pipe }
+    assert claim em_der_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_inferred_profile, universe: $UniverseDatumSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+
+    // Admitted emergent health sensitivity on $d_inferred_profile
+    assert claim em_sens : forma::privacy::core::data::EmergentSensitivityAssessed(
+        datum: $d_inferred_profile, category: $LgpdCategoryHealth, scheme: $LgpdSensitiveCategoryScheme, assessment: $ass_emergent_ok
+    ) { by : $epr_board }
+    assert claim em_by : std::world::observation::AssessedBy(assessment: $ass_emergent_ok, assessor: $epr_board) { by : $epr_board }
+    assert claim em_val : std::world::observation::AssessmentValue(assessment: $ass_emergent_ok, assessment_value: $AssessmentFavorable) { by : $epr_board }
+
+    // 1a. Using Art. 7 IX Legitimate Interest on emergent sensitive datum -> DENIED!
+    assert claim em_op1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $epr_ctrl, privacy_role: $role_controller, operation: $op_emergent_li) { by : $reg }
+    assert claim em_op1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_emergent_li, datum: $d_inferred_profile) { by : $reg }
+    assert claim em_op1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_emergent_li, purpose: $p_care_analytics) { by : $reg }
+    assert claim em_op1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_emergent_li, universe: $UniverseOperationData, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim em_op1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_emergent_li, universe: $UniverseOperationSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim em_op1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_emergent_li, universe: $UniverseOperationPurposes, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim em_op1_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_emergent_li, basis: $b_em_li, permission: $pm_em1) { by : $comp }
+    assert claim em_op1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_em_li, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+    assert claim em_op1_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_em_li, operation: $op_emergent_li, assessment: $ass_em_op1) { by : $epr_board }
+    assert claim em_op1_by : std::world::observation::AssessedBy(assessment: $ass_em_op1, assessor: $epr_board) { by : $epr_board }
+    assert claim em_op1_v : std::world::observation::AssessmentValue(assessment: $ass_em_op1, assessment_value: $AssessmentFavorable) { by : $epr_board }
+
+    // 1b. Using Art. 11 II 'f' on same emergent sensitive datum -> GRANTED!
+    assert claim em_op2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $epr_ctrl, privacy_role: $role_controller, operation: $op_emergent_art11) { by : $reg }
+    assert claim em_op2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_emergent_art11, datum: $d_inferred_profile) { by : $reg }
+    assert claim em_op2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_emergent_art11, purpose: $p_care_analytics) { by : $reg }
+    assert claim em_op2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_emergent_art11, universe: $UniverseOperationData, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim em_op2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_emergent_art11, universe: $UniverseOperationSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim em_op2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_emergent_art11, universe: $UniverseOperationPurposes, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim em_op2_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_emergent_art11, basis: $b_em_a11, permission: $pm_em2) { by : $comp }
+    assert claim em_op2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_em_a11, kind: $LgpdArt11HealthProtection) { by : $comp }
+    assert claim em_op2_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_em_a11, operation: $op_emergent_art11, assessment: $ass_em_op2) { by : $epr_board }
+    assert claim em_op2_by : std::world::observation::AssessedBy(assessment: $ass_em_op2, assessor: $epr_board) { by : $epr_board }
+    assert claim em_op2_v : std::world::observation::AssessmentValue(assessment: $ass_em_op2, assessment_value: $AssessmentFavorable) { by : $epr_board }
+
+    // 1c. Unilateral unassessed emergent sensitivity claim -> NOT AdmittedEmergentSensitivity!
+    assert claim em_uni_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_unassessed_em, subject: $subj_epr) { by : $reg }
+    assert claim em_uni_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_unassessed_em, universe: $UniverseDatumSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim em_uni_s : forma::privacy::core::data::EmergentSensitivityAssessed(
+        datum: $d_unassessed_em, category: $LgpdCategoryHealth, scheme: $LgpdSensitiveCategoryScheme, assessment: $ass_em_unilat
+    ) { by : $unilateral_actor }
+
+    // =========================================================================
+    // 2. Selective Erasure Incompatibility in immutable backup / ML artifact
+    // =========================================================================
+    assert claim inc_d_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $d_in_backup, governed_party: $epr_ctrl) { by : $reg }
+    assert claim inc_d_art : forma::privacy::core::data::DatumCarriedByArtifact(datum: $d_in_backup, artifact: $art_immutable_backup) { by : $reg }
+    assert claim inc_er : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_backup, datum: $d_in_backup) { by : $subj_epr }
+    assert claim inc_sel : forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(
+        datum: $d_in_backup, artifact: $art_immutable_backup, assessment: $ass_backup_incompat
+    ) { by : $epr_board }
+    assert claim inc_by : std::world::observation::AssessedBy(assessment: $ass_backup_incompat, assessor: $epr_board) { by : $epr_board }
+    assert claim inc_val : std::world::observation::AssessmentValue(assessment: $ass_backup_incompat, assessment_value: $AssessmentFavorable) { by : $epr_board }
+
+    // =========================================================================
+    // 3. Processor Instruction Chain (compliant vs. deviation + unauthorized subprocessor)
+    // =========================================================================
+    // 3a. Compliant processor + authorized subprocessor -> GRANTED
+    assert claim pc_ok_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $epr_ctrl, privacy_role: $role_controller, operation: $op_proc_ok) { by : $reg }
+    assert claim pc_ok_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_proc_ok, purpose: $p_payroll) { by : $reg }
+    assert claim pc_ok_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_proc_ok, universe: $UniverseOperationData, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim pc_ok_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_proc_ok, universe: $UniverseOperationSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim pc_ok_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_proc_ok, universe: $UniverseOperationPurposes, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim pc_ok_ins : forma::privacy::core::roles::ProcessorInstructedBy(operation: $op_proc_ok, processor: $proc_cloud, controller: $epr_ctrl) { by : $reg }
+    assert claim pc_ok_scp : forma::privacy::core::roles::ProcessorInstructionScope(operation: $op_proc_ok, controller: $epr_ctrl, processor: $proc_cloud, purpose: $p_payroll) { by : $reg }
+    assert claim pc_ok_sub : forma::privacy::core::roles::SubprocessorEngagedBy(operation: $op_proc_ok, subprocessor: $sub_storage, processor: $proc_cloud) { by : $proc_cloud }
+    assert claim pc_ok_auth : forma::privacy::core::roles::SubprocessorAuthorizedByController(operation: $op_proc_ok, controller: $epr_ctrl, processor: $proc_cloud, subprocessor: $sub_storage) { by : $epr_ctrl }
+
+    // 3b. Deviating processor + unauthorized subprocessor -> DENIED + LgpdProcessorDeFactoControllerExposure
+    assert claim pc_bad_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $epr_ctrl, privacy_role: $role_controller, operation: $op_proc_bad) { by : $reg }
+    assert claim pc_bad_p1 : forma::privacy::core::processing::OperationHasPurpose(operation: $op_proc_bad, purpose: $p_payroll) { by : $reg }
+    assert claim pc_bad_p2 : forma::privacy::core::processing::OperationHasPurpose(operation: $op_proc_bad, purpose: $p_shadow_profiling) { by : $proc_cloud }
+    assert claim pc_bad_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_proc_bad, universe: $UniverseOperationData, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim pc_bad_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_proc_bad, universe: $UniverseOperationSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim pc_bad_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_proc_bad, universe: $UniverseOperationPurposes, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim pc_bad_ins : forma::privacy::core::roles::ProcessorInstructedBy(operation: $op_proc_bad, processor: $proc_cloud, controller: $epr_ctrl) { by : $reg }
+    assert claim pc_bad_scp : forma::privacy::core::roles::ProcessorInstructionScope(operation: $op_proc_bad, controller: $epr_ctrl, processor: $proc_cloud, purpose: $p_payroll) { by : $reg }
+    assert claim pc_bad_sub : forma::privacy::core::roles::SubprocessorEngagedBy(operation: $op_proc_bad, subprocessor: $sub_unauth, processor: $proc_cloud) { by : $proc_cloud }
+
+    // =========================================================================
+    // 4. Static Structural Resilience (single-basis ?b1 != ?b2, consent-only, adequacy-only)
+    // =========================================================================
+    // 4a. Dual-basis op ($op_dual_resilient: legal obligation + contract) -> NOT single-basis!
+    assert claim res_d_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $epr_ctrl, privacy_role: $role_controller, operation: $op_dual_resilient) { by : $reg }
+    assert claim res_d_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_dual_resilient, purpose: $p_payroll) { by : $reg }
+    assert claim res_d_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_dual_resilient, universe: $UniverseOperationData, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim res_d_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_dual_resilient, universe: $UniverseOperationSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim res_d_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_dual_resilient, universe: $UniverseOperationPurposes, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim res_d_b1 : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_dual_resilient, basis: $b_dual_1, permission: $pm_d1) { by : $comp }
+    assert claim res_d_k1 : forma::privacy::core::basis::BasisHasKind(basis: $b_dual_1, kind: $LgpdArt7LegalObligation) { by : $comp }
+    assert claim res_d_s1 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_dual_1, operation: $op_dual_resilient, assessment: $ass_dual_1) { by : $epr_board }
+    assert claim res_d_by1 : std::world::observation::AssessedBy(assessment: $ass_dual_1, assessor: $epr_board) { by : $epr_board }
+    assert claim res_d_v1 : std::world::observation::AssessmentValue(assessment: $ass_dual_1, assessment_value: $AssessmentFavorable) { by : $epr_board }
+    assert claim res_d_b2 : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_dual_resilient, basis: $b_dual_2, permission: $pm_d2) { by : $comp }
+    assert claim res_d_k2 : forma::privacy::core::basis::BasisHasKind(basis: $b_dual_2, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim res_d_s2 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_dual_2, operation: $op_dual_resilient, assessment: $ass_dual_2) { by : $epr_board }
+    assert claim res_d_by2 : std::world::observation::AssessedBy(assessment: $ass_dual_2, assessor: $epr_board) { by : $epr_board }
+    assert claim res_d_v2 : std::world::observation::AssessmentValue(assessment: $ass_dual_2, assessment_value: $AssessmentFavorable) { by : $epr_board }
+
+    // 4b. Consent-only op ($op_consent_fragile) -> SingleEstablishedBasis AND DependsSolelyOnConsent
+    assert claim res_c_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $epr_ctrl, privacy_role: $role_controller, operation: $op_consent_fragile) { by : $reg }
+    assert claim res_c_s : forma::privacy::core::roles::DataSubjectOfOperation(subject: $subj_epr, operation: $op_consent_fragile) { by : $reg }
+    assert claim res_c_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_consent_fragile, purpose: $p_payroll) { by : $reg }
+    assert claim res_c_e : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_consent_fragile, evaluated_at: $t_eval) { by : $clock }
+    assert claim res_c_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_consent_fragile, universe: $UniverseOperationData, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim res_c_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_consent_fragile, universe: $UniverseOperationSubjects, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim res_c_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_consent_fragile, universe: $UniverseOperationPurposes, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim res_c_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_consent_fragile, universe: $UniverseOperationEvalTimes, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim res_c_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_frag, subject: $subj_epr, basis: $b_cons_frag, purpose: $p_payroll, granted_at: $t0) { by : $clog }
+    assert claim res_c_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_frag, operation: $op_consent_fragile) { by : $clog }
+    assert claim res_c_k : forma::privacy::core::basis::BasisHasKind(basis: $b_cons_frag, kind: $LgpdArt7Consent) { by : $clog }
+
+    // 4c. EU transfer solely on adequacy ($tr_eu_sole_adequacy) vs. EU transfer with SCC fallback ($tr_eu_with_scc)
+    assert claim tr1_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_eu_sole_adequacy, operation: $op_dual_resilient) { by : $reg }
+    assert claim tr1_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_eu_sole_adequacy, occurred_at: $t_2026_03_01) { by : $reg }
+    assert claim tr1_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_eu_sole_adequacy, universe: $UniverseTransferConditions, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim tr1_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_eu_sole_adequacy, jurisdiction: $JurisdictionEU) { by : $reg }
+
+    assert claim tr2_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_eu_with_scc, operation: $op_dual_resilient) { by : $reg }
+    assert claim tr2_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_eu_with_scc, occurred_at: $t_2026_03_01) { by : $reg }
+    assert claim tr2_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_eu_with_scc, universe: $UniverseTransferConditions, authority: $epr_board, closure_basis: $cb) { by : $epr_board }
+    assert claim tr2_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_eu_with_scc, jurisdiction: $JurisdictionEU) { by : $reg }
+    assert claim tr2_scc : forma::privacy::br::anpd::cd_19_2024::Anpd19SccAdopted(transfer: $tr_eu_with_scc, mechanism: $scc_eu_fb) { by : $comp }
+    assert claim tr2_int : forma::privacy::br::anpd::cd_19_2024::Anpd19SccIntegralAnnexIIAttested(transfer: $tr_eu_with_scc, mechanism: $scc_eu_fb) { by : $comp }
+
+    // Inspection goals
+    infer UnilateralEmergentSensitivityAdmitted() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::AdmittedEmergentSensitivity(datum: "d_unassessed_em", category: ?cat, scheme: ?sch)
+    }
+    infer CheckBackupSelectiveErasureIncompatible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::SelectiveErasureTechnicallyIncompatible(request: "req_backup", datum: "d_in_backup", artifact: "art_immutable_backup")
+    }
+}

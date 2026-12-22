@@ -1,0 +1,680 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "timestamp_utc": "2026-12-04T18:41:47Z",
+    "platform": "Linux-7.0.0-44-generic-x86_64-desconhecido-with-glibc2.43",
+    "kernel": "7.0.0-44-generic",
+    "cpu_model": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "cpu_count": 16,
+    "python_version": "3.14.4",
+    "formasl_version": "formasl 0.1.0",
+    "sealed_package_version": "0.2.1",
+    "sealed_package_digest": "sha256:bf11e54464fb47e15dd7f5abfa666fd6eb1e45f26613251204e24c5bece2d950",
+    "stdlib_provider_digest": "sha256:7c086881d332d57a94136af6c326b1383189d6531c38d700740e78f2ca24e4cc",
+    "runs_per_point": 3
+  },
+  "part_a_operation_scaling": [
+    {
+      "ops": 1,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 92.79,
+        "min": 88.87,
+        "max": 2183.58
+      },
+      "auth_ms": {
+        "median": 99.31,
+        "min": 92.89,
+        "max": 316.86
+      },
+      "batch_rss_mb": {
+        "median": 16.08,
+        "min": 16.07,
+        "max": 16.2
+      },
+      "auth_rss_mb": {
+        "median": 16.32,
+        "min": 16.16,
+        "max": 16.49
+      },
+      "gas_consumed": {
+        "median": 21436,
+        "min": 21436,
+        "max": 21436
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 2183.58,
+          "auth_ms": 316.86,
+          "batch_rss_mb": 16.08,
+          "auth_rss_mb": 16.16,
+          "gas_consumed": 21436,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 88.87,
+          "auth_ms": 92.89,
+          "batch_rss_mb": 16.2,
+          "auth_rss_mb": 16.32,
+          "gas_consumed": 21436,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 92.79,
+          "auth_ms": 99.31,
+          "batch_rss_mb": 16.07,
+          "auth_rss_mb": 16.49,
+          "gas_consumed": 21436,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "ops": 10,
+      "expected": 5,
+      "actual": 5,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 120.47,
+        "min": 118.68,
+        "max": 126.37
+      },
+      "auth_ms": {
+        "median": 124.41,
+        "min": 118.98,
+        "max": 127.8
+      },
+      "batch_rss_mb": {
+        "median": 17.32,
+        "min": 17.3,
+        "max": 17.43
+      },
+      "auth_rss_mb": {
+        "median": 17.31,
+        "min": 16.93,
+        "max": 17.58
+      },
+      "gas_consumed": {
+        "median": 84287,
+        "min": 84287,
+        "max": 84287
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 126.37,
+          "auth_ms": 127.8,
+          "batch_rss_mb": 17.32,
+          "auth_rss_mb": 17.31,
+          "gas_consumed": 84287,
+          "expected": 5,
+          "actual": 5,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 120.47,
+          "auth_ms": 118.98,
+          "batch_rss_mb": 17.43,
+          "auth_rss_mb": 16.93,
+          "gas_consumed": 84287,
+          "expected": 5,
+          "actual": 5,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 118.68,
+          "auth_ms": 124.41,
+          "batch_rss_mb": 17.3,
+          "auth_rss_mb": 17.58,
+          "gas_consumed": 84287,
+          "expected": 5,
+          "actual": 5,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "ops": 25,
+      "expected": 13,
+      "actual": 13,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 168.6,
+        "min": 166.79,
+        "max": 170.54
+      },
+      "auth_ms": {
+        "median": 166.71,
+        "min": 164.72,
+        "max": 169.03
+      },
+      "batch_rss_mb": {
+        "median": 25.78,
+        "min": 25.68,
+        "max": 25.87
+      },
+      "auth_rss_mb": {
+        "median": 25.72,
+        "min": 25.71,
+        "max": 25.82
+      },
+      "gas_consumed": {
+        "median": 231857,
+        "min": 231857,
+        "max": 231857
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 166.79,
+          "auth_ms": 166.71,
+          "batch_rss_mb": 25.87,
+          "auth_rss_mb": 25.82,
+          "gas_consumed": 231857,
+          "expected": 13,
+          "actual": 13,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 170.54,
+          "auth_ms": 169.03,
+          "batch_rss_mb": 25.78,
+          "auth_rss_mb": 25.71,
+          "gas_consumed": 231857,
+          "expected": 13,
+          "actual": 13,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 168.6,
+          "auth_ms": 164.72,
+          "batch_rss_mb": 25.68,
+          "auth_rss_mb": 25.72,
+          "gas_consumed": 231857,
+          "expected": 13,
+          "actual": 13,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "ops": 50,
+      "expected": 25,
+      "actual": 25,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 282.88,
+        "min": 277.49,
+        "max": 284.08
+      },
+      "auth_ms": {
+        "median": 280.27,
+        "min": 269.95,
+        "max": 292.97
+      },
+      "batch_rss_mb": {
+        "median": 40.29,
+        "min": 40.18,
+        "max": 40.3
+      },
+      "auth_rss_mb": {
+        "median": 40.36,
+        "min": 40.11,
+        "max": 40.43
+      },
+      "gas_consumed": {
+        "median": 597807,
+        "min": 597807,
+        "max": 597807
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 277.49,
+          "auth_ms": 269.95,
+          "batch_rss_mb": 40.3,
+          "auth_rss_mb": 40.36,
+          "gas_consumed": 597807,
+          "expected": 25,
+          "actual": 25,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 284.08,
+          "auth_ms": 292.97,
+          "batch_rss_mb": 40.18,
+          "auth_rss_mb": 40.43,
+          "gas_consumed": 597807,
+          "expected": 25,
+          "actual": 25,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 282.88,
+          "auth_ms": 280.27,
+          "batch_rss_mb": 40.29,
+          "auth_rss_mb": 40.11,
+          "gas_consumed": 597807,
+          "expected": 25,
+          "actual": 25,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "ops": 100,
+      "expected": 50,
+      "actual": 50,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 654.77,
+        "min": 615.19,
+        "max": 656.81
+      },
+      "auth_ms": {
+        "median": 605.16,
+        "min": 597.58,
+        "max": 608.33
+      },
+      "batch_rss_mb": {
+        "median": 68.79,
+        "min": 68.03,
+        "max": 68.95
+      },
+      "auth_rss_mb": {
+        "median": 68.7,
+        "min": 68.42,
+        "max": 68.8
+      },
+      "gas_consumed": {
+        "median": 1779707,
+        "min": 1779707,
+        "max": 1779707
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 615.19,
+          "auth_ms": 608.33,
+          "batch_rss_mb": 68.95,
+          "auth_rss_mb": 68.7,
+          "gas_consumed": 1779707,
+          "expected": 50,
+          "actual": 50,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 656.81,
+          "auth_ms": 597.58,
+          "batch_rss_mb": 68.79,
+          "auth_rss_mb": 68.8,
+          "gas_consumed": 1779707,
+          "expected": 50,
+          "actual": 50,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 654.77,
+          "auth_ms": 605.16,
+          "batch_rss_mb": 68.03,
+          "auth_rss_mb": 68.42,
+          "gas_consumed": 1779707,
+          "expected": 50,
+          "actual": 50,
+          "status": "GRANTED"
+        }
+      ]
+    }
+  ],
+  "part_b_lineage_depth_scaling": [
+    {
+      "hops": 1,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 96.64,
+        "min": 92.32,
+        "max": 97.17
+      },
+      "auth_ms": {
+        "median": 93.98,
+        "min": 88.35,
+        "max": 95.49
+      },
+      "infer_rss_mb": {
+        "median": 16.16,
+        "min": 16.05,
+        "max": 16.18
+      },
+      "auth_rss_mb": {
+        "median": 16.17,
+        "min": 16.09,
+        "max": 16.46
+      },
+      "infer_gas": {
+        "median": 22410,
+        "min": 22410,
+        "max": 22410
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 96.64,
+          "auth_ms": 93.98,
+          "infer_rss_mb": 16.05,
+          "auth_rss_mb": 16.09,
+          "infer_gas": 22410,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 97.17,
+          "auth_ms": 95.49,
+          "infer_rss_mb": 16.16,
+          "auth_rss_mb": 16.46,
+          "infer_gas": 22410,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 92.32,
+          "auth_ms": 88.35,
+          "infer_rss_mb": 16.18,
+          "auth_rss_mb": 16.17,
+          "infer_gas": 22410,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "hops": 3,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 90.99,
+        "min": 90.2,
+        "max": 100.29
+      },
+      "auth_ms": {
+        "median": 91.44,
+        "min": 90.34,
+        "max": 92.22
+      },
+      "infer_rss_mb": {
+        "median": 16.11,
+        "min": 16.04,
+        "max": 16.17
+      },
+      "auth_rss_mb": {
+        "median": 16.17,
+        "min": 16.14,
+        "max": 16.25
+      },
+      "infer_gas": {
+        "median": 38902,
+        "min": 38902,
+        "max": 38902
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 100.29,
+          "auth_ms": 90.34,
+          "infer_rss_mb": 16.17,
+          "auth_rss_mb": 16.25,
+          "infer_gas": 38902,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 90.2,
+          "auth_ms": 91.44,
+          "infer_rss_mb": 16.04,
+          "auth_rss_mb": 16.14,
+          "infer_gas": 38902,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 90.99,
+          "auth_ms": 92.22,
+          "infer_rss_mb": 16.11,
+          "auth_rss_mb": 16.17,
+          "infer_gas": 38902,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "hops": 5,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 92.41,
+        "min": 84.12,
+        "max": 95.13
+      },
+      "auth_ms": {
+        "median": 96.28,
+        "min": 90.29,
+        "max": 96.31
+      },
+      "infer_rss_mb": {
+        "median": 16.05,
+        "min": 15.8,
+        "max": 16.27
+      },
+      "auth_rss_mb": {
+        "median": 16.16,
+        "min": 16.04,
+        "max": 16.25
+      },
+      "infer_gas": {
+        "median": 76440,
+        "min": 76440,
+        "max": 76440
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 95.13,
+          "auth_ms": 96.28,
+          "infer_rss_mb": 15.8,
+          "auth_rss_mb": 16.16,
+          "infer_gas": 76440,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 92.41,
+          "auth_ms": 96.31,
+          "infer_rss_mb": 16.05,
+          "auth_rss_mb": 16.25,
+          "infer_gas": 76440,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 84.12,
+          "auth_ms": 90.29,
+          "infer_rss_mb": 16.27,
+          "auth_rss_mb": 16.04,
+          "infer_gas": 76440,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "hops": 8,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 99.64,
+        "min": 97.07,
+        "max": 105.25
+      },
+      "auth_ms": {
+        "median": 101.3,
+        "min": 90.5,
+        "max": 104.22
+      },
+      "infer_rss_mb": {
+        "median": 16.07,
+        "min": 15.67,
+        "max": 16.34
+      },
+      "auth_rss_mb": {
+        "median": 16.16,
+        "min": 16.07,
+        "max": 16.26
+      },
+      "infer_gas": {
+        "median": 158637,
+        "min": 158637,
+        "max": 158637
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 97.07,
+          "auth_ms": 90.5,
+          "infer_rss_mb": 16.07,
+          "auth_rss_mb": 16.07,
+          "infer_gas": 158637,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 105.25,
+          "auth_ms": 104.22,
+          "infer_rss_mb": 15.67,
+          "auth_rss_mb": 16.16,
+          "infer_gas": 158637,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 99.64,
+          "auth_ms": 101.3,
+          "infer_rss_mb": 16.34,
+          "auth_rss_mb": 16.26,
+          "infer_gas": 158637,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "hops": 10,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 117.4,
+        "min": 115.42,
+        "max": 119.61
+      },
+      "auth_ms": {
+        "median": 131.02,
+        "min": 128.05,
+        "max": 135.83
+      },
+      "infer_rss_mb": {
+        "median": 16.38,
+        "min": 16.31,
+        "max": 16.44
+      },
+      "auth_rss_mb": {
+        "median": 16.35,
+        "min": 15.99,
+        "max": 16.47
+      },
+      "infer_gas": {
+        "median": 236470,
+        "min": 236470,
+        "max": 236470
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 115.42,
+          "auth_ms": 135.83,
+          "infer_rss_mb": 16.31,
+          "auth_rss_mb": 16.47,
+          "infer_gas": 236470,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 119.61,
+          "auth_ms": 128.05,
+          "infer_rss_mb": 16.44,
+          "auth_rss_mb": 16.35,
+          "infer_gas": 236470,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 117.4,
+          "auth_ms": 131.02,
+          "infer_rss_mb": 16.38,
+          "auth_rss_mb": 15.99,
+          "infer_gas": 236470,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    }
+  ]
+}

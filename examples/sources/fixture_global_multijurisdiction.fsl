@@ -1,0 +1,374 @@
+/// Global Multi-Jurisdictional SaaS Composition Fixture:
+/// composes BR LGPD + EU GDPR + CN PIPL + US-CA CCPA simultaneously inside a
+/// single world without modifying core/ or rules/:
+///   1. $op_global_core_service: GRANTED in all 4 regimes;
+///   2. $op_global_li_marketing: GRANTED in BR LGPD, EU GDPR, US-CA CCPA, DENIED (SubstantivelyImpeded) in CN PIPL;
+///   3. $op_global_gpc_retargeting: GRANTED in BR LGPD & EU GDPR, DENIED in US-CA CCPA & CN PIPL;
+///   4. $op_global_health_ai: sensitive health datum tagged in all 4 schemes, GRANTED in all 4 regimes
+///      and triggers DPIA (GDPR Art. 35(3)) + PIPIA (PIPL Art. 55) + Risk Assessment (CCPA) + ImpactAssessmentLegallyRequired;
+///   5. Three international transfer corridors anchored on $op_global_core_service (BR->EU, EU->BR, CN->EU);
+///   6. Simultaneous 4-regime tripartition audit (0 overlaps, 0 orphans across LGPD, GDPR, PIPL, CCPA).
+module forma::privacy::examples::fixture_global_multijurisdiction {
+    import std::world::party
+    import std::world::classification
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::diagnostics
+    import forma::privacy::br::lgpd::resilience
+    import forma::privacy::br::anpd::cd_19_2024
+    import forma::privacy::br::anpd::cd_32_2026
+    import forma::privacy::eu::gdpr::sources
+    import forma::privacy::eu::gdpr::legal_bases
+    import forma::privacy::eu::gdpr::rights_transfers_dpia
+    import forma::privacy::eu::gdpr::diagnostics
+    import forma::privacy::eu::gdpr::resilience
+    import forma::privacy::cn::pipl::sources
+    import forma::privacy::cn::pipl::legal_bases
+    import forma::privacy::cn::pipl::rights_transfers_pipia
+    import forma::privacy::cn::pipl::diagnostics
+    import forma::privacy::cn::pipl::resilience
+    import forma::privacy::us::ca::ccpa::sources
+    import forma::privacy::us::ca::ccpa::governance
+    import forma::privacy::us::ca::ccpa::rights_assessments
+    import forma::privacy::us::ca::ccpa::diagnostics
+    import forma::privacy::us::ca::ccpa::resilience
+
+    content GlobalPrivacyPlatformJoint
+
+    // Global SaaS entity, governance board, CCPA threshold, and temporal windows
+    assert claim glb_ctrl_r : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $reg }
+    assert claim glb_auth_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $global_privacy_board, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim glb_auth_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $global_privacy_board, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim glb_stand : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $global_privacy_board, governed_party: $global_saas_corp) { by : $reg }
+    assert claim glb_thr : forma::privacy::us::ca::ccpa::governance::CcpaBusinessMeetsThreshold(business: $global_saas_corp, threshold_kind: $CcpaThresholdRevenue26_625M) { by : $reg }
+    assert claim glb_thr2 : forma::privacy::us::ca::ccpa::governance::CcpaBusinessMeetsThreshold(business: $global_saas_corp, threshold_kind: $CcpaThreshold100kConsumersOrHouseholds) { by : $reg }
+
+    assert claim glb_clk_ev : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+    assert claim glb_res32 : std::world::time::TemporalContains(container: $interval_2026_01_27_onward, contained: $t_2026_03_01) { by : $clock }
+    assert claim glb_dec179 : std::world::time::TemporalContains(container: $interval_eu_dec_2026_179_onward, contained: $t_2026_03_01) { by : $clock }
+
+    // Datums (ordinary account, marketing profile, global health AI sensitive datum tagged across all 4 regimes)
+    assert claim glb_d1_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_global_acct, subject: $subj_global_1) { by : $reg }
+    assert claim glb_d1_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_global_acct, purpose: $purp_core_saas) { by : $reg }
+    assert claim glb_d1_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_global_acct, universe: $UniverseDatumSubjects, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+
+    assert claim glb_d2_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_global_mktg, subject: $subj_global_1) { by : $reg }
+    assert claim glb_d2_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_global_mktg, purpose: $purp_growth_mktg) { by : $reg }
+    assert claim glb_d2_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_global_mktg, universe: $UniverseDatumSubjects, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+
+    assert claim glb_dh_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_global_health, subject: $subj_global_1) { by : $reg }
+    assert claim glb_dh_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_global_health, purpose: $purp_health_ai) { by : $reg }
+    assert claim glb_dh_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_global_health, universe: $UniverseDatumSubjects, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim glb_dh_k_br : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_global_health, category: $LgpdCatHealth, scheme: $LgpdSensitiveCategoryScheme) { by : $reg }
+    assert claim glb_dh_k_eu : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_global_health, category: $GdprCatHealth, scheme: $GdprSpecialCategoryScheme) { by : $reg }
+    assert claim glb_dh_k_cn : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_global_health, category: $PiplCatHealth, scheme: $PiplSensitiveCategoryScheme) { by : $reg }
+    assert claim glb_dh_k_ca : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_global_health, category: $CcpaSpiHealth, scheme: $CcpaSpiCategoryScheme) { by : $reg }
+
+    // 1. $op_global_core_service -> GRANTED in ALL 4 regimes (BR LGPD, EU GDPR, CN PIPL, US-CA CCPA)
+    assert claim op1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $global_saas_corp, privacy_role: $role_controller, operation: $op_global_core_service) { by : $reg }
+    assert claim op1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_global_core_service, datum: $d_global_acct) { by : $reg }
+    assert claim op1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_global_core_service, purpose: $purp_core_saas) { by : $reg }
+    assert claim op1_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_global_core_service, evaluated_at: $t_eval) { by : $clock }
+    assert claim op1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_core_service, universe: $UniverseOperationData, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_core_service, universe: $UniverseOperationSubjects, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_core_service, universe: $UniverseOperationPurposes, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op1_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_core_service, universe: $UniverseOperationEvalTimes, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    // LGPD Art. 7(V)
+    assert claim op1_b_br : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_core_service, basis: $b_g1_br, permission: $pm_g1a) { by : $comp }
+    assert claim op1_k_br : forma::privacy::core::basis::BasisHasKind(basis: $b_g1_br, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim op1_s_br : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g1_br, operation: $op_global_core_service, assessment: $ass_g1_br) { by : $global_privacy_board }
+    assert claim op1_by_br : std::world::observation::AssessedBy(assessment: $ass_g1_br, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op1_v_br : std::world::observation::AssessmentValue(assessment: $ass_g1_br, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    // GDPR Art. 6(1)(b)
+    assert claim op1_b_eu : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_core_service, basis: $b_g1_eu, permission: $pm_g1b) { by : $comp }
+    assert claim op1_k_eu : forma::privacy::core::basis::BasisHasKind(basis: $b_g1_eu, kind: $GdprArt6bContract) { by : $comp }
+    assert claim op1_s_eu : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g1_eu, operation: $op_global_core_service, assessment: $ass_g1_eu) { by : $global_privacy_board }
+    assert claim op1_by_eu : std::world::observation::AssessedBy(assessment: $ass_g1_eu, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op1_v_eu : std::world::observation::AssessmentValue(assessment: $ass_g1_eu, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    // PIPL Art. 13(2)
+    assert claim op1_b_cn : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_core_service, basis: $b_g1_cn, permission: $pm_g1c) { by : $comp }
+    assert claim op1_k_cn : forma::privacy::core::basis::BasisHasKind(basis: $b_g1_cn, kind: $PiplArt13_2_ContractOrHr) { by : $comp }
+    assert claim op1_s_cn : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g1_cn, operation: $op_global_core_service, assessment: $ass_g1_cn) { by : $global_privacy_board }
+    assert claim op1_by_cn : std::world::observation::AssessedBy(assessment: $ass_g1_cn, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op1_v_cn : std::world::observation::AssessmentValue(assessment: $ass_g1_cn, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    // CCPA Notice at Collection
+    assert claim op1_n_ca : forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: $op_global_core_service, assessment: $ass_g1_ca) { by : $comp }
+    assert claim op1_by_ca : std::world::observation::AssessedBy(assessment: $ass_g1_ca, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op1_v_ca : std::world::observation::AssessmentValue(assessment: $ass_g1_ca, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op1_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $op_global_core_service, assessment: $ass_g1_ia) { by : $comp }
+    assert claim op1_iaby : std::world::observation::AssessedBy(assessment: $ass_g1_ia, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op1_iav : std::world::observation::AssessmentValue(assessment: $ass_g1_ia, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+
+    // 2. $op_global_li_marketing: LGPD LI + GDPR LI + CCPA Notice (Sale) -> GRANTED BR/EU/CA, DENIED CN
+    assert claim op2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $global_saas_corp, privacy_role: $role_controller, operation: $op_global_li_marketing) { by : $reg }
+    assert claim op2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_global_li_marketing, datum: $d_global_mktg) { by : $reg }
+    assert claim op2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_global_li_marketing, purpose: $purp_growth_mktg) { by : $reg }
+    assert claim op2_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_global_li_marketing, evaluated_at: $t_eval) { by : $clock }
+    assert claim op2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_li_marketing, universe: $UniverseOperationData, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_li_marketing, universe: $UniverseOperationSubjects, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_li_marketing, universe: $UniverseOperationPurposes, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op2_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_li_marketing, universe: $UniverseOperationEvalTimes, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op2_b_br : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_li_marketing, basis: $b_g2_br, permission: $pm_g2a) { by : $comp }
+    assert claim op2_k_br : forma::privacy::core::basis::BasisHasKind(basis: $b_g2_br, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+    assert claim op2_s_br : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g2_br, operation: $op_global_li_marketing, assessment: $ass_g2_br) { by : $global_privacy_board }
+    assert claim op2_by_br : std::world::observation::AssessedBy(assessment: $ass_g2_br, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op2_v_br : std::world::observation::AssessmentValue(assessment: $ass_g2_br, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op2_b_eu : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_li_marketing, basis: $b_g2_eu, permission: $pm_g2b) { by : $comp }
+    assert claim op2_k_eu : forma::privacy::core::basis::BasisHasKind(basis: $b_g2_eu, kind: $GdprArt6fLegitimateInterests) { by : $comp }
+    assert claim op2_s_eu : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g2_eu, operation: $op_global_li_marketing, assessment: $ass_g2_eu) { by : $global_privacy_board }
+    assert claim op2_by_eu : std::world::observation::AssessedBy(assessment: $ass_g2_eu, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op2_v_eu : std::world::observation::AssessmentValue(assessment: $ass_g2_eu, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op2_n_ca : forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: $op_global_li_marketing, assessment: $ass_g2_ca) { by : $comp }
+    assert claim op2_by_ca : std::world::observation::AssessedBy(assessment: $ass_g2_ca, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op2_v_ca : std::world::observation::AssessmentValue(assessment: $ass_g2_ca, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op2_sl : forma::privacy::us::ca::ccpa::governance::CcpaOperationInvolvesSale(operation: $op_global_li_marketing) { by : $reg }
+    assert claim op2_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $op_global_li_marketing, assessment: $ass_g2_ia) { by : $comp }
+    assert claim op2_iaby : std::world::observation::AssessedBy(assessment: $ass_g2_ia, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op2_iav : std::world::observation::AssessmentValue(assessment: $ass_g2_ia, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+
+    // 3. $op_global_gpc_retargeting: LI + Sale + Browser GPC -> GRANTED BR/EU, DENIED US-CA & CN
+    assert claim op3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $global_saas_corp, privacy_role: $role_controller, operation: $op_global_gpc_retargeting) { by : $reg }
+    assert claim op3_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_global_gpc_retargeting, datum: $d_global_mktg) { by : $reg }
+    assert claim op3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_global_gpc_retargeting, purpose: $purp_growth_mktg) { by : $reg }
+    assert claim op3_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_global_gpc_retargeting, evaluated_at: $t_eval) { by : $clock }
+    assert claim op3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_gpc_retargeting, universe: $UniverseOperationData, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_gpc_retargeting, universe: $UniverseOperationSubjects, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_gpc_retargeting, universe: $UniverseOperationPurposes, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op3_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_gpc_retargeting, universe: $UniverseOperationEvalTimes, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op3_b_br : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_gpc_retargeting, basis: $b_g3_br, permission: $pm_g3a) { by : $comp }
+    assert claim op3_k_br : forma::privacy::core::basis::BasisHasKind(basis: $b_g3_br, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+    assert claim op3_s_br : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g3_br, operation: $op_global_gpc_retargeting, assessment: $ass_g3_br) { by : $global_privacy_board }
+    assert claim op3_by_br : std::world::observation::AssessedBy(assessment: $ass_g3_br, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op3_v_br : std::world::observation::AssessmentValue(assessment: $ass_g3_br, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op3_b_eu : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_gpc_retargeting, basis: $b_g3_eu, permission: $pm_g3b) { by : $comp }
+    assert claim op3_k_eu : forma::privacy::core::basis::BasisHasKind(basis: $b_g3_eu, kind: $GdprArt6fLegitimateInterests) { by : $comp }
+    assert claim op3_s_eu : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g3_eu, operation: $op_global_gpc_retargeting, assessment: $ass_g3_eu) { by : $global_privacy_board }
+    assert claim op3_by_eu : std::world::observation::AssessedBy(assessment: $ass_g3_eu, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op3_v_eu : std::world::observation::AssessmentValue(assessment: $ass_g3_eu, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op3_n_ca : forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: $op_global_gpc_retargeting, assessment: $ass_g3_ca) { by : $comp }
+    assert claim op3_by_ca : std::world::observation::AssessedBy(assessment: $ass_g3_ca, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op3_v_ca : std::world::observation::AssessmentValue(assessment: $ass_g3_ca, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op3_sh : forma::privacy::us::ca::ccpa::governance::CcpaOperationInvolvesSharing(operation: $op_global_gpc_retargeting) { by : $reg }
+    assert claim op3_gp : forma::privacy::us::ca::ccpa::governance::CcpaGpcSignalActiveForSubject(subject: $subj_global_1, operation: $op_global_gpc_retargeting) { by : $browser }
+
+    // 4. $op_global_health_ai: sensitive health AI compliant in ALL 4 regimes & triggers universal ImpactAssessmentLegallyRequired
+    assert claim op4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $global_saas_corp, privacy_role: $role_controller, operation: $op_global_health_ai) { by : $reg }
+    assert claim op4_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_global_health_ai, datum: $d_global_health) { by : $reg }
+    assert claim op4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_global_health_ai, purpose: $purp_health_ai) { by : $reg }
+    assert claim op4_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_global_health_ai, evaluated_at: $t_eval) { by : $clock }
+    assert claim op4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_health_ai, universe: $UniverseOperationData, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_health_ai, universe: $UniverseOperationSubjects, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_health_ai, universe: $UniverseOperationPurposes, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim op4_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_global_health_ai, universe: $UniverseOperationEvalTimes, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    // LGPD Art. 11(II)(f)
+    assert claim op4_b_br : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_health_ai, basis: $b_g4_br, permission: $pm_g4a) { by : $comp }
+    assert claim op4_k_br : forma::privacy::core::basis::BasisHasKind(basis: $b_g4_br, kind: $LgpdArt11HealthProtection) { by : $comp }
+    assert claim op4_s_br : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g4_br, operation: $op_global_health_ai, assessment: $ass_g4_br) { by : $global_privacy_board }
+    assert claim op4_by_br : std::world::observation::AssessedBy(assessment: $ass_g4_br, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op4_v_br : std::world::observation::AssessmentValue(assessment: $ass_g4_br, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    // GDPR Art. 6(1)(c) + Art. 9(2)(h) + Art. 35(3)(b) DPIA trigger
+    assert claim op4_b_eu : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_health_ai, basis: $b_g4_eu, permission: $pm_g4b) { by : $comp }
+    assert claim op4_k_eu : forma::privacy::core::basis::BasisHasKind(basis: $b_g4_eu, kind: $GdprArt6cLegalObligation) { by : $comp }
+    assert claim op4_s_eu : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g4_eu, operation: $op_global_health_ai, assessment: $ass_g4_eu) { by : $global_privacy_board }
+    assert claim op4_by_eu : std::world::observation::AssessedBy(assessment: $ass_g4_eu, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op4_v_eu : std::world::observation::AssessmentValue(assessment: $ass_g4_eu, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op4_a9_eu : forma::privacy::eu::gdpr::legal_bases::GdprArt9ExceptionClaimed(operation: $op_global_health_ai, exception_kind: $GdprArt9PublicHealth, assessment: $ass_g4_a9) { by : $comp }
+    assert claim op4_a9by : std::world::observation::AssessedBy(assessment: $ass_g4_a9, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op4_a9v : std::world::observation::AssessmentValue(assessment: $ass_g4_a9, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op4_dpia : forma::privacy::eu::gdpr::rights_transfers_dpia::GdprArt35StatutoryTriggerPresent(operation: $op_global_health_ai, factor: $GdprArt35_3b_LargeScaleSpecialCategories) { by : $comp }
+    // PIPL Art. 13(2) + Art. 28 safeguards
+    assert claim op4_b_cn : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_global_health_ai, basis: $b_g4_cn, permission: $pm_g4c) { by : $comp }
+    assert claim op4_k_cn : forma::privacy::core::basis::BasisHasKind(basis: $b_g4_cn, kind: $PiplArt13_2_ContractOrHr) { by : $comp }
+    assert claim op4_s_cn : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_g4_cn, operation: $op_global_health_ai, assessment: $ass_g4_cn) { by : $global_privacy_board }
+    assert claim op4_by_cn : std::world::observation::AssessedBy(assessment: $ass_g4_cn, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op4_v_cn : std::world::observation::AssessmentValue(assessment: $ass_g4_cn, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op4_sg_cn : forma::privacy::cn::pipl::legal_bases::PiplSensitiveSafeguardsClaimed(operation: $op_global_health_ai, assessment: $ass_g4_sg) { by : $comp }
+    assert claim op4_sgby : std::world::observation::AssessedBy(assessment: $ass_g4_sg, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op4_sgv : std::world::observation::AssessmentValue(assessment: $ass_g4_sg, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    // CCPA Notice + permitted SPI purpose ($CcpaSpiExpectedGoodsServices)
+    assert claim op4_n_ca : forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: $op_global_health_ai, assessment: $ass_g4_ca) { by : $comp }
+    assert claim op4_by_ca : std::world::observation::AssessedBy(assessment: $ass_g4_ca, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op4_v_ca : std::world::observation::AssessmentValue(assessment: $ass_g4_ca, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+    assert claim op4_sp_ca : forma::privacy::us::ca::ccpa::governance::CcpaOperationPurposePermittedForSpi(operation: $op_global_health_ai, purpose: $purp_health_ai, permitted_kind: $CcpaSpiExpectedGoodsServices) { by : $comp }
+    assert claim op4_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $op_global_health_ai, assessment: $ass_g4_ia) { by : $comp }
+    assert claim op4_iaby : std::world::observation::AssessedBy(assessment: $ass_g4_ia, assessor: $global_privacy_board) { by : $global_privacy_board }
+    assert claim op4_iav : std::world::observation::AssessmentValue(assessment: $ass_g4_ia, assessment_value: $AssessmentFavorable) { by : $global_privacy_board }
+
+    // 5. Chained global transfer corridors anchored on $op_global_core_service
+    assert claim tr1_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_br_to_eu, operation: $op_global_core_service) { by : $reg }
+    assert claim tr1_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_br_to_eu, occurred_at: $t_2026_03_01) { by : $tlog }
+    assert claim tr1_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_br_to_eu, universe: $UniverseTransferConditions, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim tr1_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_br_to_eu, jurisdiction: $JurisdictionEU) { by : $reg }
+
+    assert claim tr2_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_eu_to_br, operation: $op_global_core_service) { by : $reg }
+    assert claim tr2_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_eu_to_br, occurred_at: $t_2026_03_01) { by : $tlog }
+    assert claim tr2_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_eu_to_br, universe: $UniverseTransferConditions, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim tr2_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_eu_to_br, jurisdiction: $JurisdictionBR) { by : $reg }
+
+    assert claim tr3_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_cn_to_eu, operation: $op_global_core_service) { by : $reg }
+    assert claim tr3_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_cn_to_eu, occurred_at: $t_2026_03_01) { by : $tlog }
+    assert claim tr3_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_cn_to_eu, universe: $UniverseTransferConditions, authority: $global_privacy_board, closure_basis: $cb) { by : $global_privacy_board }
+    assert claim tr3_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_cn_to_eu, jurisdiction: $JurisdictionEU) { by : $reg }
+    assert claim tr3_sc : forma::privacy::cn::pipl::rights_transfers_pipia::PiplCacStandardContractFiled(transfer: $tr_cn_to_eu, mechanism: $cn_scc_eu) { by : $comp }
+    assert claim tr3_nt : forma::privacy::cn::pipl::rights_transfers_pipia::PiplTransferArt39NoticeProvided(transfer: $tr_cn_to_eu) { by : $comp }
+
+    // 6. Simultaneous 4-Regime Tripartition Mutual-Exclusion & Exhaustiveness Audit
+    relation GlobalLgpdOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation GlobalLgpdOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation GlobalGdprOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation GlobalGdprOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation GlobalPiplOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation GlobalPiplOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation GlobalCcpaOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation GlobalCcpaOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+
+    rule GlbLgpdOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationSubstantivelyImpeded(operation: ?op)
+        derive positive GlobalLgpdOverlap(operation: ?op)
+    }
+    rule GlbLgpdOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalLgpdOverlap(operation: ?op)
+    }
+    rule GlbLgpdOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalLgpdOverlap(operation: ?op)
+    }
+    rule GlbLgpdOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::br::lgpd::diagnostics::LgpdOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::br::lgpd::diagnostics::LgpdOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::br::lgpd::diagnostics::LgpdOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalLgpdOrphan(operation: ?op)
+    }
+
+    rule GlbGdprOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::diagnostics::GdprOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::eu::gdpr::diagnostics::GdprOperationSubstantivelyImpeded(operation: ?op)
+        derive positive GlobalGdprOverlap(operation: ?op)
+    }
+    rule GlbGdprOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::diagnostics::GdprOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::eu::gdpr::diagnostics::GdprOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalGdprOverlap(operation: ?op)
+    }
+    rule GlbGdprOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::diagnostics::GdprOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::eu::gdpr::diagnostics::GdprOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalGdprOverlap(operation: ?op)
+    }
+    rule GlbGdprOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::eu::gdpr::diagnostics::GdprOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::eu::gdpr::diagnostics::GdprOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::eu::gdpr::diagnostics::GdprOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalGdprOrphan(operation: ?op)
+    }
+
+    rule GlbPiplOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::diagnostics::PiplOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::cn::pipl::diagnostics::PiplOperationSubstantivelyImpeded(operation: ?op)
+        derive positive GlobalPiplOverlap(operation: ?op)
+    }
+    rule GlbPiplOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::diagnostics::PiplOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::cn::pipl::diagnostics::PiplOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalPiplOverlap(operation: ?op)
+    }
+    rule GlbPiplOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::diagnostics::PiplOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::cn::pipl::diagnostics::PiplOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalPiplOverlap(operation: ?op)
+    }
+    rule GlbPiplOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::cn::pipl::diagnostics::PiplOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::cn::pipl::diagnostics::PiplOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::cn::pipl::diagnostics::PiplOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalPiplOrphan(operation: ?op)
+    }
+
+    rule GlbCcpaOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationSubstantivelyImpeded(operation: ?op)
+        derive positive GlobalCcpaOverlap(operation: ?op)
+    }
+    rule GlbCcpaOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalCcpaOverlap(operation: ?op)
+    }
+    rule GlbCcpaOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalCcpaOverlap(operation: ?op)
+    }
+    rule GlbCcpaOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::us::ca::ccpa::diagnostics::CcpaOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive GlobalCcpaOrphan(operation: ?op)
+    }
+
+    infer CheckGlobalFourRegimeTripartitions() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        goal GlobalLgpdOverlap(operation: ?lg_ov)
+        goal GlobalLgpdOrphan(operation: ?lg_or)
+        goal GlobalGdprOverlap(operation: ?eu_ov)
+        goal GlobalGdprOrphan(operation: ?eu_or)
+        goal GlobalPiplOverlap(operation: ?cn_ov)
+        goal GlobalPiplOrphan(operation: ?cn_or)
+        goal GlobalCcpaOverlap(operation: ?ca_ov)
+        goal GlobalCcpaOrphan(operation: ?ca_or)
+    }
+
+    infer CheckHealthAiThreeAssessments() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::eu::gdpr::rights_transfers_dpia::GdprDpiaLegallyRequired(operation: "op_global_health_ai")
+        goal forma::privacy::cn::pipl::rights_transfers_pipia::PiplPipiaLegallyRequired(operation: "op_global_health_ai")
+        goal forma::privacy::us::ca::ccpa::rights_assessments::CcpaRiskAssessmentLegallyRequired(operation: "op_global_health_ai")
+        goal forma::privacy::obligations::lifecycle::ImpactAssessmentLegallyRequired(operation: "op_global_health_ai")
+    }
+
+    infer StageCoreServiceLgpd() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_global_core_service", controller: ?c, basis: ?b)
+    }
+    infer StageCoreServiceGdpr() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::eu::gdpr::legal_bases::GdprOperationAdmissible(operation: "op_global_core_service", controller: ?c, basis: ?b)
+    }
+    infer StageCoreServicePipl() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::cn::pipl::legal_bases::PiplOperationAdmissible(operation: "op_global_core_service", handler: ?h, basis: ?b)
+    }
+    infer StageCoreServiceCcpa() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::us::ca::ccpa::governance::CcpaOperationAdmissible(operation: "op_global_core_service", business: ?biz)
+    }
+
+    composition GlobalMultijurisdictionArchitecture() {
+        stage br_lgpd = StageCoreServiceLgpd() as $lgpd_ok
+        stage eu_gdpr = StageCoreServiceGdpr() as $gdpr_ok
+        stage cn_pipl = StageCoreServicePipl() as $pipl_ok
+        stage us_ca_ccpa = StageCoreServiceCcpa() as $ccpa_ok
+        order br_lgpd before eu_gdpr
+        order eu_gdpr before cn_pipl
+        order cn_pipl before us_ca_ccpa
+        couple { br_lgpd, eu_gdpr, cn_pipl, us_ca_ccpa } using GlobalPrivacyPlatformJoint
+    }
+}

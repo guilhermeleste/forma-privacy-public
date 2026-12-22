@@ -1,0 +1,381 @@
+/// FormaPrivacy India DPDP Act 2023 situated portfolio diagnostics:
+/// extends core diagnostics with Sec. 6/7 basis eligibility, Sec. 5 itemized notice tracking,
+/// unregistered Consent Manager rejections, Sec. 7(a) objections, Sec. 9 (<18) VPC & tracking/ads bans,
+/// and processor governance parity into a strictly mutually exclusive & exhaustive Boolean tripartition:
+///   - InDpdpOperationDiagnosedAdmissible (A_IN)
+///   - InDpdpOperationSubstantivelyImpeded (~A_IN & (V_IN | ~E_IN))
+///   - InDpdpOperationEpistemicallyIndeterminate (~A_IN & ~V_IN & E_IN)
+module forma::privacy::ind::dpdp::diagnostics {
+    import forma::privacy::core::foundation
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::ind::dpdp::sources
+    import forma::privacy::ind::dpdp::governance
+
+    content InDpdpDiagnosticsContext
+
+    // Helper relations
+    relation InDpdpBasisIneligibleForSec6Or7 {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationHasConsentCandidate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpNoticeHasReusedOrExpiredClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpNoticeHasPendingOrConflictingClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Derived verdict relations ($consequence_only)
+    relation InDpdpBasisCandidateDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role deficiency: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. DPDP basis eligibility & Sec. 5 Notice helper projections
+    rule DetectInDpdpIneligibleBasisKind using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        naf forma::privacy::ind::dpdp::sources::InDpdpAllowedBasisKind(kind: ?k)
+        derive positive InDpdpBasisIneligibleForSec6Or7(operation: ?op, basis: ?b)
+    }
+
+    rule MarkInDpdpConsentCandidate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::ind::dpdp::sources::InDpdpConsentKindTag(kind: ?k)
+        derive positive InDpdpOperationHasConsentCandidate(operation: ?op, basis: ?b)
+    }
+
+    rule MarkInDpdpNoticeReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::ind::dpdp::governance::AmbiguousReusedInDpdpNoticeAssessment(assessment: ?ass)
+        derive positive InDpdpNoticeHasReusedOrExpiredClaim(operation: ?op)
+    }
+
+    rule MarkInDpdpNoticeExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpNoticeAssessmentExpired(operation: ?op, assessment: ?ass)
+        derive positive InDpdpNoticeHasReusedOrExpiredClaim(operation: ?op)
+    }
+
+    rule MarkInDpdpNoticeMissingEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpNoticeAssessmentMissingEvalTime(operation: ?op, assessment: ?ass)
+        derive positive InDpdpNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveInDpdpNoticePendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::ind::dpdp::governance::InDpdpNoticeHasFavorableOutcome(operation: ?op)
+        naf forma::privacy::ind::dpdp::governance::InDpdpNoticeHasUnfavorableOutcome(operation: ?op)
+        derive positive InDpdpNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveInDpdpNoticePendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpNoticeHasInconclusiveOutcome(operation: ?op)
+        derive positive InDpdpNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveInDpdpNoticePendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpNoticeHasFavorableOutcome(operation: ?op)
+        when forma::privacy::ind::dpdp::governance::InDpdpNoticeHasUnfavorableOutcome(operation: ?op)
+        derive positive InDpdpNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveInDpdpNoticePendingReusedOrExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpNoticeHasReusedOrExpiredClaim(operation: ?op)
+        derive positive InDpdpNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    // 2. Per-basis deficiency attribution
+    rule ProjectCoreDeficiencyToInDpdp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::BasisCandidateDeficiency(
+            operation: ?op, basis: ?b, deficiency: ?dk
+        )
+        derive positive InDpdpBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagInDpdpBasisIneligible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::sources::InDpdpDeficiencyBasisIneligibleKind(kind: ?dk)
+        when InDpdpBasisIneligibleForSec6Or7(operation: ?op, basis: ?b)
+        derive positive InDpdpBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagInDpdpSec5NoticeMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::sources::InDpdpDeficiencySec5NoticeMissingKind(kind: ?dk)
+        when forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeMissingForBasis(operation: ?op, basis: ?b)
+        derive positive InDpdpBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagInDpdpUnregisteredManager using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::sources::InDpdpDeficiencyUnregisteredManagerKind(kind: ?dk)
+        when forma::privacy::ind::dpdp::governance::InDpdpUnregisteredManagerViolation(operation: ?op, basis: ?b)
+        derive positive InDpdpBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagInDpdpSec7aObjected using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::sources::InDpdpDeficiencySec7aObjectedKind(kind: ?dk)
+        when forma::privacy::ind::dpdp::governance::InDpdpSec7aObjectionViolation(operation: ?op, basis: ?b)
+        derive positive InDpdpBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagInDpdpVpcMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::sources::InDpdpDeficiencyVpcMissingKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::ind::dpdp::governance::InDpdpOperationMissingVpcViolation(operation: ?op)
+        derive positive InDpdpBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagInDpdpProhibitedChildActivity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::sources::InDpdpDeficiencyChildActivityProhibitedKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::ind::dpdp::governance::InDpdpSec9ProhibitedChildActivity(operation: ?op)
+        derive positive InDpdpBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    // 3. Operation-level Boolean signals: A_IN, V_IN, E_IN
+    rule DeriveInDpdpDiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::governance::InDpdpOperationAdmissible(operation: ?op, fiduciary: ?fid, basis: ?b)
+        derive positive InDpdpOperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    rule InheritCoreViolationToInDpdp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::CoreOperationHasUnconditionalViolation(operation: ?op)
+        derive positive InDpdpOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritProcessorViolationToInDpdp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive InDpdpOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritProhibitedChildActivityToInDpdp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::ind::dpdp::governance::InDpdpSec9ProhibitedChildActivity(operation: ?op)
+        derive positive InDpdpOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritStatutoryMandateViolationToInDpdp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsInDpdp(regime: ?mreg)
+        when forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        derive positive InDpdpOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritExplicitStatutoryMandateViolationToInDpdp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive InDpdpOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // Epistemic pendency (E_IN)
+    rule DeriveInDpdpEpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicEvalTimeClosedMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicVpcEvalTimeClosedMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::ind::dpdp::governance::InDpdpVpcRecorded(
+            operation: ?op, child_subject: ?c, guardian: ?g,
+            representation_authority: ?ra, consent: ?cons, recorded_at: ?t
+        )
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicNoticePending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when InDpdpOperationHasConsentCandidate(operation: ?op, basis: ?b)
+        naf forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeEstablished(operation: ?op)
+        when InDpdpNoticeHasPendingOrConflictingClaim(operation: ?op)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicBasisConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+        naf InDpdpBasisIneligibleForSec6Or7(operation: ?op, basis: ?b)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveInDpdpEpistemicMissingNonConsentOutcome using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::BasisHasAnyAdmittedOutcome(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf InDpdpBasisIneligibleForSec6Or7(operation: ?op, basis: ?b)
+        naf forma::privacy::ind::dpdp::governance::InDpdpSec7aObjectionViolation(operation: ?op, basis: ?b)
+        derive positive InDpdpOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 4. Exhaustive & mutually exclusive Boolean tripartition
+    rule DeriveInDpdpImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when InDpdpOperationHasUnconditionalViolation(operation: ?op)
+        naf InDpdpOperationDiagnosedAdmissible(operation: ?op)
+        derive positive InDpdpOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveInDpdpImpededViaClosedNoBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf InDpdpOperationDiagnosedAdmissible(operation: ?op)
+        naf InDpdpOperationHasEpistemicPendency(operation: ?op)
+        derive positive InDpdpOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveInDpdpIndeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when InDpdpOperationHasEpistemicPendency(operation: ?op)
+        naf InDpdpOperationDiagnosedAdmissible(operation: ?op)
+        naf InDpdpOperationHasUnconditionalViolation(operation: ?op)
+        derive positive InDpdpOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    infer CheckInDpdpOperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpOperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckInDpdpOperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpOperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckInDpdpOperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpOperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckInDpdpBasisCandidateDeficiency($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpBasisCandidateDeficiency(operation: $op, basis: $basis, deficiency: ?deficiency)
+    }
+
+    export {
+        InDpdpDiagnosticsContext,
+        InDpdpBasisIneligibleForSec6Or7,
+        InDpdpOperationHasConsentCandidate,
+        InDpdpNoticeHasReusedOrExpiredClaim,
+        InDpdpNoticeHasPendingOrConflictingClaim,
+        InDpdpBasisCandidateDeficiency,
+        InDpdpOperationDiagnosedAdmissible,
+        InDpdpOperationHasUnconditionalViolation,
+        InDpdpOperationHasEpistemicPendency,
+        InDpdpOperationSubstantivelyImpeded,
+        InDpdpOperationEpistemicallyIndeterminate,
+        DetectInDpdpIneligibleBasisKind,
+        MarkInDpdpConsentCandidate,
+        MarkInDpdpNoticeReused,
+        MarkInDpdpNoticeExpired,
+        MarkInDpdpNoticeMissingEval,
+        DeriveInDpdpNoticePendingUnassessed,
+        DeriveInDpdpNoticePendingInconclusive,
+        DeriveInDpdpNoticePendingConflicting,
+        DeriveInDpdpNoticePendingReusedOrExpired,
+        ProjectCoreDeficiencyToInDpdp,
+        DiagInDpdpBasisIneligible,
+        DiagInDpdpSec5NoticeMissing,
+        DiagInDpdpUnregisteredManager,
+        DiagInDpdpSec7aObjected,
+        DiagInDpdpVpcMissing,
+        DiagInDpdpProhibitedChildActivity,
+        DeriveInDpdpDiagnosedAdmissible,
+        InheritCoreViolationToInDpdp,
+        InheritProcessorViolationToInDpdp,
+        InheritProhibitedChildActivityToInDpdp,
+        InheritStatutoryMandateViolationToInDpdp,
+        InheritExplicitStatutoryMandateViolationToInDpdp,
+        DeriveInDpdpEpistemicMissingClosures,
+        DeriveInDpdpEpistemicMissingDatumClosure,
+        DeriveInDpdpEpistemicLacksAttribution,
+        DeriveInDpdpEpistemicAmbiguousEvalTime,
+        DeriveInDpdpEpistemicPendingDatum,
+        DeriveInDpdpEpistemicEvalTimeClosedMissing,
+        DeriveInDpdpEpistemicVpcEvalTimeClosedMissing,
+        DeriveInDpdpEpistemicNoticePending,
+        DeriveInDpdpEpistemicBasisConflict,
+        DeriveInDpdpEpistemicMissingNonConsentOutcome,
+        DeriveInDpdpImpededViaViolation,
+        DeriveInDpdpImpededViaClosedNoBasis,
+        DeriveInDpdpIndeterminate,
+        CheckInDpdpOperationAdmissibleDiag,
+        CheckInDpdpOperationSubstantivelyImpeded,
+        CheckInDpdpOperationEpistemicallyIndeterminate,
+        CheckInDpdpBasisCandidateDeficiency
+    }
+}

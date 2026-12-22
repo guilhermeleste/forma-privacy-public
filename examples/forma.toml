@@ -1,0 +1,54 @@
+format = 1
+
+[package]
+reference = "forma.privacy.examples"
+version = "1.0.0"
+source-roots = ["sources"]
+test-source-roots = ["tests"]
+default-target = "p02"
+
+[targets.p00]
+roots = ["forma::privacy::examples::p00_scoped_roles_and_data"]
+
+[targets.p01]
+roots = ["forma::privacy::examples::p01_processing_purpose_consent"]
+
+[targets.p02]
+roots = ["forma::privacy::examples::p02_basis_dimensions_and_revocation"]
+
+[targets.p03]
+roots = ["forma::privacy::examples::p03_rights_retention_incidents"]
+
+[targets.p04]
+roots = ["forma::privacy::examples::p04_lgpd_sensitive_and_art11"]
+
+[targets.p05]
+roots = ["forma::privacy::examples::p05_br_minors_and_transfers"]
+
+[targets.p06]
+roots = ["forma::privacy::examples::p06_transform_lineage_and_continuity"]
+
+[targets.fixture_health]
+roots = ["forma::privacy::examples::fixture_health_composition"]
+
+[targets.fixture_education_ai]
+roots = ["forma::privacy::examples::fixture_education_ai_composition"]
+
+[targets.p07]
+roots = ["forma::privacy::examples::p07_normative_scenario_simulation"]
+
+[targets.p08]
+roots = ["forma::privacy::examples::p08_eu_gdpr_governance"]
+
+[targets.p09]
+roots = ["forma::privacy::examples::p09_cn_pipl_governance"]
+
+[targets.p10]
+roots = ["forma::privacy::examples::p10_us_ca_ccpa_optout"]
+
+[targets.fixture_global]
+roots = ["forma::privacy::examples::fixture_global_multijurisdiction"]
+
+[dependencies.privacy]
+package = "forma.privacy"
+workspace = true

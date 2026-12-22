@@ -1,0 +1,330 @@
+format = 1
+name = "adv_residual_fpr01_to_fpr05"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_residual_fpr01_to_fpr05"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# FP-R01: Situated authority standing, anti-sabotage, contradiction, target-reuse, expiration
+[[case]]
+name = "fpr01_1_bare_authority_without_standing_denied"
+operation = "run"
+application = "AuthR01NoStanding"
+gas = 800000
+args = { op = "$op_r01_no_standing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01NoStanding"
+status = "DENIED"
+
+[[case]]
+name = "fpr01_2_cross_org_basis_laundering_denied"
+operation = "run"
+application = "AuthR01CrossOrg"
+gas = 800000
+args = { op = "$op_r01_cross_org" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01CrossOrg"
+status = "DENIED"
+
+[[case]]
+name = "fpr01_3_cross_org_world_closure_laundering_denied"
+operation = "run"
+application = "AuthR01CrossClos"
+gas = 800000
+args = { op = "$op_r01_cross_clos" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01CrossClos"
+status = "DENIED"
+
+[[case]]
+name = "fpr01_4_supervisory_standing_valid_and_rival_sabotage_ignored_granted"
+operation = "run"
+application = "AuthR01SupNoSabotage"
+gas = 800000
+args = { op = "$op_r01_sup_nosabotage" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01SupNoSabotage"
+status = "GRANTED"
+
+[[case]]
+name = "fpr01_5_intra_assessment_favorable_and_unfavorable_contradiction_denied"
+operation = "run"
+application = "AuthR01BothVals"
+gas = 800000
+args = { op = "$op_r01_both_vals" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01BothVals"
+status = "DENIED"
+
+[[case]]
+name = "fpr01_6_inter_assessment_contradiction_without_explicit_dispute_denied"
+operation = "run"
+application = "AuthR01TwoAss"
+gas = 800000
+args = { op = "$op_r01_two_ass" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01TwoAss"
+status = "DENIED"
+
+[[case]]
+name = "fpr01_7a_reused_assessment_across_operations_first_op_denied"
+operation = "run"
+application = "AuthR01Reuse1"
+gas = 800000
+args = { op = "$op_r01_reuse_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01Reuse1"
+status = "DENIED"
+
+[[case]]
+name = "fpr01_7b_reused_assessment_across_operations_second_op_denied"
+operation = "run"
+application = "AuthR01Reuse2"
+gas = 800000
+args = { op = "$op_r01_reuse_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01Reuse2"
+status = "DENIED"
+
+[[case]]
+name = "fpr01_8_expired_assessment_at_operation_eval_time_denied"
+operation = "run"
+application = "AuthR01ExpiredAss"
+gas = 800000
+args = { op = "$op_r01_expired_ass" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01ExpiredAss"
+status = "DENIED"
+
+# FP-R02: Established vs. declared erasure grounds & closed datum operations
+[[case]]
+name = "fpr02_1_unilateral_unnecessary_unlawful_erasure_ground_denied"
+operation = "run"
+application = "AuthR02Unilat"
+gas = 800000
+args = { request = "$req_r02_unilat" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR02Unilat"
+status = "DENIED"
+
+[[case]]
+name = "fpr02_2_substantiated_unnecessary_unlawful_erasure_ground_granted"
+operation = "run"
+application = "AuthR02SubstOk"
+gas = 800000
+args = { request = "$req_r02_subst_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR02SubstOk"
+status = "GRANTED"
+
+[[case]]
+name = "fpr02_3_unsubstantiated_revoked_consent_erasure_ground_denied"
+operation = "run"
+application = "AuthR02FakeRev"
+gas = 800000
+args = { request = "$req_r02_fakerev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR02FakeRev"
+status = "DENIED"
+
+[[case]]
+name = "fpr02_4_concrete_revoked_consent_erasure_ground_granted"
+operation = "run"
+application = "AuthR02RealRev"
+gas = 800000
+args = { request = "$req_r02_realrev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR02RealRev"
+status = "GRANTED"
+
+[[case]]
+name = "fpr02_5_end_of_processing_missing_datum_operations_closure_denied"
+operation = "run"
+application = "AuthR02OpenOps"
+gas = 800000
+args = { request = "$req_r02_open_ops" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR02OpenOps"
+status = "DENIED"
+
+# FP-R03: Universal multi-datum erasure request coverage vs. existential partial bypass
+[[case]]
+name = "fpr03_1a_per_datum_free_remains_diagnostic_erasable"
+operation = "run"
+application = "InfR03PartialPerDatumFree"
+gas = 800000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InfR03PartialPerDatumFree"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ErasureAdmissibleForDatum"
+exact = 1
+
+[[case]]
+name = "fpr03_1b_multi_datum_request_with_one_retained_datum_denied"
+operation = "run"
+application = "AuthR03Partial"
+gas = 800000
+args = { request = "$req_r03_partial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR03Partial"
+status = "DENIED"
+
+[[case]]
+name = "fpr03_2_multi_datum_request_with_all_erasable_data_granted"
+operation = "run"
+application = "AuthR03AllOk"
+gas = 800000
+args = { request = "$req_r03_all_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR03AllOk"
+status = "GRANTED"
+
+# FP-R04: Well-founded non-vacuous lineage subject closure
+[[case]]
+name = "fpr04_1_cyclic_lineage_vacuous_closure_denied"
+operation = "run"
+application = "AuthR04Cycle"
+gas = 800000
+args = { op = "$op_r04_cycle" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR04Cycle"
+status = "DENIED"
+
+[[case]]
+name = "fpr04_2_multi_root_join_with_open_origin_denied"
+operation = "run"
+application = "AuthR04MultiRoot"
+gas = 800000
+args = { op = "$op_r04_multi_root" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR04MultiRoot"
+status = "DENIED"
+
+[[case]]
+name = "fpr04_3_derived_node_self_closure_cannot_mask_open_root_denied"
+operation = "run"
+application = "AuthR04MaskRoot"
+gas = 800000
+args = { op = "$op_r04_mask_root" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR04MaskRoot"
+status = "DENIED"
+
+[[case]]
+name = "fpr04_4_intermediate_subject_injection_without_closure_denied"
+operation = "run"
+application = "AuthR04MidInjOpen"
+gas = 800000
+args = { op = "$op_r04_mid_inj_open" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR04MidInjOpen"
+status = "DENIED"
+
+[[case]]
+name = "fpr04_5_intermediate_subject_injection_with_closure_granted"
+operation = "run"
+application = "AuthR04MidInjClosed"
+gas = 800000
+args = { op = "$op_r04_mid_inj_closed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR04MidInjClosed"
+status = "GRANTED"
+
+[[case]]
+name = "fpr04_6_reidentification_reopening_exposes_open_upstream_root_denied"
+operation = "run"
+application = "AuthR04Reop"
+gas = 800000
+args = { op = "$op_r04_reop" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR04Reop"
+status = "DENIED"
+
+# Computational exhaustion isolation (OUT_OF_GAS -> UNRESOLVED)
+[[case]]
+name = "fpr05_low_gas_authorize_unresolved"
+operation = "run"
+application = "AuthR01SupNoSabotage"
+gas = 1
+args = { op = "$op_r01_sup_nosabotage" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthR01SupNoSabotage"
+status = "UNRESOLVED"

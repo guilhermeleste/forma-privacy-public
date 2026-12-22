@@ -1,0 +1,221 @@
+format = 1
+name = "adv_revocation_dispute_and_gas"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_revocation_dispute_and_gas"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "adv_revoked_only_absent"
+operation = "run"
+application = "RevokedOnlyLawful"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RevokedOnlyLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 0
+
+[[case]]
+name = "adv_revoked_only_denied"
+operation = "run"
+application = "AuthorizeRevokedOnly"
+gas = 150000
+args = { op = "$op_revoked_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeRevokedOnly"
+status = "DENIED"
+
+[[case]]
+name = "adv_revoked_with_legal_obl_survives"
+operation = "run"
+application = "RevokedAltLawful"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RevokedAltLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "adv_revoked_with_legal_obl_granted"
+operation = "run"
+application = "AuthorizeRevokedWithLegalObl"
+gas = 150000
+args = { op = "$op_revoked_plus_legal" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeRevokedWithLegalObl"
+status = "GRANTED"
+
+[[case]]
+name = "adv_dispute_flag_surfaced"
+operation = "run"
+application = "DisputedArt7Flag"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "DisputedArt7Flag"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "BasisEpistemicDisputeForOperation"
+exact = 1
+
+[[case]]
+name = "adv_dispute_denied"
+operation = "run"
+application = "AuthorizeDisputedArt7"
+gas = 150000
+args = { op = "$op_disputed_art7" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeDisputedArt7"
+status = "DENIED"
+
+[[case]]
+name = "adv_disputed_secondary_basis_clean_alt_survives"
+operation = "run"
+application = "DisputedWithCleanAltAdmissible"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "DisputedWithCleanAltAdmissible"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationAdmissible"
+exact = 1
+
+[[case]]
+name = "adv_disputed_secondary_basis_clean_alt_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 150000
+args = { op = "$op_disputed_with_clean_alt" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "adv_refuted_lia_substantive_not_conflict"
+operation = "run"
+application = "RefutedLiaSubstantive"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RefutedLiaSubstantive"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "BasisSubstantivelyRefutedForOperation"
+exact = 1
+
+[[case]]
+name = "adv_refuted_lia_zero_epistemic_conflict"
+operation = "run"
+application = "RefutedLiaConflict"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RefutedLiaConflict"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "BasisEpistemicConflictForOperation"
+exact = 0
+
+[[case]]
+name = "adv_disputed_art7_triggers_epistemic_conflict"
+operation = "run"
+application = "DisputedArt7Conflict"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "DisputedArt7Conflict"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "BasisEpistemicConflictForOperation"
+exact = 1
+
+[[case]]
+name = "adv_prohibited_blocks_establishment"
+operation = "run"
+application = "ProhibitedArt7Lawful"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "ProhibitedArt7Lawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 0
+
+[[case]]
+name = "adv_prohibited_denied"
+operation = "run"
+application = "AuthorizeProhibitedArt7"
+gas = 150000
+args = { op = "$op_prohibited_art7" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeProhibitedArt7"
+status = "DENIED"
+
+[[case]]
+name = "adv_revocation_out_of_gas"
+operation = "run"
+application = "RevokedAltLawful"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "RevokedAltLawful"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "adv_revocation_low_gas_authorize_unresolved"
+operation = "run"
+application = "AuthorizeRevokedWithLegalObl"
+gas = 1
+args = { op = "$op_revoked_plus_legal" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeRevokedWithLegalObl"
+status = "UNRESOLVED"

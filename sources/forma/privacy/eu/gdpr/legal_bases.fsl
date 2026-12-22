@@ -1,0 +1,449 @@
+/// FormaPrivacy EU GDPR legal bases & special regimes:
+///   - Art. 6(1)(a)-(f) lawful basis establishment under closed world;
+///   - Art. 9(1)-(2) dual requirement (Art. 6 basis + Art. 9(2) exception) over both
+///     direct and emergent sensitivity (EffectiveDatumSensitivity);
+///   - Art. 8 child consent requiring verified parental/holder-of-parental-responsibility consent;
+///   - Target-bound Amendment 51 policies and reusable gates.
+module forma::privacy::eu::gdpr::legal_bases {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::eu::gdpr::sources
+
+    content GdprLegalBasisContext
+
+    // Art. 9 special categories (input & derived)
+    relation GdprArt9ExceptionClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::eu::gdpr::sources::GdprSpecialCategoryExceptionKind
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation GdprArt9ExplicitConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+    }
+
+    relation AmbiguousReusedGdprArt9Assessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation GdprArt9ExceptionContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::eu::gdpr::sources::GdprSpecialCategoryExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationInvolvesSpecialDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationHasSpecialDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GdprSpecialSubjectInOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation GdprExplicitConsentCoversSpecialSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationHasUncoveredSpecialSubjectForExplicitConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GdprArt9ExceptionEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationMissingArt9Exception {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Art. 8 child consent (information society services)
+    relation GdprChildDataSubject {
+        role subject: std::world::party::Party
+    }
+
+    relation GdprParentalConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        role guardian: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role recorded_at: std::world::time::Instant
+    }
+
+    relation GdprChildParentalConsentCoversPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation GdprChildParentalConsentMissingPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation GdprChildParentalConsentSatisfied {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationHasChildConsentViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Art. 6 lawful basis & full operation admissibility
+    relation GdprArt6BasisEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // 1. Art. 6(1)(a)-(f) basis establishment
+    rule DeriveGdprArt6ConsentEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationData(universe: ?u)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b
+        )
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::eu::gdpr::sources::GdprArt6AllowedKind(kind: ?k)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?u)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        derive positive GdprArt6BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    rule DeriveGdprArt6NonConsentEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationData(universe: ?u)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k
+        )
+        when forma::privacy::eu::gdpr::sources::GdprArt6AllowedKind(kind: ?k)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?u)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        derive positive GdprArt6BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    // 2. Art. 9(1)-(2) special categories (direct & emergent sensitivity via EffectiveDatumSensitivity)
+    rule DeriveGdprOperationSpecialDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when forma::privacy::eu::gdpr::sources::GdprSpecialCategorySchemeTag(scheme: ?sch)
+        derive positive GdprOperationInvolvesSpecialDatum(operation: ?op, datum: ?d, category: ?cat)
+    }
+
+    rule ProjectGdprOperationHasSpecialDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprOperationInvolvesSpecialDatum(operation: ?op, datum: ?d, category: ?cat)
+        derive positive GdprOperationHasSpecialDatum(operation: ?op)
+    }
+
+    rule DetectReusedGdprArt9Assessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprArt9ExceptionClaimed(operation: ?op1, exception_kind: ?k1, assessment: ?ass)
+        when GdprArt9ExceptionClaimed(operation: ?op2, exception_kind: ?k2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedGdprArt9Assessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundGdprArt9Assessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when GdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        where ?op != ?t_bound
+        derive positive AmbiguousReusedGdprArt9Assessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableGdprArt9Contradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when GdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive GdprArt9ExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DetectInconclusiveGdprArt9Contradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when GdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive GdprArt9ExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule EstablishGdprArt9FromAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when GdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::eu::gdpr::sources::GdprArt9AllowedExceptionKind(exception_kind: ?k)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf forma::privacy::eu::gdpr::sources::GdprArt9ExplicitConsentKindTag(exception_kind: ?k)
+        naf AmbiguousReusedGdprArt9Assessment(assessment: ?ass)
+        naf GdprArt9ExceptionContradicted(operation: ?op, exception_kind: ?k)
+        derive positive GdprArt9ExceptionEstablished(operation: ?op)
+    }
+
+    rule DeriveGdprSpecialSubjectInOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprOperationInvolvesSpecialDatum(operation: ?op, datum: ?d, category: ?cat)
+        when forma::privacy::rules::lineage_continuity::EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+        derive positive GdprSpecialSubjectInOperation(operation: ?op, subject: ?subj)
+    }
+
+    rule DeriveGdprExplicitConsentCoversSpecialSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprSpecialSubjectInOperation(operation: ?op, subject: ?subj)
+        when GdprArt9ExplicitConsentRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b
+        )
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::eu::gdpr::sources::GdprArt6AllowedKind(kind: ?k)
+        derive positive GdprExplicitConsentCoversSpecialSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectGdprUncoveredSpecialSubjectExplicitConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprSpecialSubjectInOperation(operation: ?op, subject: ?subj)
+        naf GdprExplicitConsentCoversSpecialSubject(operation: ?op, subject: ?subj)
+        derive positive GdprOperationHasUncoveredSpecialSubjectForExplicitConsent(operation: ?op)
+    }
+
+    rule EstablishGdprArt9FromExplicitConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprOperationHasSpecialDatum(operation: ?op)
+        when GdprSpecialSubjectInOperation(operation: ?op, subject: ?subj)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf GdprOperationHasUncoveredSpecialSubjectForExplicitConsent(operation: ?op)
+        derive positive GdprArt9ExceptionEstablished(operation: ?op)
+    }
+
+    rule DetectGdprMissingArt9Exception using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprOperationHasSpecialDatum(operation: ?op)
+        naf GdprArt9ExceptionEstablished(operation: ?op)
+        derive positive GdprOperationMissingArt9Exception(operation: ?op)
+    }
+
+    // 3. Art. 8 child consent verification
+    rule SatisfyGdprChildConsentViaRepresentative using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprChildDataSubject(subject: ?child)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when GdprParentalConsentRecorded(
+            operation: ?op, child_subject: ?child, guardian: ?g,
+            representation_authority: ?ra, consent: ?c, recorded_at: ?gt
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?child, representation_authority: ?ra
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?child, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?child, operation: ?op, evaluated_at: ?et
+        )
+        derive positive GdprChildParentalConsentCoversPurpose(
+            operation: ?op, child_subject: ?child, basis: ?b, purpose: ?p
+        )
+    }
+
+    rule DetectGdprChildConsentMissingPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when GdprChildDataSubject(subject: ?child)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::core::basis::BasisKindIsConsent(kind: ?k)
+        when GdprChildParentalConsentCoversPurpose(operation: ?op, child_subject: ?child, basis: ?b, purpose: ?any_p)
+        naf GdprChildParentalConsentCoversPurpose(operation: ?op, child_subject: ?child, basis: ?b, purpose: ?p)
+        derive positive GdprChildParentalConsentMissingPurpose(operation: ?op, child_subject: ?child, basis: ?b)
+    }
+
+    rule DeriveGdprChildParentalConsentSatisfied using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprChildParentalConsentCoversPurpose(operation: ?op, child_subject: ?child, basis: ?b, purpose: ?p)
+        naf GdprChildParentalConsentMissingPurpose(operation: ?op, child_subject: ?child, basis: ?b)
+        derive positive GdprChildParentalConsentSatisfied(operation: ?op, child_subject: ?child, basis: ?b)
+    }
+
+    rule DetectGdprChildConsentViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?child)
+        when GdprChildDataSubject(subject: ?child)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?any_subj, consent: ?c, basis: ?b
+        )
+        naf GdprChildParentalConsentSatisfied(operation: ?op, child_subject: ?child, basis: ?b)
+        derive positive GdprOperationHasChildConsentViolation(operation: ?op, basis: ?b)
+    }
+
+    // 4. Unified GDPR operation admissibility (Art. 6 + Art. 9 dual check + Art. 8 + closures + no creep/dispute/prohibition)
+    rule DeriveGdprOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprArt6BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsEuGdpr(regime: ?mreg)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf GdprOperationMissingArt9Exception(operation: ?op)
+        naf GdprOperationHasChildConsentViolation(operation: ?op, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::NormativeProhibitionAppliesForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        naf forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        naf forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        naf forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive GdprOperationAdmissible(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    relation GateTagIsGdprArt9 {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_gdpr_art9 : GateTagIsGdprArt9(
+        gate_tag: $GateGdprArt9
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkGdprArt9AssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?ek, assessment: ?ass)
+        when GateTagIsGdprArt9(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 policies & reusable gates
+    policy GdprRequireLawfulBasisPolicy using GdprLegalBasisContext {
+        clause allow {
+            where $gdpr_art6_basis
+            note: "GDPR processing requires an established Art. 6(1) legal basis bound to the target operation"
+        }
+    }
+
+    policy GdprOperationAdmissiblePolicy using GdprLegalBasisContext {
+        clause allow {
+            where $gdpr_operation_admissible
+            note: "target-bound GDPR operation admissibility enforces Art. 6(1) basis, Art. 9(2) special-category exception when applicable, Art. 8 child consent, closed world, and zero dispute/prohibition/creep"
+        }
+    }
+
+    infer CheckGdprLawfulBasis($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprArt6BasisEstablished(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    infer CheckGdprOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprOperationAdmissible(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    infer CheckGdprOperationWithBasis($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprOperationAdmissible(operation: $op, controller: ?ctrl, basis: $basis)
+    }
+
+    authorize AuthorizeGdprLawfulBasis($op: forma::privacy::core::foundation::ProcessingOperation) using GdprRequireLawfulBasisPolicy {
+        authority : GdprLegalBasisContext
+        gdpr_art6_basis : CheckGdprLawfulBasis(op: $op)
+    }
+
+    authorize AuthorizeGdprOperation($op: forma::privacy::core::foundation::ProcessingOperation) using GdprOperationAdmissiblePolicy {
+        authority : GdprLegalBasisContext
+        gdpr_operation_admissible : CheckGdprOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeGdprOperationWithBasis($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using GdprOperationAdmissiblePolicy {
+        authority : GdprLegalBasisContext
+        gdpr_operation_admissible : CheckGdprOperationWithBasis(op: $op, basis: $basis)
+    }
+
+    export {
+        GdprLegalBasisContext,
+        GdprArt9ExceptionClaimed,
+        GdprArt9ExplicitConsentRecorded,
+        AmbiguousReusedGdprArt9Assessment,
+        GdprArt9ExceptionContradicted,
+        GdprOperationInvolvesSpecialDatum,
+        GdprOperationHasSpecialDatum,
+        GdprSpecialSubjectInOperation,
+        GdprExplicitConsentCoversSpecialSubject,
+        GdprOperationHasUncoveredSpecialSubjectForExplicitConsent,
+        GdprArt9ExceptionEstablished,
+        GdprOperationMissingArt9Exception,
+        GdprChildDataSubject,
+        GdprParentalConsentRecorded,
+        GdprChildParentalConsentCoversPurpose,
+        GdprChildParentalConsentMissingPurpose,
+        GdprChildParentalConsentSatisfied,
+        GdprOperationHasChildConsentViolation,
+        GdprArt6BasisEstablished,
+        GdprOperationAdmissible,
+        DeriveGdprArt6ConsentEstablished,
+        DeriveGdprArt6NonConsentEstablished,
+        DeriveGdprOperationSpecialDatum,
+        ProjectGdprOperationHasSpecialDatum,
+        DetectReusedGdprArt9Assessment,
+        DetectMismatchedBoundGdprArt9Assessment,
+        DetectUnfavorableGdprArt9Contradiction,
+        DetectInconclusiveGdprArt9Contradiction,
+        EstablishGdprArt9FromAssessment,
+        DeriveGdprSpecialSubjectInOperation,
+        DeriveGdprExplicitConsentCoversSpecialSubject,
+        DetectGdprUncoveredSpecialSubjectExplicitConsent,
+        EstablishGdprArt9FromExplicitConsent,
+        DetectGdprMissingArt9Exception,
+        SatisfyGdprChildConsentViaRepresentative,
+        DetectGdprChildConsentMissingPurpose,
+        DeriveGdprChildParentalConsentSatisfied,
+        DetectGdprChildConsentViolation,
+        DeriveGdprOperationAdmissible,
+        GateTagIsGdprArt9,
+        MarkGdprArt9AssessmentGate,
+        GdprRequireLawfulBasisPolicy,
+        GdprOperationAdmissiblePolicy,
+        CheckGdprLawfulBasis,
+        CheckGdprOperationAdmissible,
+        CheckGdprOperationWithBasis,
+        AuthorizeGdprLawfulBasis,
+        AuthorizeGdprOperation,
+        AuthorizeGdprOperationWithBasis
+    }
+}

@@ -1,0 +1,482 @@
+/// Adversarial Canada Federal PIPEDA + Quebec Law 25 Suite (v0.9.3):
+/// Covers:
+///   Part 1 (PIPEDA): Implied vs Express consent on sensitive data, Sec. 5(3) inappropriate
+///     purpose blocking even with express consent, Sec. 7 exceptions, Principle 1 accountability
+///     cross-border transfer, Sec. 10.1 RROSH breach reporting, and zero-overlap/orphan tripartition;
+///   Part 2 (Quebec Law 25): Sec. 14 separate vs bundled consent, Express for sensitive data,
+///     < 14 minor parental consent, Sec. 9.1 privacy by default, Sec. 8.1 tracking opt-in,
+///     Sec. 12.1 ADM safeguards (pending/admitted), Sec. 3.3/17 PIA feeding universal
+///     ImpactAssessmentLegallyRequired, Sec. 17 out-of-Quebec (QC -> Ontario) transfer requiring
+///     BOTH PIA + written agreement + closed world, Sec. 3.5 breach notice, and tripartition audit.
+module forma::privacy::adversarial::adv_ca_pipeda_qc_law25 {
+    import std::world::party
+    import std::world::classification
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::ca::pipeda::sources
+    import forma::privacy::ca::pipeda::governance
+    import forma::privacy::ca::pipeda::diagnostics
+    import forma::privacy::ca::pipeda::resilience
+    import forma::privacy::ca::qc::law25::sources
+    import forma::privacy::ca::qc::law25::governance
+    import forma::privacy::ca::qc::law25::transfers_pia
+    import forma::privacy::ca::qc::law25::diagnostics
+    import forma::privacy::ca::qc::law25::resilience
+
+    // Authorities, Organization/Enterprise, Minor (<14) Guardian & Clock
+    assert claim ca_ctrl_r : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $reg }
+    assert claim ca_auth_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $ca_privacy_commissioner, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim ca_auth_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $ca_privacy_commissioner, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim ca_auth_r : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $ca_privacy_commissioner, scope: $ScopeRepresentationVerification) { by : $reg }
+    assert claim ca_auth_inc : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $ca_privacy_commissioner, scope: $ScopeIncidentRisk) { by : $reg }
+    assert claim ca_auth_i : forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: $ca_privacy_commissioner) { by : $reg }
+    assert claim ca_st_1 : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $ca_privacy_commissioner, governed_party: $ca_enterprise) { by : $reg }
+    assert claim ca_clk : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+
+    assert claim qc_kid_tag : forma::privacy::ca::qc::law25::governance::QcLaw25MinorUnder14(subject: $s_qc_kid_12) { by : $reg }
+    assert claim qc_rep : forma::privacy::core::roles::LegalRepresentativeOfSubject(representative: $s_qc_parent, subject: $s_qc_kid_12, representation_authority: $ra_qc_parent) { by : $reg }
+    assert claim qc_rep_ver : forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: $ra_qc_parent, assessment: $ass_rep_qc) { by : $ca_privacy_commissioner }
+    assert claim qc_rep_by : std::world::observation::AssessedBy(assessment: $ass_rep_qc, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim qc_rep_v : std::world::observation::AssessmentValue(assessment: $ass_rep_qc, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+
+    // Datums (ordinary, PIPEDA sensitive, PIPEDA multi-subject sensitive, QC sensitive, QC minor)
+    assert claim ca_do_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_ca_ord, subject: $s_ca_marc) { by : $reg }
+    assert claim ca_do_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_ca_ord, purpose: $p_ca_srv) { by : $reg }
+    assert claim ca_do_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_ca_ord, universe: $UniverseDatumSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+
+    assert claim ca_dm_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_ca_med, subject: $s_ca_marc) { by : $reg }
+    assert claim ca_dm_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_ca_med, purpose: $p_ca_hlth) { by : $reg }
+    assert claim ca_dm_k1 : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_ca_med, category: $PipedaCatHealthMedical, scheme: $PipedaSensitivityScheme) { by : $reg }
+    assert claim ca_dm_k2 : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_ca_med, category: $QcLaw25CatHealth, scheme: $QcLaw25SensitiveScheme) { by : $reg }
+    assert claim ca_dm_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_ca_med, universe: $UniverseDatumSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+
+    assert claim ca_dmm_s1 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_ca_med_multi, subject: $s_ca_marc) { by : $reg }
+    assert claim ca_dmm_s2 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_ca_med_multi, subject: $s_ca_sophie) { by : $reg }
+    assert claim ca_dmm_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_ca_med_multi, purpose: $p_ca_hlth) { by : $reg }
+    assert claim ca_dmm_k : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_ca_med_multi, category: $PipedaCatHealthMedical, scheme: $PipedaSensitivityScheme) { by : $reg }
+    assert claim ca_dmm_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_ca_med_multi, universe: $UniverseDatumSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+
+    assert claim qc_dk_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_qc_kid, subject: $s_qc_kid_12) { by : $reg }
+    assert claim qc_dk_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_qc_kid, purpose: $p_ca_srv) { by : $reg }
+    assert claim qc_dk_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_qc_kid, universe: $UniverseDatumSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+
+    // =========================================================================
+    // PART 1: CANADA FEDERAL PIPEDA (Ops 1..7 + Transfers + RROSH Breach)
+    // =========================================================================
+
+    // 1. $ca_pip_implied_ok: non-sensitive implied consent + Appropriate Purpose -> GRANTED
+    assert claim p1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_pip_implied_ok) { by : $reg }
+    assert claim p1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_pip_implied_ok, datum: $d_ca_ord) { by : $reg }
+    assert claim p1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_pip_implied_ok, purpose: $p_ca_srv) { by : $reg }
+    assert claim p1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_implied_ok, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_implied_ok, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_implied_ok, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p1_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $ca_pip_implied_ok, assessment: $ass_ap_1) { by : $comp }
+    assert claim p1_aby : std::world::observation::AssessedBy(assessment: $ass_ap_1, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p1_av : std::world::observation::AssessmentValue(assessment: $ass_ap_1, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim p1_im : forma::privacy::ca::pipeda::governance::PipedaImpliedConsentRecorded(operation: $ca_pip_implied_ok, assessment: $ass_im_1) { by : $comp }
+    assert claim p1_iby : std::world::observation::AssessedBy(assessment: $ass_im_1, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p1_iv : std::world::observation::AssessmentValue(assessment: $ass_im_1, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+
+    // 2. $ca_pip_sens_implied_denied: sensitive health datum w/ implied consent -> DENIED
+    assert claim p2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_pip_sens_implied_denied) { by : $reg }
+    assert claim p2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_pip_sens_implied_denied, datum: $d_ca_med) { by : $reg }
+    assert claim p2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_pip_sens_implied_denied, purpose: $p_ca_hlth) { by : $reg }
+    assert claim p2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sens_implied_denied, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sens_implied_denied, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sens_implied_denied, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p2_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $ca_pip_sens_implied_denied, assessment: $ass_ap_2) { by : $comp }
+    assert claim p2_aby : std::world::observation::AssessedBy(assessment: $ass_ap_2, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p2_av : std::world::observation::AssessmentValue(assessment: $ass_ap_2, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim p2_im : forma::privacy::ca::pipeda::governance::PipedaImpliedConsentRecorded(operation: $ca_pip_sens_implied_denied, assessment: $ass_im_2) { by : $comp }
+    assert claim p2_iby : std::world::observation::AssessedBy(assessment: $ass_im_2, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p2_iv : std::world::observation::AssessmentValue(assessment: $ass_im_2, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+
+    // 3. $ca_pip_sens_express_ok: sensitive datum w/ express consent -> GRANTED
+    assert claim p3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_pip_sens_express_ok) { by : $reg }
+    assert claim p3_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_pip_sens_express_ok, datum: $d_ca_med) { by : $reg }
+    assert claim p3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_pip_sens_express_ok, purpose: $p_ca_hlth) { by : $reg }
+    assert claim p3_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_pip_sens_express_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim p3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sens_express_ok, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sens_express_ok, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sens_express_ok, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p3_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sens_express_ok, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p3_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $ca_pip_sens_express_ok, assessment: $ass_ap_3) { by : $comp }
+    assert claim p3_aby : std::world::observation::AssessedBy(assessment: $ass_ap_3, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p3_av : std::world::observation::AssessmentValue(assessment: $ass_ap_3, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim p3_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_pip_3, subject: $s_ca_marc, basis: $b_pip_3, purpose: $p_ca_hlth, granted_at: $t0) { by : $clog }
+    assert claim p3_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_pip_3, operation: $ca_pip_sens_express_ok) { by : $clog }
+    assert claim p3_ec : forma::privacy::ca::pipeda::governance::PipedaExpressConsentRecorded(operation: $ca_pip_sens_express_ok, consent: $c_pip_3, subject: $s_ca_marc) { by : $clog }
+
+    // 4. $ca_pip_inappropriate_sec5_3: Express consent GRANTED, BUT Sec. 5(3) Unfavorable -> DENIED, Impeded!
+    assert claim p4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_pip_inappropriate_sec5_3) { by : $reg }
+    assert claim p4_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_pip_inappropriate_sec5_3, datum: $d_ca_ord) { by : $reg }
+    assert claim p4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_pip_inappropriate_sec5_3, purpose: $p_ca_srv) { by : $reg }
+    assert claim p4_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_pip_inappropriate_sec5_3, evaluated_at: $t_eval) { by : $clock }
+    assert claim p4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_inappropriate_sec5_3, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_inappropriate_sec5_3, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_inappropriate_sec5_3, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p4_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_inappropriate_sec5_3, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p4_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $ca_pip_inappropriate_sec5_3, assessment: $ass_ap_4) { by : $comp }
+    assert claim p4_aby : std::world::observation::AssessedBy(assessment: $ass_ap_4, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p4_av : std::world::observation::AssessmentValue(assessment: $ass_ap_4, assessment_value: $AssessmentUnfavorable) { by : $ca_privacy_commissioner }
+    assert claim p4_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_pip_4, subject: $s_ca_marc, basis: $b_pip_4, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim p4_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_pip_4, operation: $ca_pip_inappropriate_sec5_3) { by : $clog }
+    assert claim p4_ec : forma::privacy::ca::pipeda::governance::PipedaExpressConsentRecorded(operation: $ca_pip_inappropriate_sec5_3, consent: $c_pip_4, subject: $s_ca_marc) { by : $clog }
+
+    // 5. $ca_pip_sec5_3_pending -> EpistemicallyIndeterminate
+    assert claim p5_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_pip_sec5_3_pending) { by : $reg }
+    assert claim p5_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_pip_sec5_3_pending, datum: $d_ca_ord) { by : $reg }
+    assert claim p5_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_pip_sec5_3_pending, purpose: $p_ca_srv) { by : $reg }
+    assert claim p5_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_pip_sec5_3_pending, evaluated_at: $t_eval) { by : $clock }
+    assert claim p5_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sec5_3_pending, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p5_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sec5_3_pending, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p5_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sec5_3_pending, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p5_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sec5_3_pending, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p5_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $ca_pip_sec5_3_pending, assessment: $ass_ap_5_unass) { by : $comp }
+    assert claim p5_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_pip_5, subject: $s_ca_marc, basis: $b_pip_5, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim p5_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_pip_5, operation: $ca_pip_sec5_3_pending) { by : $clog }
+    assert claim p5_ec : forma::privacy::ca::pipeda::governance::PipedaExpressConsentRecorded(operation: $ca_pip_sec5_3_pending, consent: $c_pip_5, subject: $s_ca_marc) { by : $clog }
+
+    // 6. $ca_pip_sec7_ok: Sec. 7(2) Business Transaction exception on sensitive data -> GRANTED
+    assert claim p6_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_pip_sec7_ok) { by : $reg }
+    assert claim p6_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_pip_sec7_ok, datum: $d_ca_med) { by : $reg }
+    assert claim p6_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_pip_sec7_ok, purpose: $p_ca_hlth) { by : $reg }
+    assert claim p6_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sec7_ok, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p6_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sec7_ok, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p6_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_sec7_ok, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p6_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $ca_pip_sec7_ok, assessment: $ass_ap_6) { by : $comp }
+    assert claim p6_aby : std::world::observation::AssessedBy(assessment: $ass_ap_6, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p6_av : std::world::observation::AssessmentValue(assessment: $ass_ap_6, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim p6_s7 : forma::privacy::ca::pipeda::governance::PipedaSec7ExceptionClaimed(operation: $ca_pip_sec7_ok, exception_kind: $PipedaSec7BusinessTransaction, assessment: $ass_s7_6) { by : $comp }
+    assert claim p6_sby : std::world::observation::AssessedBy(assessment: $ass_s7_6, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p6_sv : std::world::observation::AssessmentValue(assessment: $ass_s7_6, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+
+    // 7. $ca_pip_multi_partial_express_denied: 1-of-2 subjects Express Consent -> DENIED
+    assert claim p7_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_pip_multi_partial_express_denied) { by : $reg }
+    assert claim p7_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_pip_multi_partial_express_denied, datum: $d_ca_med_multi) { by : $reg }
+    assert claim p7_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_pip_multi_partial_express_denied, purpose: $p_ca_hlth) { by : $reg }
+    assert claim p7_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_pip_multi_partial_express_denied, evaluated_at: $t_eval) { by : $clock }
+    assert claim p7_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_multi_partial_express_denied, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p7_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_multi_partial_express_denied, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p7_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_multi_partial_express_denied, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p7_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_pip_multi_partial_express_denied, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim p7_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $ca_pip_multi_partial_express_denied, assessment: $ass_ap_7) { by : $comp }
+    assert claim p7_aby : std::world::observation::AssessedBy(assessment: $ass_ap_7, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim p7_av : std::world::observation::AssessmentValue(assessment: $ass_ap_7, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim p7_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_pip_7, subject: $s_ca_marc, basis: $b_pip_7, purpose: $p_ca_hlth, granted_at: $t0) { by : $clog }
+    assert claim p7_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_pip_7, operation: $ca_pip_multi_partial_express_denied) { by : $clog }
+    assert claim p7_ec : forma::privacy::ca::pipeda::governance::PipedaExpressConsentRecorded(operation: $ca_pip_multi_partial_express_denied, consent: $c_pip_7, subject: $s_ca_marc) { by : $clog }
+
+    // PIPEDA Principle 1 Transfers + Sec. 10.1 RROSH Breach
+    assert claim ptr1_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_pip_ok, operation: $ca_pip_implied_ok) { by : $reg }
+    assert claim ptr1_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_pip_ok, occurred_at: $t_eval) { by : $clock }
+    assert claim ptr1_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_pip_ok, mechanism: $mech_pip_1) { by : $comp }
+    assert claim ptr1_cp : forma::privacy::ca::pipeda::governance::PipedaComparableProtectionClaimed(transfer: $tr_pip_ok, mechanism: $mech_pip_1, assessment: $ass_ptr_1) { by : $comp }
+    assert claim ptr1_by : std::world::observation::AssessedBy(assessment: $ass_ptr_1, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim ptr1_v : std::world::observation::AssessmentValue(assessment: $ass_ptr_1, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim ptr1_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_pip_ok, universe: $UniverseTransferConditions, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+
+    assert claim ptr2_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_pip_unclosed, operation: $ca_pip_implied_ok) { by : $reg }
+    assert claim ptr2_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_pip_unclosed, occurred_at: $t_eval) { by : $clock }
+    assert claim ptr2_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_pip_unclosed, mechanism: $mech_pip_2) { by : $comp }
+    assert claim ptr2_cp : forma::privacy::ca::pipeda::governance::PipedaComparableProtectionClaimed(transfer: $tr_pip_unclosed, mechanism: $mech_pip_2, assessment: $ass_ptr_2) { by : $comp }
+    assert claim ptr2_by : std::world::observation::AssessedBy(assessment: $ass_ptr_2, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim ptr2_v : std::world::observation::AssessmentValue(assessment: $ass_ptr_2, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+
+    assert claim pip_br : forma::privacy::ca::pipeda::governance::PipedaRroshAssessmentClaimed(incident: $inc_pip_rrosh, assessment: $ass_rrosh) { by : $sec }
+    assert claim pip_br_by : std::world::observation::AssessedBy(assessment: $ass_rrosh, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim pip_br_v : std::world::observation::AssessmentValue(assessment: $ass_rrosh, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+
+    // =========================================================================
+    // PART 2: QUEBEC LAW 25 (Ops 8..18 + Out-of-Quebec Transfers + Sec. 3.5 Breach)
+    // =========================================================================
+
+    // 8. $ca_qc_manifest_sep_ok -> GRANTED
+    assert claim q8_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_manifest_sep_ok) { by : $reg }
+    assert claim q8_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_manifest_sep_ok, datum: $d_ca_ord) { by : $reg }
+    assert claim q8_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_manifest_sep_ok, purpose: $p_ca_srv) { by : $reg }
+    assert claim q8_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_manifest_sep_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim q8_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_manifest_sep_ok, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q8_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_manifest_sep_ok, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q8_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_manifest_sep_ok, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q8_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_manifest_sep_ok, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q8_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_8, subject: $s_ca_marc, basis: $b_qc_8, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q8_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_8, operation: $ca_qc_manifest_sep_ok) { by : $clog }
+    assert claim q8_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_8) { by : $clog }
+    assert claim q8_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_manifest_sep_ok, consent: $c_qc_8, subject: $s_ca_marc) { by : $clog }
+
+    // 9. $ca_qc_bundled_tc_denied (missing QcLaw25ConsentPresentedSeparately) -> DENIED, SubstantivelyImpeded
+    assert claim q9_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_bundled_tc_denied) { by : $reg }
+    assert claim q9_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_bundled_tc_denied, datum: $d_ca_ord) { by : $reg }
+    assert claim q9_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_bundled_tc_denied, purpose: $p_ca_srv) { by : $reg }
+    assert claim q9_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_bundled_tc_denied, evaluated_at: $t_eval) { by : $clock }
+    assert claim q9_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_bundled_tc_denied, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q9_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_bundled_tc_denied, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q9_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_bundled_tc_denied, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q9_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_bundled_tc_denied, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q9_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_9, subject: $s_ca_marc, basis: $b_qc_9, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q9_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_9, operation: $ca_qc_bundled_tc_denied) { by : $clog }
+    assert claim q9_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_bundled_tc_denied, consent: $c_qc_9, subject: $s_ca_marc) { by : $clog }
+
+    // 10. $ca_qc_sens_manifest_denied (sensitive data w/ manifest instead of express consent) -> DENIED
+    assert claim q10_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_sens_manifest_denied) { by : $reg }
+    assert claim q10_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_sens_manifest_denied, datum: $d_ca_med) { by : $reg }
+    assert claim q10_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_sens_manifest_denied, purpose: $p_ca_hlth) { by : $reg }
+    assert claim q10_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_sens_manifest_denied, evaluated_at: $t_eval) { by : $clock }
+    assert claim q10_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_sens_manifest_denied, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q10_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_sens_manifest_denied, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q10_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_sens_manifest_denied, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q10_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_sens_manifest_denied, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q10_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_10, subject: $s_ca_marc, basis: $b_qc_10, purpose: $p_ca_hlth, granted_at: $t0) { by : $clog }
+    assert claim q10_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_10, operation: $ca_qc_sens_manifest_denied) { by : $clog }
+    assert claim q10_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_10) { by : $clog }
+    assert claim q10_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_sens_manifest_denied, consent: $c_qc_10, subject: $s_ca_marc) { by : $clog }
+
+    // 11. $ca_qc_sens_express_ok (sensitive data w/ separate express consent) -> GRANTED
+    assert claim q11_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_sens_express_ok) { by : $reg }
+    assert claim q11_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_sens_express_ok, datum: $d_ca_med) { by : $reg }
+    assert claim q11_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_sens_express_ok, purpose: $p_ca_hlth) { by : $reg }
+    assert claim q11_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_sens_express_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim q11_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_sens_express_ok, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q11_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_sens_express_ok, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q11_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_sens_express_ok, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q11_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_sens_express_ok, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q11_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_11, subject: $s_ca_marc, basis: $b_qc_11, purpose: $p_ca_hlth, granted_at: $t0) { by : $clog }
+    assert claim q11_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_11, operation: $ca_qc_sens_express_ok) { by : $clog }
+    assert claim q11_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_11) { by : $clog }
+    assert claim q11_ec : forma::privacy::ca::qc::law25::governance::QcLaw25ExpressConsentRecorded(operation: $ca_qc_sens_express_ok, consent: $c_qc_11, subject: $s_ca_marc) { by : $clog }
+
+    // 12. $ca_qc_minor13_self_denied (minor < 14 self-consent) -> DENIED
+    assert claim q12_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_minor13_self_denied) { by : $reg }
+    assert claim q12_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_minor13_self_denied, datum: $d_qc_kid) { by : $reg }
+    assert claim q12_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_minor13_self_denied, purpose: $p_ca_srv) { by : $reg }
+    assert claim q12_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_minor13_self_denied, evaluated_at: $t_eval) { by : $clock }
+    assert claim q12_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_minor13_self_denied, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q12_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_minor13_self_denied, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q12_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_minor13_self_denied, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q12_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_minor13_self_denied, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q12_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_12, subject: $s_qc_kid_12, basis: $b_qc_12, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q12_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_12, operation: $ca_qc_minor13_self_denied) { by : $clog }
+    assert claim q12_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_12) { by : $clog }
+    assert claim q12_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_minor13_self_denied, consent: $c_qc_12, subject: $s_qc_kid_12) { by : $clog }
+
+    // 13. $ca_qc_minor13_parent_ok (minor < 14 w/ verified parental consent) -> GRANTED
+    assert claim q13_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_minor13_parent_ok) { by : $reg }
+    assert claim q13_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_minor13_parent_ok, datum: $d_qc_kid) { by : $reg }
+    assert claim q13_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_minor13_parent_ok, purpose: $p_ca_srv) { by : $reg }
+    assert claim q13_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_minor13_parent_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim q13_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_minor13_parent_ok, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q13_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_minor13_parent_ok, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q13_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_minor13_parent_ok, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q13_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_minor13_parent_ok, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q13_g : forma::privacy::core::basis::ConsentGrantedByRepresentative(consent: $c_qc_13, grantor: $s_qc_parent, subject: $s_qc_kid_12, representation_authority: $ra_qc_parent, basis: $b_qc_13, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q13_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_13, operation: $ca_qc_minor13_parent_ok) { by : $clog }
+    assert claim q13_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_13) { by : $clog }
+    assert claim q13_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_minor13_parent_ok, consent: $c_qc_13, subject: $s_qc_kid_12) { by : $clog }
+    assert claim q13_pc : forma::privacy::ca::qc::law25::governance::QcLaw25ParentalConsentRecorded(operation: $ca_qc_minor13_parent_ok, minor_subject: $s_qc_kid_12, guardian: $s_qc_parent, representation_authority: $ra_qc_parent, consent: $c_qc_13, recorded_at: $t0) { by : $clog }
+
+    // 14. $ca_qc_pbd_missing_denied (Sec. 9.1 privacy by default missing) -> DENIED
+    assert claim q14_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_pbd_missing_denied) { by : $reg }
+    assert claim q14_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_pbd_missing_denied, datum: $d_ca_ord) { by : $reg }
+    assert claim q14_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_pbd_missing_denied, purpose: $p_ca_srv) { by : $reg }
+    assert claim q14_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_pbd_missing_denied, evaluated_at: $t_eval) { by : $clock }
+    assert claim q14_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_pbd_missing_denied, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q14_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_pbd_missing_denied, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q14_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_pbd_missing_denied, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q14_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_pbd_missing_denied, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q14_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_14, subject: $s_ca_marc, basis: $b_qc_14, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q14_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_14, operation: $ca_qc_pbd_missing_denied) { by : $clog }
+    assert claim q14_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_14) { by : $clog }
+    assert claim q14_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_pbd_missing_denied, consent: $c_qc_14, subject: $s_ca_marc) { by : $clog }
+    assert claim q14_pb : forma::privacy::ca::qc::law25::governance::QcLaw25PublicTechProductOperation(operation: $ca_qc_pbd_missing_denied) { by : $reg }
+
+    // 15. $ca_qc_trk_missing_denied (Sec. 8.1 tracking opt-in missing) -> DENIED
+    assert claim q15_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_trk_missing_denied) { by : $reg }
+    assert claim q15_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_trk_missing_denied, datum: $d_ca_ord) { by : $reg }
+    assert claim q15_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_trk_missing_denied, purpose: $p_ca_srv) { by : $reg }
+    assert claim q15_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_trk_missing_denied, evaluated_at: $t_eval) { by : $clock }
+    assert claim q15_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_trk_missing_denied, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q15_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_trk_missing_denied, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q15_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_trk_missing_denied, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q15_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_trk_missing_denied, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q15_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_15, subject: $s_ca_marc, basis: $b_qc_15, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q15_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_15, operation: $ca_qc_trk_missing_denied) { by : $clog }
+    assert claim q15_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_15) { by : $clog }
+    assert claim q15_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_trk_missing_denied, consent: $c_qc_15, subject: $s_ca_marc) { by : $clog }
+    assert claim q15_tr : forma::privacy::ca::qc::law25::governance::QcLaw25UsesTrackingLocationProfiling(operation: $ca_qc_trk_missing_denied) { by : $reg }
+
+    // 16. $ca_qc_trk_pbd_ok (Sec. 9.1 PbD + Sec. 8.1 separate tracking opt-in) -> GRANTED, TrackingRisk=1
+    assert claim q16_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_trk_pbd_ok) { by : $reg }
+    assert claim q16_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_trk_pbd_ok, datum: $d_ca_ord) { by : $reg }
+    assert claim q16_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_trk_pbd_ok, purpose: $p_ca_srv) { by : $reg }
+    assert claim q16_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_trk_pbd_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim q16_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_trk_pbd_ok, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q16_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_trk_pbd_ok, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q16_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_trk_pbd_ok, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q16_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_trk_pbd_ok, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q16_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_16, subject: $s_ca_marc, basis: $b_qc_16, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q16_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_16, operation: $ca_qc_trk_pbd_ok) { by : $clog }
+    assert claim q16_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_16) { by : $clog }
+    assert claim q16_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_trk_pbd_ok, consent: $c_qc_16, subject: $s_ca_marc) { by : $clog }
+    assert claim q16_pb : forma::privacy::ca::qc::law25::governance::QcLaw25PublicTechProductOperation(operation: $ca_qc_trk_pbd_ok) { by : $reg }
+    assert claim q16_pc : forma::privacy::ca::qc::law25::governance::QcLaw25PrivacyByDefaultClaimed(operation: $ca_qc_trk_pbd_ok, assessment: $ass_pbd_16) { by : $comp }
+    assert claim q16_pby : std::world::observation::AssessedBy(assessment: $ass_pbd_16, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim q16_pv : std::world::observation::AssessmentValue(assessment: $ass_pbd_16, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim q16_tr : forma::privacy::ca::qc::law25::governance::QcLaw25UsesTrackingLocationProfiling(operation: $ca_qc_trk_pbd_ok) { by : $reg }
+    assert claim q16_to : forma::privacy::ca::qc::law25::governance::QcLaw25TrackingOptInRecorded(operation: $ca_qc_trk_pbd_ok, consent: $c_qc_16, subject: $s_ca_marc) { by : $clog }
+
+    // 17. $ca_qc_adm_pending (Sec. 12.1 pending ADM safeguards) -> EpistemicallyIndeterminate
+    assert claim q17_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_adm_pending) { by : $reg }
+    assert claim q17_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_adm_pending, datum: $d_ca_ord) { by : $reg }
+    assert claim q17_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_adm_pending, purpose: $p_ca_srv) { by : $reg }
+    assert claim q17_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_adm_pending, evaluated_at: $t_eval) { by : $clock }
+    assert claim q17_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_adm_pending, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q17_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_adm_pending, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q17_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_adm_pending, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q17_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_adm_pending, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q17_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_17, subject: $s_ca_marc, basis: $b_qc_17, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q17_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_17, operation: $ca_qc_adm_pending) { by : $clog }
+    assert claim q17_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_17) { by : $clog }
+    assert claim q17_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_adm_pending, consent: $c_qc_17, subject: $s_ca_marc) { by : $clog }
+    assert claim q17_adm : forma::privacy::ca::qc::law25::governance::QcLaw25ExclusivelyAutomatedDecision(operation: $ca_qc_adm_pending) { by : $reg }
+    assert claim q17_sg : forma::privacy::ca::qc::law25::governance::QcLaw25Sec12_1SafeguardsClaimed(operation: $ca_qc_adm_pending, assessment: $ass_adm_17_unass) { by : $comp }
+
+    // 18. $ca_qc_adm_pia_ok (Sec. 12.1 favorable safeguards + Sec. 3.3 PIA trigger) -> GRANTED + universal ImpactAssessmentLegallyRequired=1
+    assert claim q18_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ca_enterprise, privacy_role: $role_controller, operation: $ca_qc_adm_pia_ok) { by : $reg }
+    assert claim q18_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $ca_qc_adm_pia_ok, datum: $d_ca_ord) { by : $reg }
+    assert claim q18_p : forma::privacy::core::processing::OperationHasPurpose(operation: $ca_qc_adm_pia_ok, purpose: $p_ca_srv) { by : $reg }
+    assert claim q18_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $ca_qc_adm_pia_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim q18_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_adm_pia_ok, universe: $UniverseOperationData, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q18_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_adm_pia_ok, universe: $UniverseOperationSubjects, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q18_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_adm_pia_ok, universe: $UniverseOperationPurposes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q18_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $ca_qc_adm_pia_ok, universe: $UniverseOperationEvalTimes, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+    assert claim q18_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_18, subject: $s_ca_marc, basis: $b_qc_18, purpose: $p_ca_srv, granted_at: $t0) { by : $clog }
+    assert claim q18_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_18, operation: $ca_qc_adm_pia_ok) { by : $clog }
+    assert claim q18_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_18) { by : $clog }
+    assert claim q18_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $ca_qc_adm_pia_ok, consent: $c_qc_18, subject: $s_ca_marc) { by : $clog }
+    assert claim q18_adm : forma::privacy::ca::qc::law25::governance::QcLaw25ExclusivelyAutomatedDecision(operation: $ca_qc_adm_pia_ok) { by : $reg }
+    assert claim q18_sg : forma::privacy::ca::qc::law25::governance::QcLaw25Sec12_1SafeguardsClaimed(operation: $ca_qc_adm_pia_ok, assessment: $ass_adm_18) { by : $comp }
+    assert claim q18_sby : std::world::observation::AssessedBy(assessment: $ass_adm_18, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim q18_sv : std::world::observation::AssessmentValue(assessment: $ass_adm_18, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim q18_pia : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25PiaStatutoryTriggerPresent(operation: $ca_qc_adm_pia_ok, trigger_kind: $QcLaw25Sec3_3SystemOrElectronicService) { by : $reg }
+    assert claim q18_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $ca_qc_adm_pia_ok, assessment: $ass_q18_ia) { by : $comp }
+    assert claim q18_iaby : std::world::observation::AssessedBy(assessment: $ass_q18_ia, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim q18_iav : std::world::observation::AssessmentValue(assessment: $ass_q18_ia, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+
+    // Quebec Law 25 Sec. 17 Out-of-Quebec Transfers (QC -> Ontario) & Sec. 3.5 Incident
+    assert claim qtr1_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_qc_ontario_ok, operation: $ca_qc_manifest_sep_ok) { by : $reg }
+    assert claim qtr1_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_qc_ontario_ok, occurred_at: $t_eval) { by : $clock }
+    assert claim qtr1_j : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_qc_ontario_ok, jurisdiction: $jur_ontario) { by : $reg }
+    assert claim qtr1_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_qc_ontario_ok, mechanism: $mech_qc_1) { by : $comp }
+    assert claim qtr1_wa : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17WrittenAgreementExecuted(transfer: $tr_qc_ontario_ok, mechanism: $mech_qc_1) { by : $comp }
+    assert claim qtr1_pia : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17PiaClaimed(transfer: $tr_qc_ontario_ok, assessment: $ass_qtr_1) { by : $comp }
+    assert claim qtr1_pby : std::world::observation::AssessedBy(assessment: $ass_qtr_1, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim qtr1_pv : std::world::observation::AssessmentValue(assessment: $ass_qtr_1, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim qtr1_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_qc_ontario_ok, universe: $UniverseTransferConditions, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+
+    assert claim qtr2_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_qc_ontario_no_contract_denied, operation: $ca_qc_manifest_sep_ok) { by : $reg }
+    assert claim qtr2_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_qc_ontario_no_contract_denied, occurred_at: $t_eval) { by : $clock }
+    assert claim qtr2_pia : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17PiaClaimed(transfer: $tr_qc_ontario_no_contract_denied, assessment: $ass_qtr_2) { by : $comp }
+    assert claim qtr2_pby : std::world::observation::AssessedBy(assessment: $ass_qtr_2, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim qtr2_pv : std::world::observation::AssessmentValue(assessment: $ass_qtr_2, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+    assert claim qtr2_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_qc_ontario_no_contract_denied, universe: $UniverseTransferConditions, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+
+    assert claim qtr3_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_qc_ontario_no_pia_denied, operation: $ca_qc_manifest_sep_ok) { by : $reg }
+    assert claim qtr3_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_qc_ontario_no_pia_denied, occurred_at: $t_eval) { by : $clock }
+    assert claim qtr3_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_qc_ontario_no_pia_denied, mechanism: $mech_qc_3) { by : $comp }
+    assert claim qtr3_wa : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17WrittenAgreementExecuted(transfer: $tr_qc_ontario_no_pia_denied, mechanism: $mech_qc_3) { by : $comp }
+    assert claim qtr3_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_qc_ontario_no_pia_denied, universe: $UniverseTransferConditions, authority: $ca_privacy_commissioner, closure_basis: $cb) { by : $ca_privacy_commissioner }
+
+    assert claim qc_br : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25SeriousInjuryRiskClaimed(incident: $inc_qc_serious, assessment: $ass_qc_inc) { by : $sec }
+    assert claim qc_br_by : std::world::observation::AssessedBy(assessment: $ass_qc_inc, assessor: $ca_privacy_commissioner) { by : $ca_privacy_commissioner }
+    assert claim qc_br_v : std::world::observation::AssessmentValue(assessment: $ass_qc_inc, assessment_value: $AssessmentFavorable) { by : $ca_privacy_commissioner }
+
+    // =========================================================================
+    // PART 3: Dual Tripartition Audits across ALL 18 Declared Operations
+    // =========================================================================
+    relation PipedaTripartitionOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation PipedaTripartitionOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation QcLaw25TripartitionOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation QcLaw25TripartitionOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+
+    rule PipOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::diagnostics::PipedaOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::ca::pipeda::diagnostics::PipedaOperationSubstantivelyImpeded(operation: ?op)
+        derive positive PipedaTripartitionOverlap(operation: ?op)
+    }
+    rule PipOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::diagnostics::PipedaOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::ca::pipeda::diagnostics::PipedaOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive PipedaTripartitionOverlap(operation: ?op)
+    }
+    rule PipOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::diagnostics::PipedaOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::ca::pipeda::diagnostics::PipedaOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive PipedaTripartitionOverlap(operation: ?op)
+    }
+    rule PipOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::pipeda::diagnostics::PipedaOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::ca::pipeda::diagnostics::PipedaOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::ca::pipeda::diagnostics::PipedaOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive PipedaTripartitionOrphan(operation: ?op)
+    }
+
+    rule QcOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationSubstantivelyImpeded(operation: ?op)
+        derive positive QcLaw25TripartitionOverlap(operation: ?op)
+    }
+    rule QcOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive QcLaw25TripartitionOverlap(operation: ?op)
+    }
+    rule QcOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive QcLaw25TripartitionOverlap(operation: ?op)
+    }
+    rule QcOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::ca::qc::law25::diagnostics::QcLaw25OperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive QcLaw25TripartitionOrphan(operation: ?op)
+    }
+
+    infer AllDeclaredCaOps using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+    }
+
+    infer CheckBothCaTripartitionsClean using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaTripartitionOverlap(operation: ?o1)
+        goal PipedaTripartitionOrphan(operation: ?o2)
+        goal QcLaw25TripartitionOverlap(operation: ?o3)
+        goal QcLaw25TripartitionOrphan(operation: ?o4)
+    }
+
+    export {
+        PipedaTripartitionOverlap,
+        PipedaTripartitionOrphan,
+        QcLaw25TripartitionOverlap,
+        QcLaw25TripartitionOrphan,
+        PipOv1, PipOv2, PipOv3, PipOrph,
+        QcOv1, QcOv2, QcOv3, QcOrph,
+        AllDeclaredCaOps,
+        CheckBothCaTripartitionsClean
+    }
+}

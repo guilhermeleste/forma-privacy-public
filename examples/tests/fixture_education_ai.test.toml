@@ -1,0 +1,229 @@
+format = 1
+name = "fixture_education_ai"
+
+[world]
+roots = ["forma::privacy::examples::fixture_education_ai_composition"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "edtech_minor_tutor_admissible"
+operation = "run"
+application = "TutorMinorBi"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "TutorMinorBi"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "AnpdMinorProcessingAdmissible"
+exact = 1
+
+[[case]]
+name = "edtech_minor_tutor_granted"
+operation = "run"
+application = "AuthorizeTutorMinor"
+gas = 150000
+args = { op = "$op_tutor_minor" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeTutorMinor"
+status = "GRANTED"
+
+[[case]]
+name = "edtech_minor_tutor_unified_granted"
+operation = "run"
+application = "AuthorizeTutorMinorUnified"
+gas = 150000
+args = { op = "$op_tutor_minor" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeTutorMinorUnified"
+status = "GRANTED"
+
+[[case]]
+name = "edtech_retrain_purpose_creep"
+operation = "run"
+application = "RetrainCreep"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RetrainCreep"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PurposeCreepViolation"
+exact = 1
+
+[[case]]
+name = "edtech_retrain_purpose_creep_denied"
+operation = "run"
+application = "AuthorizeModelRetrainCreep"
+gas = 150000
+args = { op = "$op_model_retrain_creep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeModelRetrainCreep"
+status = "DENIED"
+
+[[case]]
+name = "edtech_revoked_tutor_absent"
+operation = "run"
+application = "RevokedTutorLawful"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RevokedTutorLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 0
+
+[[case]]
+name = "edtech_revoked_tutor_denied"
+operation = "run"
+application = "AuthorizeTutorRevoked"
+gas = 150000
+args = { op = "$op_tutor_revoked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeTutorRevoked"
+status = "DENIED"
+
+[[case]]
+name = "edtech_llm_eu_adequacy"
+operation = "run"
+application = "LlmEuTransferAuth"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "LlmEuTransferAuth"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferOperationAdmissible"
+exact = 1
+
+[[case]]
+name = "edtech_llm_eu_granted"
+operation = "run"
+application = "AuthorizeLlmEuTransfer"
+gas = 150000
+args = { transfer = "$tr_llm_eu" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLlmEuTransfer"
+status = "GRANTED"
+
+[[case]]
+name = "edtech_llm_us_bare_absent"
+operation = "run"
+application = "LlmUsBareTransferAuth"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "LlmUsBareTransferAuth"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferOperationAdmissible"
+exact = 0
+
+[[case]]
+name = "edtech_llm_us_bare_denied"
+operation = "run"
+application = "AuthorizeLlmUsBareTransfer"
+gas = 150000
+args = { transfer = "$tr_llm_us_bare" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLlmUsBareTransfer"
+status = "DENIED"
+
+[[case]]
+name = "edtech_llm_us_scc_authorized"
+operation = "run"
+application = "LlmUsSccTransferAuth"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "LlmUsSccTransferAuth"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferOperationAdmissible"
+exact = 1
+
+[[case]]
+name = "edtech_llm_us_scc_granted"
+operation = "run"
+application = "AuthorizeLlmUsSccTransfer"
+gas = 150000
+args = { transfer = "$tr_llm_us_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLlmUsSccTransfer"
+status = "GRANTED"
+
+[[case]]
+name = "edtech_architecture_composed"
+operation = "run"
+application = "EducationAiPrivacyArchitecture"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "EducationAiPrivacyArchitecture"
+status = "COMPOSED"
+
+[[case]]
+name = "edtech_out_of_gas_incomplete"
+operation = "run"
+application = "TutorMinorBi"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "TutorMinorBi"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "edtech_low_gas_authorize_unresolved"
+operation = "run"
+application = "AuthorizeTutorMinor"
+gas = 1
+args = { op = "$op_tutor_minor" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeTutorMinor"
+status = "UNRESOLVED"

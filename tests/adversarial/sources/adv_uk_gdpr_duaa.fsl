@@ -1,0 +1,401 @@
+/// Adversarial UK GDPR / DPA 2018 / DUAA 2025 Suite (v0.9.2):
+/// Covers:
+///   1. DUAA Art. 6(1)(ea) RLI without LIA vs non-Annex-1 rejection vs solely-RLI resilience tag;
+///   2. Standard Art. 6(1)(f) LIA requirement (favorable GRANTED, missing SubstantivelyImpeded,
+///      unassessed EpistemicallyIndeterminate, unfavorable SubstantivelyImpeded);
+///   3. DUAA Arts. 22A-22D ADM: ordinary data w/ Art. 6(1)(f)+LIA+Art. 22C GRANTED; missing Art. 22C
+///      DENIED; pending Art. 22C Indeterminate; RLI+ADM Art. 22B(4) DENIED + DeficiencyUkDuaaRliAdmProhibited;
+///   4. DUAA Art. 22B special-category ADM: Art. 9(2)(h) DENIED vs Art. 9(2)(a) GRANTED vs
+///      Art. 9(2)(g)+Contract/Law backing GRANTED;
+///   5. Multi-subject Art. 9(2)(a) universal explicit consent (1-of-2 DENIED vs 2-of-2 GRANTED);
+///   6. Art. 8 / DPA 2018 s. 9 child (<13) consent (missing guardian DENIED vs with guardian GRANTED);
+///   7. Art. 35(3) mandatory DPIA -> UkGdprDpiaLegallyRequired + universal ImpactAssessmentLegallyRequired;
+///   8. Chapter V & DUAA Sch. 7 transfers: Adequacy ONLY vs Adequacy+IDTA+TRA fallback vs
+///      IDTA without TRA DENIED vs IDTA+TRA without $UniverseTransferConditions DENIED;
+///   9. Zero overlaps & zero orphans across ALL declared UK operations.
+module forma::privacy::adversarial::adv_uk_gdpr_duaa {
+    import std::world::party
+    import std::world::classification
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::uk::gdpr::sources
+    import forma::privacy::uk::gdpr::legal_bases
+    import forma::privacy::uk::gdpr::rights_transfers_dpia
+    import forma::privacy::uk::gdpr::diagnostics
+    import forma::privacy::uk::gdpr::resilience
+
+    // Authorities, controller, clock, and representation verification
+    assert claim uk_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $reg }
+    assert claim uk_auth_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $uk_ico_board, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim uk_auth_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $uk_ico_board, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim uk_auth_r : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $uk_ico_board, scope: $ScopeRepresentationVerification) { by : $reg }
+    assert claim uk_stand : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $uk_ico_board, governed_party: $uk_ctrl) { by : $reg }
+
+    assert claim uk_clk : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+    assert claim uk_clk_sch7 : std::world::time::TemporalContains(container: $interval_uk_duaa_2026_02_05_onward, contained: $t_eval) { by : $clock }
+
+    // Datums
+    assert claim uk_dg_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_uk_gen, subject: $s_uk_oliver) { by : $reg }
+    assert claim uk_dg_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_uk_gen, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk_dg_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_uk_gen, universe: $UniverseDatumSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+
+    assert claim uk_ds_s1 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_uk_health_multi, subject: $s_uk_oliver) { by : $reg }
+    assert claim uk_ds_s2 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_uk_health_multi, subject: $s_uk_amelia) { by : $reg }
+    assert claim uk_ds_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_uk_health_multi, purpose: $p_uk_med) { by : $reg }
+    assert claim uk_ds_k : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_uk_health_multi, category: $UkGdprCatHealth, scheme: $UkGdprSpecialCategoryScheme) { by : $reg }
+    assert claim uk_ds_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_uk_health_multi, universe: $UniverseDatumSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+
+    assert claim uk_dk_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_uk_kid, subject: $s_uk_kid_12) { by : $reg }
+    assert claim uk_dk_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_uk_kid, purpose: $p_uk_iss) { by : $reg }
+    assert claim uk_dk_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_uk_kid, universe: $UniverseDatumSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk_kid_tag : forma::privacy::uk::gdpr::legal_bases::UkGdprChildDataSubject(subject: $s_uk_kid_12) { by : $reg }
+
+    // Guardian verification for child ($s_uk_kid_12)
+    assert claim uk_rep : forma::privacy::core::roles::LegalRepresentativeOfSubject(representative: $s_uk_parent, subject: $s_uk_kid_12, representation_authority: $ra_uk_parent) { by : $reg }
+    assert claim uk_rep_ver : forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: $ra_uk_parent, assessment: $ass_rep_uk) { by : $uk_ico_board }
+    assert claim uk_rep_by : std::world::observation::AssessedBy(assessment: $ass_rep_uk, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk_rep_val : std::world::observation::AssessmentValue(assessment: $ass_rep_uk, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    // 1. DUAA Art. 6(1)(ea) RLI valid (Crime Detection/Prevention), NO LIA -> GRANTED, SolelyOnRli=1
+    assert claim uk1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_rli_ok) { by : $reg }
+    assert claim uk1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_rli_ok, datum: $d_uk_gen) { by : $reg }
+    assert claim uk1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_rli_ok, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_rli_ok, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_rli_ok, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_rli_ok, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk1_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_rli_ok, basis: $b_uk_rli_1, permission: $pm_uk_1) { by : $comp }
+    assert claim uk1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_rli_1, kind: $UkGdprArt6eaRecognisedLegitimateInterest) { by : $comp }
+    assert claim uk1_rli : forma::privacy::uk::gdpr::legal_bases::UkDuaaRliCategoryClaimed(operation: $uk_op_rli_ok, basis: $b_uk_rli_1, rli_kind: $UkDuaaRliCrimeDetectionPrevention) { by : $comp }
+    assert claim uk1_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_rli_1, operation: $uk_op_rli_ok, assessment: $ass_uk_1) { by : $uk_ico_board }
+    assert claim uk1_by : std::world::observation::AssessedBy(assessment: $ass_uk_1, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk1_v : std::world::observation::AssessmentValue(assessment: $ass_uk_1, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    // 2. DUAA Art. 6(1)(ea) RLI with NON-Annex-1 kind -> DENIED, SubstantivelyImpeded, DeficiencyUkDuaaRliNotEnumerated
+    assert claim uk2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_rli_bad_kind) { by : $reg }
+    assert claim uk2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_rli_bad_kind, datum: $d_uk_gen) { by : $reg }
+    assert claim uk2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_rli_bad_kind, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_rli_bad_kind, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_rli_bad_kind, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_rli_bad_kind, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk2_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_rli_bad_kind, basis: $b_uk_rli_2, permission: $pm_uk_2) { by : $comp }
+    assert claim uk2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_rli_2, kind: $UkGdprArt6eaRecognisedLegitimateInterest) { by : $comp }
+    assert claim uk2_rli : forma::privacy::uk::gdpr::legal_bases::UkDuaaRliCategoryClaimed(operation: $uk_op_rli_bad_kind, basis: $b_uk_rli_2, rli_kind: $CustomCommercialMarketingNonAnnex1) { by : $comp }
+    assert claim uk2_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_rli_2, operation: $uk_op_rli_bad_kind, assessment: $ass_uk_2) { by : $uk_ico_board }
+    assert claim uk2_by : std::world::observation::AssessedBy(assessment: $ass_uk_2, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk2_v : std::world::observation::AssessmentValue(assessment: $ass_uk_2, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    // 3. Standard Art. 6(1)(f) Legitimate Interests:
+    //    3a. $uk_op_li_no_lia (missing LIA) -> DENIED, SubstantivelyImpeded, DeficiencyUkGdprLiaBalancingMissing
+    assert claim uk3a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_li_no_lia) { by : $reg }
+    assert claim uk3a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_li_no_lia, datum: $d_uk_gen) { by : $reg }
+    assert claim uk3a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_li_no_lia, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk3a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_no_lia, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_no_lia, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_no_lia, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3a_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_li_no_lia, basis: $b_uk_li_3a, permission: $pm_uk_3a) { by : $comp }
+    assert claim uk3a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_li_3a, kind: $UkGdprArt6fLegitimateInterests) { by : $comp }
+    assert claim uk3a_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_li_3a, operation: $uk_op_li_no_lia, assessment: $ass_uk_3a) { by : $uk_ico_board }
+    assert claim uk3a_by : std::world::observation::AssessedBy(assessment: $ass_uk_3a, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk3a_v : std::world::observation::AssessmentValue(assessment: $ass_uk_3a, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    //    3b. $uk_op_li_pending_lia -> EpistemicallyIndeterminate
+    assert claim uk3b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_li_pending_lia) { by : $reg }
+    assert claim uk3b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_li_pending_lia, datum: $d_uk_gen) { by : $reg }
+    assert claim uk3b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_li_pending_lia, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk3b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_pending_lia, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_pending_lia, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_pending_lia, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3b_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_li_pending_lia, basis: $b_uk_li_3b, permission: $pm_uk_3b) { by : $comp }
+    assert claim uk3b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_li_3b, kind: $UkGdprArt6fLegitimateInterests) { by : $comp }
+    assert claim uk3b_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_li_3b, operation: $uk_op_li_pending_lia, assessment: $ass_uk_3b) { by : $uk_ico_board }
+    assert claim uk3b_by : std::world::observation::AssessedBy(assessment: $ass_uk_3b, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk3b_v : std::world::observation::AssessmentValue(assessment: $ass_uk_3b, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk3b_lia : forma::privacy::uk::gdpr::legal_bases::UkGdprLiaBalancingClaimed(operation: $uk_op_li_pending_lia, basis: $b_uk_li_3b, assessment: $ass_lia_3b_unass) { by : $comp }
+
+    //    3c. $uk_op_li_unfavorable_lia -> SubstantivelyImpeded
+    assert claim uk3c_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_li_unfavorable_lia) { by : $reg }
+    assert claim uk3c_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_li_unfavorable_lia, datum: $d_uk_gen) { by : $reg }
+    assert claim uk3c_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_li_unfavorable_lia, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk3c_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_unfavorable_lia, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3c_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_unfavorable_lia, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3c_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_li_unfavorable_lia, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk3c_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_li_unfavorable_lia, basis: $b_uk_li_3c, permission: $pm_uk_3c) { by : $comp }
+    assert claim uk3c_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_li_3c, kind: $UkGdprArt6fLegitimateInterests) { by : $comp }
+    assert claim uk3c_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_li_3c, operation: $uk_op_li_unfavorable_lia, assessment: $ass_uk_3c) { by : $uk_ico_board }
+    assert claim uk3c_by : std::world::observation::AssessedBy(assessment: $ass_uk_3c, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk3c_v : std::world::observation::AssessmentValue(assessment: $ass_uk_3c, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk3c_lia : forma::privacy::uk::gdpr::legal_bases::UkGdprLiaBalancingClaimed(operation: $uk_op_li_unfavorable_lia, basis: $b_uk_li_3c, assessment: $ass_lia_3c) { by : $comp }
+    assert claim uk3c_lby : std::world::observation::AssessedBy(assessment: $ass_lia_3c, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk3c_lv : std::world::observation::AssessmentValue(assessment: $ass_lia_3c, assessment_value: $AssessmentUnfavorable) { by : $uk_ico_board }
+
+    // 4. DUAA Arts. 22A-22D ADM:
+    //    4a. $uk_op_adm_ord_ok: Art. 6(1)(f) + favorable LIA + SignificantADM + Art. 22C safeguards -> GRANTED
+    assert claim uk4a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_adm_ord_ok) { by : $reg }
+    assert claim uk4a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_adm_ord_ok, datum: $d_uk_gen) { by : $reg }
+    assert claim uk4a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_adm_ord_ok, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk4a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_ord_ok, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_ord_ok, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_ord_ok, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4a_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_adm_ord_ok, basis: $b_uk_adm_4a, permission: $pm_uk_4a) { by : $comp }
+    assert claim uk4a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_adm_4a, kind: $UkGdprArt6fLegitimateInterests) { by : $comp }
+    assert claim uk4a_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_adm_4a, operation: $uk_op_adm_ord_ok, assessment: $ass_uk_4a) { by : $uk_ico_board }
+    assert claim uk4a_by : std::world::observation::AssessedBy(assessment: $ass_uk_4a, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk4a_v : std::world::observation::AssessmentValue(assessment: $ass_uk_4a, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk4a_lia : forma::privacy::uk::gdpr::legal_bases::UkGdprLiaBalancingClaimed(operation: $uk_op_adm_ord_ok, basis: $b_uk_adm_4a, assessment: $ass_lia_4a) { by : $comp }
+    assert claim uk4a_lby : std::world::observation::AssessedBy(assessment: $ass_lia_4a, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk4a_lv : std::world::observation::AssessmentValue(assessment: $ass_lia_4a, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk4a_adm : forma::privacy::uk::gdpr::legal_bases::UkDuaaSignificantAdmOperation(operation: $uk_op_adm_ord_ok) { by : $reg }
+    assert claim uk4a_sg : forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cSafeguardsClaimed(operation: $uk_op_adm_ord_ok, assessment: $ass_22c_4a) { by : $comp }
+    assert claim uk4a_sby : std::world::observation::AssessedBy(assessment: $ass_22c_4a, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk4a_sv : std::world::observation::AssessmentValue(assessment: $ass_22c_4a, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    //    4b. $uk_op_adm_no_22c: ADM without Art. 22C safeguards -> DENIED, SubstantivelyImpeded
+    assert claim uk4b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_adm_no_22c) { by : $reg }
+    assert claim uk4b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_adm_no_22c, datum: $d_uk_gen) { by : $reg }
+    assert claim uk4b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_adm_no_22c, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk4b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_no_22c, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_no_22c, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_no_22c, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4b_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_adm_no_22c, basis: $b_uk_adm_4b, permission: $pm_uk_4b) { by : $comp }
+    assert claim uk4b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_adm_4b, kind: $UkGdprArt6bContract) { by : $comp }
+    assert claim uk4b_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_adm_4b, operation: $uk_op_adm_no_22c, assessment: $ass_uk_4b) { by : $uk_ico_board }
+    assert claim uk4b_by : std::world::observation::AssessedBy(assessment: $ass_uk_4b, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk4b_v : std::world::observation::AssessmentValue(assessment: $ass_uk_4b, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk4b_adm : forma::privacy::uk::gdpr::legal_bases::UkDuaaSignificantAdmOperation(operation: $uk_op_adm_no_22c) { by : $reg }
+
+    //    4c. $uk_op_adm_22c_pending: ADM with unassessed Art. 22C claim -> EpistemicallyIndeterminate
+    assert claim uk4c_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_adm_22c_pending) { by : $reg }
+    assert claim uk4c_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_adm_22c_pending, datum: $d_uk_gen) { by : $reg }
+    assert claim uk4c_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_adm_22c_pending, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk4c_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_22c_pending, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4c_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_22c_pending, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4c_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_22c_pending, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4c_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_adm_22c_pending, basis: $b_uk_adm_4c, permission: $pm_uk_4c) { by : $comp }
+    assert claim uk4c_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_adm_4c, kind: $UkGdprArt6bContract) { by : $comp }
+    assert claim uk4c_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_adm_4c, operation: $uk_op_adm_22c_pending, assessment: $ass_uk_4c) { by : $uk_ico_board }
+    assert claim uk4c_by : std::world::observation::AssessedBy(assessment: $ass_uk_4c, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk4c_v : std::world::observation::AssessmentValue(assessment: $ass_uk_4c, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk4c_adm : forma::privacy::uk::gdpr::legal_bases::UkDuaaSignificantAdmOperation(operation: $uk_op_adm_22c_pending) { by : $reg }
+    assert claim uk4c_sg : forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cSafeguardsClaimed(operation: $uk_op_adm_22c_pending, assessment: $ass_22c_4c_unass) { by : $comp }
+
+    //    4d. $uk_op_adm_rli_forbidden: DUAA Art. 22B(4) prohibits RLI for ADM even with Art. 22C safeguards -> DENIED + DeficiencyUkDuaaRliAdmProhibited
+    assert claim uk4d_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_adm_rli_forbidden) { by : $reg }
+    assert claim uk4d_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_adm_rli_forbidden, datum: $d_uk_gen) { by : $reg }
+    assert claim uk4d_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_adm_rli_forbidden, purpose: $p_uk_sec) { by : $reg }
+    assert claim uk4d_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_rli_forbidden, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4d_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_rli_forbidden, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4d_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_rli_forbidden, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk4d_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_adm_rli_forbidden, basis: $b_uk_adm_4d, permission: $pm_uk_4d) { by : $comp }
+    assert claim uk4d_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_adm_4d, kind: $UkGdprArt6eaRecognisedLegitimateInterest) { by : $comp }
+    assert claim uk4d_rli : forma::privacy::uk::gdpr::legal_bases::UkDuaaRliCategoryClaimed(operation: $uk_op_adm_rli_forbidden, basis: $b_uk_adm_4d, rli_kind: $UkDuaaRliCrimeDetectionPrevention) { by : $comp }
+    assert claim uk4d_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_adm_4d, operation: $uk_op_adm_rli_forbidden, assessment: $ass_uk_4d) { by : $uk_ico_board }
+    assert claim uk4d_by : std::world::observation::AssessedBy(assessment: $ass_uk_4d, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk4d_v : std::world::observation::AssessmentValue(assessment: $ass_uk_4d, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk4d_adm : forma::privacy::uk::gdpr::legal_bases::UkDuaaSignificantAdmOperation(operation: $uk_op_adm_rli_forbidden) { by : $reg }
+    assert claim uk4d_sg : forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cSafeguardsClaimed(operation: $uk_op_adm_rli_forbidden, assessment: $ass_22c_4d) { by : $comp }
+    assert claim uk4d_sby : std::world::observation::AssessedBy(assessment: $ass_22c_4d, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk4d_sv : std::world::observation::AssessmentValue(assessment: $ass_22c_4d, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    // 5. DUAA Art. 22B Special Category ADM:
+    //    5a. $uk_op_adm_spec_9h: Special datum + ADM + Art. 9(2)(h) HealthSocialCare -> DENIED (must be 9(2)(a) or 9(2)(g))
+    assert claim uk5a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_adm_spec_9h) { by : $reg }
+    assert claim uk5a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_adm_spec_9h, datum: $d_uk_health_multi) { by : $reg }
+    assert claim uk5a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_adm_spec_9h, purpose: $p_uk_med) { by : $reg }
+    assert claim uk5a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_spec_9h, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk5a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_spec_9h, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk5a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_spec_9h, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk5a_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_adm_spec_9h, basis: $b_uk_5a, permission: $pm_uk_5a) { by : $comp }
+    assert claim uk5a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_5a, kind: $UkGdprArt6cLegalObligation) { by : $comp }
+    assert claim uk5a_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_5a, operation: $uk_op_adm_spec_9h, assessment: $ass_uk_5a) { by : $uk_ico_board }
+    assert claim uk5a_by : std::world::observation::AssessedBy(assessment: $ass_uk_5a, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk5a_v : std::world::observation::AssessmentValue(assessment: $ass_uk_5a, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk5a_a9 : forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: $uk_op_adm_spec_9h, exception_kind: $UkGdprArt9HealthSocialCare, assessment: $ass_a9_5a) { by : $comp }
+    assert claim uk5a_a9by : std::world::observation::AssessedBy(assessment: $ass_a9_5a, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk5a_a9v : std::world::observation::AssessmentValue(assessment: $ass_a9_5a, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk5a_adm : forma::privacy::uk::gdpr::legal_bases::UkDuaaSignificantAdmOperation(operation: $uk_op_adm_spec_9h) { by : $reg }
+    assert claim uk5a_sg : forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cSafeguardsClaimed(operation: $uk_op_adm_spec_9h, assessment: $ass_22c_5a) { by : $comp }
+    assert claim uk5a_sby : std::world::observation::AssessedBy(assessment: $ass_22c_5a, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk5a_sv : std::world::observation::AssessmentValue(assessment: $ass_22c_5a, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    //    5b. $uk_op_adm_spec_9g_ok: Special datum + ADM + Art. 9(2)(g) SubstantialPublicInterest + Law/Contract backing + Art. 22C + DPIA trigger -> GRANTED
+    assert claim uk5b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_adm_spec_9g_ok) { by : $reg }
+    assert claim uk5b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_adm_spec_9g_ok, datum: $d_uk_health_multi) { by : $reg }
+    assert claim uk5b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_adm_spec_9g_ok, purpose: $p_uk_med) { by : $reg }
+    assert claim uk5b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_spec_9g_ok, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk5b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_spec_9g_ok, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk5b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_adm_spec_9g_ok, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk5b_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $uk_op_adm_spec_9g_ok, basis: $b_uk_5b, permission: $pm_uk_5b) { by : $comp }
+    assert claim uk5b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_5b, kind: $UkGdprArt6ePublicTask) { by : $comp }
+    assert claim uk5b_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_uk_5b, operation: $uk_op_adm_spec_9g_ok, assessment: $ass_uk_5b) { by : $uk_ico_board }
+    assert claim uk5b_by : std::world::observation::AssessedBy(assessment: $ass_uk_5b, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk5b_v : std::world::observation::AssessmentValue(assessment: $ass_uk_5b, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk5b_a9 : forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: $uk_op_adm_spec_9g_ok, exception_kind: $UkGdprArt9SubstantialPublicInterest, assessment: $ass_a9_5b) { by : $comp }
+    assert claim uk5b_a9by : std::world::observation::AssessedBy(assessment: $ass_a9_5b, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk5b_a9v : std::world::observation::AssessmentValue(assessment: $ass_a9_5b, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk5b_law : forma::privacy::uk::gdpr::legal_bases::UkDuaaAdmArt9ContractOrLawBacking(operation: $uk_op_adm_spec_9g_ok, legal_backing: $uk_statute_backing) { by : $comp }
+    assert claim uk5b_adm : forma::privacy::uk::gdpr::legal_bases::UkDuaaSignificantAdmOperation(operation: $uk_op_adm_spec_9g_ok) { by : $reg }
+    assert claim uk5b_sg : forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cSafeguardsClaimed(operation: $uk_op_adm_spec_9g_ok, assessment: $ass_22c_5b) { by : $comp }
+    assert claim uk5b_sby : std::world::observation::AssessedBy(assessment: $ass_22c_5b, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk5b_sv : std::world::observation::AssessmentValue(assessment: $ass_22c_5b, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim uk5b_dpia : forma::privacy::uk::gdpr::rights_transfers_dpia::UkGdprArt35StatutoryTriggerPresent(operation: $uk_op_adm_spec_9g_ok, trigger_kind: $UkGdprArt35SystematicProfilingEval) { by : $reg }
+    assert claim uk5b_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $uk_op_adm_spec_9g_ok, assessment: $ass_uk5b_ia) { by : $comp }
+    assert claim uk5b_iaby : std::world::observation::AssessedBy(assessment: $ass_uk5b_ia, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk5b_iav : std::world::observation::AssessmentValue(assessment: $ass_uk5b_ia, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    // 6. Multi-subject Art. 9(2)(a) Explicit Consent & ADM:
+    //    6a. $uk_op_art9_partial_exp: ONLY $s_uk_oliver gave explicit consent ($s_uk_amelia missing) -> DENIED
+    assert claim uk6a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_art9_partial_exp) { by : $reg }
+    assert claim uk6a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_art9_partial_exp, datum: $d_uk_health_multi) { by : $reg }
+    assert claim uk6a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_art9_partial_exp, purpose: $p_uk_med) { by : $reg }
+    assert claim uk6a_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $uk_op_art9_partial_exp, evaluated_at: $t_eval) { by : $clock }
+    assert claim uk6a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_art9_partial_exp, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk6a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_art9_partial_exp, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk6a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_art9_partial_exp, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk6a_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_art9_partial_exp, universe: $UniverseOperationEvalTimes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk6a_g1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_uk_6a_o, subject: $s_uk_oliver, basis: $b_uk_6a, purpose: $p_uk_med, granted_at: $t0) { by : $clog }
+    assert claim uk6a_sc1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_uk_6a_o, operation: $uk_op_art9_partial_exp) { by : $clog }
+    assert claim uk6a_g2 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_uk_6a_a, subject: $s_uk_amelia, basis: $b_uk_6a, purpose: $p_uk_med, granted_at: $t0) { by : $clog }
+    assert claim uk6a_sc2 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_uk_6a_a, operation: $uk_op_art9_partial_exp) { by : $clog }
+    assert claim uk6a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_6a, kind: $UkGdprArt6aConsent) { by : $clog }
+    assert claim uk6a_ec1 : forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExplicitConsentRecorded(operation: $uk_op_art9_partial_exp, consent: $c_uk_6a_o, subject: $s_uk_oliver) { by : $clog }
+
+    //    6b. $uk_op_art9_univ_adm_ok: BOTH $s_uk_oliver and $s_uk_amelia gave explicit consent + ADM + Art. 22C -> GRANTED, Art9SolelyOnExplicitConsent=1
+    assert claim uk6b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_art9_univ_adm_ok) { by : $reg }
+    assert claim uk6b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_art9_univ_adm_ok, datum: $d_uk_health_multi) { by : $reg }
+    assert claim uk6b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_art9_univ_adm_ok, purpose: $p_uk_med) { by : $reg }
+    assert claim uk6b_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $uk_op_art9_univ_adm_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim uk6b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_art9_univ_adm_ok, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk6b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_art9_univ_adm_ok, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk6b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_art9_univ_adm_ok, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk6b_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_art9_univ_adm_ok, universe: $UniverseOperationEvalTimes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk6b_g1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_uk_6b_o, subject: $s_uk_oliver, basis: $b_uk_6b, purpose: $p_uk_med, granted_at: $t0) { by : $clog }
+    assert claim uk6b_sc1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_uk_6b_o, operation: $uk_op_art9_univ_adm_ok) { by : $clog }
+    assert claim uk6b_g2 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_uk_6b_a, subject: $s_uk_amelia, basis: $b_uk_6b, purpose: $p_uk_med, granted_at: $t0) { by : $clog }
+    assert claim uk6b_sc2 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_uk_6b_a, operation: $uk_op_art9_univ_adm_ok) { by : $clog }
+    assert claim uk6b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_6b, kind: $UkGdprArt6aConsent) { by : $clog }
+    assert claim uk6b_ec1 : forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExplicitConsentRecorded(operation: $uk_op_art9_univ_adm_ok, consent: $c_uk_6b_o, subject: $s_uk_oliver) { by : $clog }
+    assert claim uk6b_ec2 : forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExplicitConsentRecorded(operation: $uk_op_art9_univ_adm_ok, consent: $c_uk_6b_a, subject: $s_uk_amelia) { by : $clog }
+    assert claim uk6b_adm : forma::privacy::uk::gdpr::legal_bases::UkDuaaSignificantAdmOperation(operation: $uk_op_art9_univ_adm_ok) { by : $reg }
+    assert claim uk6b_sg : forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cSafeguardsClaimed(operation: $uk_op_art9_univ_adm_ok, assessment: $ass_22c_6b) { by : $comp }
+    assert claim uk6b_sby : std::world::observation::AssessedBy(assessment: $ass_22c_6b, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim uk6b_sv : std::world::observation::AssessmentValue(assessment: $ass_22c_6b, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    // 7. UK GDPR Art. 8 / DPA 2018 s. 9 Child (<13) Consent:
+    //    7a. $uk_op_child_no_parent: self-granted without parental holder -> DENIED
+    assert claim uk7a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_child_no_parent) { by : $reg }
+    assert claim uk7a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_child_no_parent, datum: $d_uk_kid) { by : $reg }
+    assert claim uk7a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_child_no_parent, purpose: $p_uk_iss) { by : $reg }
+    assert claim uk7a_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $uk_op_child_no_parent, evaluated_at: $t_eval) { by : $clock }
+    assert claim uk7a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_child_no_parent, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk7a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_child_no_parent, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk7a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_child_no_parent, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk7a_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_child_no_parent, universe: $UniverseOperationEvalTimes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk7a_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_uk_kid_7a, subject: $s_uk_kid_12, basis: $b_uk_7a, purpose: $p_uk_iss, granted_at: $t0) { by : $clog }
+    assert claim uk7a_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_uk_kid_7a, operation: $uk_op_child_no_parent) { by : $clog }
+    assert claim uk7a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_7a, kind: $UkGdprArt6aConsent) { by : $clog }
+
+    //    7b. $uk_op_child_parent_ok: representative parental consent -> GRANTED
+    assert claim uk7b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $uk_ctrl, privacy_role: $role_controller, operation: $uk_op_child_parent_ok) { by : $reg }
+    assert claim uk7b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $uk_op_child_parent_ok, datum: $d_uk_kid) { by : $reg }
+    assert claim uk7b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $uk_op_child_parent_ok, purpose: $p_uk_iss) { by : $reg }
+    assert claim uk7b_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $uk_op_child_parent_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim uk7b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_child_parent_ok, universe: $UniverseOperationData, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk7b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_child_parent_ok, universe: $UniverseOperationSubjects, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk7b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_child_parent_ok, universe: $UniverseOperationPurposes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk7b_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $uk_op_child_parent_ok, universe: $UniverseOperationEvalTimes, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+    assert claim uk7b_g : forma::privacy::core::basis::ConsentGrantedByRepresentative(consent: $c_uk_kid_7b, grantor: $s_uk_parent, subject: $s_uk_kid_12, representation_authority: $ra_uk_parent, basis: $b_uk_7b, purpose: $p_uk_iss, granted_at: $t0) { by : $clog }
+    assert claim uk7b_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_uk_kid_7b, operation: $uk_op_child_parent_ok) { by : $clog }
+    assert claim uk7b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_uk_7b, kind: $UkGdprArt6aConsent) { by : $clog }
+    assert claim uk7b_pc : forma::privacy::uk::gdpr::legal_bases::UkGdprParentalConsentRecorded(operation: $uk_op_child_parent_ok, child_subject: $s_uk_kid_12, guardian: $s_uk_parent, representation_authority: $ra_uk_parent, consent: $c_uk_kid_7b, recorded_at: $t0) { by : $clog }
+
+    // 8. Chapter V & DUAA Sch. 7 International Transfers
+    assert claim uk_tr_cov : forma::privacy::core::disclosure::AdequacyCoversJurisdiction(instrument: $UkAdequacySchedule7Instrument, jurisdiction: $jur_uk_bridge) { by : $uk_ico_board }
+
+    //    8a. $tr_uk_adeq_only: Sch. 7 adequacy ONLY -> GRANTED, DependsSolelyOnAdequacy=1
+    assert claim ukt1_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_uk_adeq_only, operation: $uk_op_rli_ok) { by : $reg }
+    assert claim ukt1_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_uk_adeq_only, occurred_at: $t_eval) { by : $clock }
+    assert claim ukt1_j : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_uk_adeq_only, jurisdiction: $jur_uk_bridge) { by : $reg }
+    assert claim ukt1_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_uk_adeq_only, universe: $UniverseTransferConditions, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+
+    //    8b. $tr_uk_adeq_with_idta: Sch. 7 adequacy + IDTA + TRA fallback -> GRANTED, DependsSolelyOnAdequacy=0
+    assert claim ukt2_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_uk_adeq_with_idta, operation: $uk_op_rli_ok) { by : $reg }
+    assert claim ukt2_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_uk_adeq_with_idta, occurred_at: $t_eval) { by : $clock }
+    assert claim ukt2_j : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_uk_adeq_with_idta, jurisdiction: $jur_uk_bridge) { by : $reg }
+    assert claim ukt2_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_uk_adeq_with_idta, mechanism: $mech_idta_2) { by : $comp }
+    assert claim ukt2_id : forma::privacy::uk::gdpr::rights_transfers_dpia::UkGdprIdtaAdopted(transfer: $tr_uk_adeq_with_idta, mechanism: $mech_idta_2) { by : $comp }
+    assert claim ukt2_tra : forma::privacy::uk::gdpr::rights_transfers_dpia::UkGdprTraClaimed(transfer: $tr_uk_adeq_with_idta, assessment: $ass_tra_2) { by : $comp }
+    assert claim ukt2_tby : std::world::observation::AssessedBy(assessment: $ass_tra_2, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim ukt2_tv : std::world::observation::AssessmentValue(assessment: $ass_tra_2, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+    assert claim ukt2_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_uk_adeq_with_idta, universe: $UniverseTransferConditions, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+
+    //    8c. $tr_uk_idta_no_tra: IDTA without Transfer Risk Assessment -> DENIED
+    assert claim ukt3_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_uk_idta_no_tra, operation: $uk_op_rli_ok) { by : $reg }
+    assert claim ukt3_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_uk_idta_no_tra, occurred_at: $t_eval) { by : $clock }
+    assert claim ukt3_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_uk_idta_no_tra, mechanism: $mech_idta_3) { by : $comp }
+    assert claim ukt3_id : forma::privacy::uk::gdpr::rights_transfers_dpia::UkGdprIdtaAdopted(transfer: $tr_uk_idta_no_tra, mechanism: $mech_idta_3) { by : $comp }
+    assert claim ukt3_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_uk_idta_no_tra, universe: $UniverseTransferConditions, authority: $uk_ico_board, closure_basis: $cb) { by : $uk_ico_board }
+
+    //    8d. $tr_uk_idta_unclosed: IDTA + favorable TRA but MISSING $UniverseTransferConditions closure -> DENIED
+    assert claim ukt4_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_uk_idta_unclosed, operation: $uk_op_rli_ok) { by : $reg }
+    assert claim ukt4_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_uk_idta_unclosed, occurred_at: $t_eval) { by : $clock }
+    assert claim ukt4_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $tr_uk_idta_unclosed, mechanism: $mech_idta_4) { by : $comp }
+    assert claim ukt4_id : forma::privacy::uk::gdpr::rights_transfers_dpia::UkGdprIdtaAdopted(transfer: $tr_uk_idta_unclosed, mechanism: $mech_idta_4) { by : $comp }
+    assert claim ukt4_tra : forma::privacy::uk::gdpr::rights_transfers_dpia::UkGdprTraClaimed(transfer: $tr_uk_idta_unclosed, assessment: $ass_tra_4) { by : $comp }
+    assert claim ukt4_tby : std::world::observation::AssessedBy(assessment: $ass_tra_4, assessor: $uk_ico_board) { by : $uk_ico_board }
+    assert claim ukt4_tv : std::world::observation::AssessmentValue(assessment: $ass_tra_4, assessment_value: $AssessmentFavorable) { by : $uk_ico_board }
+
+    // 9. UK GDPR Tripartition Mutual-Exclusion & Exhaustiveness Audit across ALL 13 declared ops
+    relation UkGdprTripartitionOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation UkGdprTripartitionOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+
+    rule UkOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::diagnostics::UkGdprOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::uk::gdpr::diagnostics::UkGdprOperationSubstantivelyImpeded(operation: ?op)
+        derive positive UkGdprTripartitionOverlap(operation: ?op)
+    }
+    rule UkOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::diagnostics::UkGdprOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::uk::gdpr::diagnostics::UkGdprOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive UkGdprTripartitionOverlap(operation: ?op)
+    }
+    rule UkOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::diagnostics::UkGdprOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::uk::gdpr::diagnostics::UkGdprOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive UkGdprTripartitionOverlap(operation: ?op)
+    }
+    rule UkOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::uk::gdpr::diagnostics::UkGdprOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::uk::gdpr::diagnostics::UkGdprOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::uk::gdpr::diagnostics::UkGdprOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive UkGdprTripartitionOrphan(operation: ?op)
+    }
+
+    infer AllDeclaredUkOps using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+    }
+
+    infer CheckUkTripartitionClean using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprTripartitionOverlap(operation: ?o1)
+        goal UkGdprTripartitionOrphan(operation: ?o2)
+    }
+
+    export {
+        UkGdprTripartitionOverlap,
+        UkGdprTripartitionOrphan,
+        UkOv1, UkOv2, UkOv3, UkOrph,
+        AllDeclaredUkOps,
+        CheckUkTripartitionClean
+    }
+}

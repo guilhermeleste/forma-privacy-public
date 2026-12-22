@@ -1,0 +1,291 @@
+format = 1
+name = "p02_p03"
+
+[world]
+roots = [
+    "forma::privacy::examples::p02_basis_dimensions_and_revocation",
+    "forma::privacy::examples::p03_rights_retention_incidents",
+]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "p02_active_consent_established"
+operation = "run"
+application = "ActiveConsentEstablished"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "ActiveConsentEstablished"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "NormativeBasisEstablishedForOperation"
+exact = 1
+
+[[case]]
+name = "p02_active_consent_granted"
+operation = "run"
+application = "AuthorizeActiveConsent"
+gas = 150000
+args = { op = "$op_active_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeActiveConsent"
+status = "GRANTED"
+
+[[case]]
+name = "p02_historical_pre_revocation_granted"
+operation = "run"
+application = "AuthorizeHistoricalPreRevConsent"
+gas = 150000
+args = { op = "$op_historical_pre_rev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeHistoricalPreRevConsent"
+status = "GRANTED"
+
+[[case]]
+name = "p02_revoked_only_absent"
+operation = "run"
+application = "RevokedOnlyEstablished"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RevokedOnlyEstablished"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "NormativeBasisEstablishedForOperation"
+exact = 0
+
+[[case]]
+name = "p02_revoked_only_denied"
+operation = "run"
+application = "AuthorizeRevokedOnly"
+gas = 150000
+args = { op = "$op_revoked_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeRevokedOnly"
+status = "DENIED"
+
+[[case]]
+name = "p02_revoked_with_alt_basis_established"
+operation = "run"
+application = "RevokedAltEstablished"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RevokedAltEstablished"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "NormativeBasisEstablishedForOperation"
+exact = 1
+
+[[case]]
+name = "p02_revoked_with_alt_basis_granted"
+operation = "run"
+application = "AuthorizeRevokedWithAltBasis"
+gas = 150000
+args = { op = "$op_revoked_with_alt_basis" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeRevokedWithAltBasis"
+status = "GRANTED"
+
+[[case]]
+name = "p02_dispute_surfaced"
+operation = "run"
+application = "DisputedFlag"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "DisputedFlag"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "BasisEpistemicDisputeForOperation"
+exact = 1
+
+[[case]]
+name = "p02_dispute_denied"
+operation = "run"
+application = "AuthorizeDisputedBasis"
+gas = 150000
+args = { op = "$op_disputed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeDisputedBasis"
+status = "DENIED"
+
+[[case]]
+name = "p02_prohibition_distinct"
+operation = "run"
+application = "ProhibitedFlag"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "ProhibitedFlag"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "NormativeProhibitionAppliesForOperation"
+exact = 1
+
+[[case]]
+name = "p02_prohibition_denied"
+operation = "run"
+application = "AuthorizeProhibitedBasis"
+gas = 150000
+args = { op = "$op_prohibited" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeProhibitedBasis"
+status = "DENIED"
+
+[[case]]
+name = "p02_out_of_gas_incomplete"
+operation = "run"
+application = "ActiveConsentEstablished"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "ActiveConsentEstablished"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "p02_out_of_gas_unresolved"
+operation = "run"
+application = "AuthorizeActiveConsent"
+gas = 1
+args = { op = "$op_active_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeActiveConsent"
+status = "UNRESOLVED"
+
+[[case]]
+name = "p03_erasure_free_admissible"
+operation = "run"
+application = "ErasureFreeEvidence"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "ErasureAdmissibleForDatum"
+exact = 1
+
+[[case]]
+name = "p03_erasure_free_granted"
+operation = "run"
+application = "AuthorizeErasureFree"
+gas = 150000
+args = { request = "$req_erasure_free" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeErasureFree"
+status = "GRANTED"
+
+[[case]]
+name = "p03_erasure_open_world_absent"
+operation = "run"
+application = "ErasureOpenWorldEvidence"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "ErasureAdmissibleForDatum"
+exact = 0
+
+[[case]]
+name = "p03_erasure_open_world_denied"
+operation = "run"
+application = "AuthorizeErasureOpenWorld"
+gas = 150000
+args = { request = "$req_erasure_open_world" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeErasureOpenWorld"
+status = "DENIED"
+
+[[case]]
+name = "p03_erasure_retained_blocked"
+operation = "run"
+application = "ErasureBlockedEvidence"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "ErasureBlockedByRetention"
+exact = 1
+
+[[case]]
+name = "p03_erasure_retained_denied"
+operation = "run"
+application = "AuthorizeErasureRetained"
+gas = 150000
+args = { request = "$req_erasure_retained" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeErasureRetained"
+status = "DENIED"
+
+[[case]]
+name = "p03_incident_high_notification"
+operation = "run"
+application = "HighIncidentNotificationEvidence"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "IncidentRequiresNotification"
+exact = 1
+
+[[case]]
+name = "p03_incident_minor_no_notification"
+operation = "run"
+application = "MinorIncidentNotificationEvidence"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "IncidentRequiresNotification"
+exact = 0

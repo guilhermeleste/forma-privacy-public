@@ -1,0 +1,84 @@
+/// FormaPrivacy jurisdiction-agnostic cascade impact analysis: propagates erasure
+/// informational reach across unmasked personal-data lineage and identifies downstream
+/// transfer recipients as candidates for notification (strictly distinct from legal
+/// erasure or notification obligations, which live in `obligations::lifecycle`).
+module forma::privacy::impact::erasure {
+    import std::world::party
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+
+    content PrivacyImpactContext
+
+    relation ErasureImpactCandidate {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role root_datum: forma::privacy::core::data::PersonalDatum
+        role impacted_datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation ErasureCascadeDatum {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DownstreamRecipientNotificationCandidate {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveRootErasureImpactCandidate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        derive positive ErasureImpactCandidate(request: ?req, root_datum: ?d, impacted_datum: ?d)
+    }
+
+    rule DeriveDescendantErasureImpactCandidate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?root)
+        when forma::privacy::rules::lineage_continuity::UnmaskedPrivacyLineage(derived_datum: ?imp, source_datum: ?root)
+        derive positive ErasureImpactCandidate(request: ?req, root_datum: ?root, impacted_datum: ?imp)
+    }
+
+    rule ProjectErasureCascadeDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ErasureImpactCandidate(request: ?req, root_datum: ?root, impacted_datum: ?d)
+        derive positive ErasureCascadeDatum(request: ?req, datum: ?d)
+    }
+
+    rule DeriveDownstreamNotificationCandidate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ErasureCascadeDatum(request: ?req, datum: ?d)
+        when forma::privacy::core::disclosure::TransferOfDatum(transfer: ?tr, datum: ?d)
+        when forma::privacy::core::disclosure::TransferToRecipient(transfer: ?tr, recipient: ?rec)
+        derive positive DownstreamRecipientNotificationCandidate(
+            request: ?req,
+            datum: ?d,
+            recipient: ?rec,
+            transfer: ?tr
+        )
+    }
+
+    infer CheckErasureImpactCandidate($req: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal ErasureImpactCandidate(request: $req, root_datum: ?root, impacted_datum: ?imp)
+    }
+
+    infer CheckDownstreamNotificationCandidate($req: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal DownstreamRecipientNotificationCandidate(request: $req, datum: ?d, recipient: ?rec, transfer: ?tr)
+    }
+
+    export {
+        PrivacyImpactContext,
+        ErasureImpactCandidate,
+        ErasureCascadeDatum,
+        DownstreamRecipientNotificationCandidate,
+        DeriveRootErasureImpactCandidate,
+        DeriveDescendantErasureImpactCandidate,
+        ProjectErasureCascadeDatum,
+        DeriveDownstreamNotificationCandidate,
+        CheckErasureImpactCandidate,
+        CheckDownstreamNotificationCandidate
+    }
+}

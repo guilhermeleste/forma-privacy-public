@@ -1,0 +1,253 @@
+format = 1
+name = "p09"
+
+[world]
+roots = ["forma::privacy::examples::p09_cn_pipl_governance"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "p09_li_rejected_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 300000
+args = { op = "$op_cn_li_rejected" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "p09_li_rejected_substantively_impeded"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+gas = 300000
+args = { op = "$op_cn_li_rejected" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "p09_li_rejected_deficiency_surfaced"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplBasisCandidateDeficiency"
+gas = 300000
+args = { op = "$op_cn_li_rejected", basis = "$b_cn_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplBasisCandidateDeficiency"
+exact = 1
+
+[[case]]
+name = "p09_contract_ok_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 300000
+args = { op = "$op_cn_contract_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p09_sole_consent_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 300000
+args = { op = "$op_cn_sole_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p09_sole_consent_flag"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplDependsSolelyOnConsent"
+gas = 300000
+args = { op = "$op_cn_sole_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplDependsSolelyOnConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationDependsSolelyOnConsent"
+exact = 1
+
+[[case]]
+name = "p09_bio_missing_sep_consent_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 300000
+args = { op = "$op_cn_bio_no_sep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "p09_bio_with_sep_consent_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 300000
+args = { op = "$op_cn_bio_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p09_bio_pipia_required"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplPipiaRequired"
+gas = 300000
+args = { op = "$op_cn_bio_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplPipiaRequired"
+status = "GRANTED"
+
+[[case]]
+name = "p09_bio_universal_impact_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 300000
+args = { op = "$op_cn_bio_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+[[case]]
+name = "p09_compliance_audit_10m_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplComplianceAuditRequired"
+gas = 300000
+args = { handler = "$cn_platform_handler" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplComplianceAuditRequired"
+status = "GRANTED"
+
+[[case]]
+name = "p09_minor_unassessed_indeterminate"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationEpistemicallyIndeterminate"
+gas = 300000
+args = { op = "$op_cn_minor_unassessed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "p09_minor_verified_guardian_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 300000
+args = { op = "$op_cn_minor_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p09_transfer_exemption_only_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 300000
+args = { transfer = "$tr_cn_ex_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p09_transfer_solely_exemption_flag"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSolelyOnExemption"
+gas = 300000
+args = { transfer = "$tr_cn_ex_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSolelyOnExemption"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplTransferDependsSolelyOnExemption"
+exact = 1
+
+[[case]]
+name = "p09_transfer_with_scc_resilient"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSingleMechanismOnly"
+gas = 300000
+args = { transfer = "$tr_cn_ex_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSingleMechanismOnly"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplTransferHasSingleMechanismOnly"
+exact = 0
+
+[[case]]
+name = "p09_low_gas_unresolved"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 50
+args = { op = "$op_cn_contract_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "UNRESOLVED"

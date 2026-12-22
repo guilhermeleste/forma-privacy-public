@@ -1,0 +1,480 @@
+/// P06 — Cross-module material lineage transformation (CL-03), full derivation
+/// continuity (TransitivelyDerivedDatum), anonymized privacy-barrier continuity
+/// across downstream derivations, confirmed reidentification reopening, and purpose-creep denial.
+module forma::privacy::examples::p06_transform_lineage_and_continuity {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+
+    content LineageCompositionJoint
+
+    assert claim hospital_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim board_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim board_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeWorldClosure
+    ) { by : $registry }
+
+    assert claim board_anon : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeAnonymization
+    ) { by : $registry }
+
+    assert claim board_reid : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeReidentification
+    ) { by : $registry }
+
+    assert claim board_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $privacy_board,
+        governed_party: $hospital_ctrl
+    ) { by : $registry }
+
+    // Raw patient clinical record: sensitive health datum bound strictly to clinical_care,
+    // with root subject-universe closure propagating across unmasked derivations.
+    assert claim raw_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_raw_patient,
+        subject: $subj_maria
+    ) { by : $clinical_registry }
+    assert claim raw_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_raw_patient,
+        universe: $UniverseDatumSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $privacy_board }
+    assert claim raw_sens : forma::privacy::core::data::DatumSensitivityInScheme(
+        datum: $datum_raw_patient,
+        category: $cat_health,
+        scheme: $LgpdSensitiveCategoryScheme
+    ) { by : $clinical_registry }
+    assert claim raw_purp_bound : forma::privacy::core::processing::DatumBoundToPurpose(
+        datum: $datum_raw_patient,
+        purpose: $purp_clinical_care
+    ) { by : $clinical_registry }
+    assert claim raw_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_clinical_intake,
+        datum: $datum_raw_patient
+    ) { by : $clinical_registry }
+
+    // 1. Derived tainted report WITHOUT anonymization declassification -> DENIED.
+    assert claim hop1_lineage : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $datum_cohort_extract,
+        source_datum: $datum_raw_patient
+    ) { by : $etl_pipeline }
+    assert claim hop2_lineage : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $datum_report_tainted,
+        source_datum: $datum_cohort_extract
+    ) { by : $etl_pipeline }
+
+    assert claim mkt_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $hospital_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_marketing_reuse
+    ) { by : $registry }
+    assert claim mkt_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_marketing_reuse,
+        purpose: $purp_targeted_ads
+    ) { by : $registry }
+    assert claim mkt_uses : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_marketing_reuse,
+        datum: $datum_report_tainted
+    ) { by : $registry }
+    assert claim mkt_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_marketing_reuse,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_data_inventory
+    ) { by : $privacy_board }
+    assert claim mkt_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_marketing_reuse,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_subject_inventory
+    ) { by : $privacy_board }
+    assert claim mkt_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_marketing_reuse,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $privacy_board }
+    assert claim mkt_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_marketing_reuse,
+        basis: $basis_mkt_li,
+        permission: $perm_mkt_li
+    ) { by : $compliance }
+    assert claim mkt_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_mkt_li,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim mkt_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_mkt_li,
+        operation: $op_marketing_reuse,
+        assessment: $ass_mkt_li
+    ) { by : $privacy_board }
+    assert claim mkt_sup_by : std::world::observation::AssessedBy(
+        assessment: $ass_mkt_li,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim mkt_sup_val : std::world::observation::AssessmentValue(
+        assessment: $ass_mkt_li,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    // 2. Derived statistical aggregate WITH explicit authority-admitted AnonymizationDeclassified,
+    // PLUS further downstream derivation ($datum_stats_anon -> $datum_downstream_post_anon) -> GRANTED.
+    assert claim anon_lineage : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $datum_stats_anon,
+        source_datum: $datum_raw_patient
+    ) { by : $etl_pipeline }
+    assert claim anon_downstream : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $datum_downstream_post_anon,
+        source_datum: $datum_stats_anon
+    ) { by : $etl_pipeline }
+    assert claim anon_declass : forma::privacy::core::data::AnonymizationDeclassified(
+        datum: $datum_stats_anon,
+        assessment: $anon_eval_k5,
+        basis: $anon_basis_art12
+    ) { by : $privacy_board }
+    assert claim anon_by : std::world::observation::AssessedBy(
+        assessment: $anon_eval_k5,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim anon_val : std::world::observation::AssessmentValue(
+        assessment: $anon_eval_k5,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+    // Downstream post-anonymized product also carries its own admitted anonymization status (Art. 12).
+    assert claim post_anon_declass : forma::privacy::core::data::AnonymizationDeclassified(
+        datum: $datum_downstream_post_anon,
+        assessment: $anon_eval_post_k5,
+        basis: $anon_basis_art12
+    ) { by : $privacy_board }
+    assert claim post_anon_by : std::world::observation::AssessedBy(assessment: $anon_eval_post_k5, assessor: $privacy_board) { by : $privacy_board }
+    assert claim post_anon_val : std::world::observation::AssessmentValue(assessment: $anon_eval_post_k5, assessment_value: $AssessmentFavorable) { by : $privacy_board }
+
+    assert claim stat_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $hospital_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_public_stats
+    ) { by : $registry }
+    assert claim stat_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_public_stats,
+        purpose: $purp_epidemiology
+    ) { by : $registry }
+    assert claim stat_uses : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_public_stats,
+        datum: $datum_stats_anon
+    ) { by : $registry }
+    assert claim stat_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_public_stats,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_data_inventory
+    ) { by : $privacy_board }
+    assert claim stat_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_public_stats,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_subject_inventory
+    ) { by : $privacy_board }
+    assert claim stat_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_public_stats,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $privacy_board }
+    assert claim stat_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_public_stats,
+        basis: $basis_stat_li,
+        permission: $perm_stat_li
+    ) { by : $compliance }
+    assert claim stat_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_stat_li,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim stat_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_stat_li,
+        operation: $op_public_stats,
+        assessment: $ass_stat_li
+    ) { by : $privacy_board }
+    assert claim stat_sup_by : std::world::observation::AssessedBy(
+        assessment: $ass_stat_li,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim stat_sup_val : std::world::observation::AssessmentValue(
+        assessment: $ass_stat_li,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    assert claim post_anon_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $hospital_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_downstream_post_anon
+    ) { by : $registry }
+    assert claim post_anon_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_downstream_post_anon,
+        purpose: $purp_public_report
+    ) { by : $registry }
+    assert claim post_anon_uses : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_downstream_post_anon,
+        datum: $datum_downstream_post_anon
+    ) { by : $registry }
+    assert claim post_anon_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_downstream_post_anon,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_data_inventory
+    ) { by : $privacy_board }
+    assert claim post_anon_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_downstream_post_anon,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_subject_inventory
+    ) { by : $privacy_board }
+    assert claim post_anon_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_downstream_post_anon,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $privacy_board }
+    assert claim post_anon_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_downstream_post_anon,
+        basis: $basis_post_anon_li,
+        permission: $perm_post_anon_li
+    ) { by : $compliance }
+    assert claim post_anon_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_post_anon_li,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim post_anon_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_post_anon_li,
+        operation: $op_downstream_post_anon,
+        assessment: $ass_post_anon_li
+    ) { by : $privacy_board }
+    assert claim post_anon_sup_by : std::world::observation::AssessedBy(assessment: $ass_post_anon_li, assessor: $privacy_board) { by : $privacy_board }
+    assert claim post_anon_sup_val : std::world::observation::AssessmentValue(assessment: $ass_post_anon_li, assessment_value: $AssessmentFavorable) { by : $privacy_board }
+
+    // 3. Confirmed reidentification risk reopened at intermediate node restores propagation downstream -> DENIED.
+    assert claim reopen_hop1 : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $datum_mid_reopened,
+        source_datum: $datum_raw_patient
+    ) { by : $etl_pipeline }
+    assert claim reopen_hop2 : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $datum_downstream_reopened,
+        source_datum: $datum_mid_reopened
+    ) { by : $etl_pipeline }
+    assert claim reopen_declass : forma::privacy::core::data::AnonymizationDeclassified(
+        datum: $datum_mid_reopened,
+        assessment: $anon_eval_reop_k5,
+        basis: $anon_basis_art12
+    ) { by : $privacy_board }
+    assert claim reopen_declass_by : std::world::observation::AssessedBy(assessment: $anon_eval_reop_k5, assessor: $privacy_board) { by : $privacy_board }
+    assert claim reopen_declass_val : std::world::observation::AssessmentValue(assessment: $anon_eval_reop_k5, assessment_value: $AssessmentFavorable) { by : $privacy_board }
+    assert claim reopen_risk : forma::privacy::core::data::ReidentificationRiskReopened(
+        datum: $datum_mid_reopened,
+        assessment: $reid_finding_1
+    ) { by : $privacy_board }
+    assert claim reopen_risk_by : std::world::observation::AssessedBy(
+        assessment: $reid_finding_1,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim reopen_risk_val : std::world::observation::AssessmentValue(
+        assessment: $reid_finding_1,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    assert claim reop_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $hospital_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_reopened_reuse
+    ) { by : $registry }
+    assert claim reop_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_reopened_reuse,
+        purpose: $purp_targeted_ads
+    ) { by : $registry }
+    assert claim reop_uses : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_reopened_reuse,
+        datum: $datum_downstream_reopened
+    ) { by : $registry }
+    assert claim reop_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_reopened_reuse,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_data_inventory
+    ) { by : $privacy_board }
+    assert claim reop_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_reopened_reuse,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_subject_inventory
+    ) { by : $privacy_board }
+    assert claim reop_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_reopened_reuse,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $privacy_board }
+    assert claim reop_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_reopened_reuse,
+        basis: $basis_reop_li,
+        permission: $perm_reop_li
+    ) { by : $compliance }
+    assert claim reop_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_reop_li,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim reop_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_reop_li,
+        operation: $op_reopened_reuse,
+        assessment: $ass_reop_li
+    ) { by : $privacy_board }
+    assert claim reop_sup_by : std::world::observation::AssessedBy(assessment: $ass_reop_li, assessor: $privacy_board) { by : $privacy_board }
+    assert claim reop_sup_val : std::world::observation::AssessmentValue(assessment: $ass_reop_li, assessment_value: $AssessmentFavorable) { by : $privacy_board }
+
+    // Cross-module transformation directly over imported OperationProcessesDatum (CL-03 resolved!).
+    transform DeriveOperationDatumLineage($d: forma::privacy::core::data::PersonalDatum) using forma::privacy::core::processing::OperationProcessesDatum {
+        rule project_derived_usage {
+            match {
+                pattern ?p: forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?src)
+            }
+            per match
+            construct forma::privacy::core::processing::OperationProducesDatum as $produced {
+                role operation: ?op
+                role produced_datum: ?src
+            }
+        }
+    }
+
+    // Queries & Goals for lineage continuity vs. privacy propagation
+    infer InspectPropagatedSubject() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::EffectivePersonalDatumSubject(
+            datum: ?d,
+            subject: "subj_maria"
+        )
+    }
+
+    infer InspectDownstreamHistoricalContinuity() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::TransitivelyDerivedDatum(
+            derived_datum: "datum_downstream_post_anon",
+            source_datum: "datum_raw_patient"
+        )
+    }
+
+    infer InspectDownstreamSensitivity() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(
+            datum: "datum_downstream_post_anon",
+            category: ?cat,
+            scheme: ?sch
+        )
+    }
+
+    infer TaintedReuseLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_marketing_reuse",
+            controller: "hospital_ctrl",
+            basis: ?b
+        )
+    }
+    infer TaintedReuseViolation() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationHasSensitiveViolation(
+            operation: "op_marketing_reuse"
+        )
+    }
+    infer TaintedReuseCreep() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::PurposeCreepViolation(
+            operation: "op_marketing_reuse",
+            datum: ?d,
+            bound_purpose: ?bp
+        )
+    }
+    infer TaintedReuseAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_marketing_reuse",
+            controller: "hospital_ctrl",
+            basis: ?b
+        )
+    }
+
+    // Goals for op_public_stats
+    infer PublicStatsLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_public_stats",
+            controller: "hospital_ctrl",
+            basis: ?b
+        )
+    }
+    infer PublicStatsCreep() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::PurposeCreepViolation(
+            operation: "op_public_stats",
+            datum: ?d,
+            bound_purpose: ?bp
+        )
+    }
+    infer PublicStatsAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_public_stats",
+            controller: "hospital_ctrl",
+            basis: ?b
+        )
+    }
+
+    // Goals for downstream post-anonymization and reopened reidentification
+    infer DownstreamPostAnonAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_downstream_post_anon",
+            controller: "hospital_ctrl",
+            basis: ?b
+        )
+    }
+    infer ReopenedReuseAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_reopened_reuse",
+            controller: "hospital_ctrl",
+            basis: ?b
+        )
+    }
+    authorize AuthorizeTaintedReuse($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeDeclassifiedStats($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeDownstreamPostAnon($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeReopenedReuse($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    composition LineageGovernancePipeline($op: forma::privacy::core::foundation::ProcessingOperation) {
+        stage inspect_subject = InspectPropagatedSubject() as $subj_view
+        stage eval_tainted_creep = TaintedReuseCreep() as $creep_res
+        stage eval_declassified = PublicStatsLawful() as $stats_res
+        order inspect_subject before eval_tainted_creep
+        order eval_tainted_creep before eval_declassified
+        couple { eval_tainted_creep, eval_declassified } using LineageCompositionJoint
+    }
+}

@@ -1,0 +1,373 @@
+/// FormaPrivacy EU GDPR rights, processor governance, mandatory DPIA (Art. 35),
+/// and Chapter V international transfers (including EU Decision 2026/179 -> Brazil):
+///   - Art. 17(3) retention exceptions & Art. 19 downstream notification with excuse;
+///   - Art. 28 processor/subprocessor instruction compliance via rules::processor_governance;
+///   - Art. 35(3) statutory DPIA triggers deriving BOTH GdprDpiaLegallyRequired and universal
+///     ImpactAssessmentLegallyRequired (contrasting with BR LGPD non-automatic RIPD);
+///   - Arts. 44-49 international transfers (Art. 45 adequacy + Art. 46 SCCs/BCRs).
+module forma::privacy::eu::gdpr::rights_transfers_dpia {
+    import std::world::party
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::impact::erasure
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::eu::gdpr::sources
+    import forma::privacy::eu::gdpr::legal_bases
+
+    content GdprRightsTransfersContext
+
+    // Art. 17(3) retention exceptions & Art. 19 notification
+    relation GdprArt17AllowedClauseKind {
+        role kind: forma::privacy::eu::gdpr::sources::GdprArt17ClauseKind
+    }
+    relation GdprArt17ExceptionKind {
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        role clause: forma::privacy::core::lifecycle::RetentionRule
+        role kind: forma::privacy::eu::gdpr::sources::GdprArt17ClauseKind
+    }
+    relation GdprArt19ExcuseKindAllowed {
+        role excuse_kind: forma::privacy::obligations::lifecycle::NotificationExcuseKind
+    }
+    relation GdprArt19ExcuseEstablished {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+    relation GdprArt19NotificationRequired {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    assert claim gdpr_a17_3a : GdprArt17AllowedClauseKind(kind: $GdprArt17_3a_FreedomExpression) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+    assert claim gdpr_a17_3b : GdprArt17AllowedClauseKind(kind: $GdprArt17_3b_LegalObligationOrPublicTask) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+    assert claim gdpr_a17_3c : GdprArt17AllowedClauseKind(kind: $GdprArt17_3c_PublicHealth) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+    assert claim gdpr_a17_3d : GdprArt17AllowedClauseKind(kind: $GdprArt17_3d_ArchivingResearchStats) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+    assert claim gdpr_a17_3e : GdprArt17AllowedClauseKind(kind: $GdprArt17_3e_LegalClaims) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+    assert claim gdpr_a19_exc : GdprArt19ExcuseKindAllowed(excuse_kind: $GdprArt19ImpossibleOrDisproportionateEffort) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+
+    // Art. 28 processor compliance
+    relation GdprArt28ProcessorCompliant {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role processor: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // Art. 35 mandatory DPIA
+    relation GdprArt35TriggerMarker {
+        role factor: forma::privacy::eu::gdpr::sources::GdprArt35TriggerKind
+    }
+    relation GdprArt35StatutoryTriggerPresent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role factor: forma::privacy::eu::gdpr::sources::GdprArt35TriggerKind
+    }
+    relation GdprDpiaLegallyRequired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    assert claim gdpr_a35_3a : GdprArt35TriggerMarker(factor: $GdprArt35_3a_SystematicProfiling) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+    assert claim gdpr_a35_3b : GdprArt35TriggerMarker(factor: $GdprArt35_3b_LargeScaleSpecialCategories) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+    assert claim gdpr_a35_3c : GdprArt35TriggerMarker(factor: $GdprArt35_3c_SystematicPublicMonitoring) { by : forma::privacy::eu::gdpr::sources::GdprNormativeRegistry }
+
+    // Chapter V transfers (Arts. 44-49)
+    relation GdprSccAdopted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+    relation GdprSccClauseModified {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+    relation GdprBcrApproved {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+    relation GdprArt45Adequacy {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+    relation GdprArt46StandardContractualClauses {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+    relation GdprArt46BindingCorporateRules {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+    relation GdprTransferMechanismEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+    relation GdprTransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Art. 17(3) & Art. 19 rules
+    rule GdprArt17BindsRetentionRule using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::RetentionDurationForDatum(rule: ?clause, datum: ?d, duration: ?dur)
+        when GdprArt17ExceptionKind(exception: ?exc, clause: ?clause, kind: ?k)
+        when GdprArt17AllowedClauseKind(kind: ?k)
+        derive positive forma::privacy::rules::lifecycle_governance::RetentionExceptionBoundToRule(
+            exception: ?exc, rule: ?clause
+        )
+    }
+
+    rule DeriveGdprArt19Excuse using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::DownstreamNotificationExcuseAdmitted(
+            request: ?req, datum: ?d, recipient: ?rec, excuse_kind: ?ek
+        )
+        when GdprArt19ExcuseKindAllowed(excuse_kind: ?ek)
+        derive positive GdprArt19ExcuseEstablished(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    rule DeriveGdprArt19NotificationRequired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::ErasureObligationEstablished(request: ?req, datum: ?d)
+        when forma::privacy::impact::erasure::DownstreamRecipientNotificationCandidate(
+            request: ?req, datum: ?d, recipient: ?rec, transfer: ?tr
+        )
+        naf GdprArt19ExcuseEstablished(request: ?req, datum: ?d, recipient: ?rec)
+        derive positive GdprArt19NotificationRequired(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    // Art. 28 processor compliance reusing rules::processor_governance
+    rule DeriveGdprArt28ProcessorCompliant using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::processor_governance::ProcessorGovernanceAdmissible(
+            operation: ?op, controller: ?ctrl, processor: ?proc
+        )
+        derive positive GdprArt28ProcessorCompliant(operation: ?op, controller: ?ctrl, processor: ?proc)
+    }
+
+    // Art. 35 mandatory DPIA
+    rule DeriveGdprDpiaLegallyRequired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprArt35StatutoryTriggerPresent(operation: ?op, factor: ?f)
+        when GdprArt35TriggerMarker(factor: ?f)
+        derive positive GdprDpiaLegallyRequired(operation: ?op)
+    }
+
+    rule FeedGdprDpiaToUniversalStatutoryMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprDpiaLegallyRequired(operation: ?op)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedGdprDpiaToRegimeMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprDpiaLegallyRequired(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsEuGdpr(regime: ?reg)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentMandateForRegime(
+            operation: ?op,
+            regime: ?reg
+        )
+    }
+
+    // Chapter V international transfers
+    rule DeriveGdprArt45AdequacyFromTransfer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::TransferAdequacyValid(
+            transfer: ?tr, instrument: ?inst, jurisdiction: ?jur
+        )
+        when forma::privacy::eu::gdpr::sources::GdprAdequacyDecisionInstrumentTag(instrument: ?inst)
+        derive positive GdprArt45Adequacy(transfer: ?tr, instrument: ?inst)
+    }
+
+    rule DeriveGdprArt46Scc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprSccAdopted(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        naf GdprSccClauseModified(transfer: ?tr, mechanism: ?mech)
+        derive positive GdprArt46StandardContractualClauses(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DeriveGdprArt46Bcr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprBcrApproved(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive GdprArt46BindingCorporateRules(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DeriveGdprMechanismFromAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprArt45Adequacy(transfer: ?tr, instrument: ?inst)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive GdprTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveGdprMechanismFromScc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprArt46StandardContractualClauses(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive GdprTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveGdprMechanismFromBcr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GdprArt46BindingCorporateRules(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive GdprTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveGdprTransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when forma::privacy::eu::gdpr::legal_bases::GdprOperationAdmissible(
+            operation: ?op, controller: ?ctrl, basis: ?b
+        )
+        when GdprTransferMechanismEstablished(transfer: ?tr)
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentBasisInvalidAtTransferTime(
+            transfer: ?tr,
+            operation: ?op,
+            basis: ?b
+        )
+        derive positive GdprTransferOperationAdmissible(
+            transfer: ?tr, operation: ?op, controller: ?ctrl, basis: ?b
+        )
+    }
+
+    // Amendment 51 policies & reusable gates
+    policy GdprArt19NotificationPolicy using GdprRightsTransfersContext {
+        clause allow {
+            where $gdpr_art19_required
+            note: "GDPR Art. 19 requires downstream recipient notification unless impossibility or disproportionate effort is admitted"
+        }
+    }
+
+    policy GdprArt28ProcessorPolicy using GdprRightsTransfersContext {
+        clause allow {
+            where $gdpr_art28_compliant
+            note: "GDPR Art. 28 requires controller-documented instruction scope and authorized subprocessors"
+        }
+    }
+
+    policy GdprDpiaRequiredPolicy using GdprRightsTransfersContext {
+        clause allow {
+            where $gdpr_dpia_required
+            note: "GDPR Art. 35(3) statutory DPIA trigger mandates prior Data Protection Impact Assessment"
+        }
+    }
+
+    policy GdprTransferMechanismPolicy using GdprRightsTransfersContext {
+        clause allow {
+            where $gdpr_transfer_mechanism
+            note: "GDPR Ch. V transfer safeguard evaluation"
+        }
+    }
+
+    policy GdprTransferOperationAdmissiblePolicy using GdprRightsTransfersContext {
+        clause allow {
+            where $gdpr_transfer_admissible
+            note: "GDPR Ch. V international transfer requires both an admissible Art. 6/9/8 processing operation and an established Art. 45/46 mechanism"
+        }
+    }
+
+    infer CheckGdprArt19NotificationRequired($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprArt19NotificationRequired(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    infer CheckGdprArt28ProcessorCompliant($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprArt28ProcessorCompliant(operation: $op, controller: ?ctrl, processor: ?proc)
+    }
+
+    infer CheckGdprDpiaLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprDpiaLegallyRequired(operation: $op)
+    }
+
+    infer CheckGdprTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprTransferMechanismEstablished(transfer: $transfer)
+    }
+
+    infer CheckGdprTransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprTransferOperationAdmissible(transfer: $transfer, operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    authorize AuthorizeGdprArt19NotificationRequired($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using GdprArt19NotificationPolicy {
+        authority : GdprRightsTransfersContext
+        gdpr_art19_required : CheckGdprArt19NotificationRequired(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    authorize AuthorizeGdprArt28ProcessorGovernance($op: forma::privacy::core::foundation::ProcessingOperation) using GdprArt28ProcessorPolicy {
+        authority : GdprRightsTransfersContext
+        gdpr_art28_compliant : CheckGdprArt28ProcessorCompliant(op: $op)
+    }
+
+    authorize AuthorizeGdprDpiaLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using GdprDpiaRequiredPolicy {
+        authority : GdprRightsTransfersContext
+        gdpr_dpia_required : CheckGdprDpiaLegallyRequired(op: $op)
+    }
+
+    authorize AuthorizeGdprTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using GdprTransferMechanismPolicy {
+        authority : GdprRightsTransfersContext
+        gdpr_transfer_mechanism : CheckGdprTransferMechanism(transfer: $transfer)
+    }
+
+    authorize AuthorizeGdprTransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using GdprTransferOperationAdmissiblePolicy {
+        authority : GdprRightsTransfersContext
+        gdpr_transfer_admissible : CheckGdprTransferOperationAdmissible(transfer: $transfer)
+    }
+
+    export {
+        GdprRightsTransfersContext,
+        GdprArt17AllowedClauseKind,
+        GdprArt17ExceptionKind,
+        GdprArt19ExcuseKindAllowed,
+        GdprArt19ExcuseEstablished,
+        GdprArt19NotificationRequired,
+        GdprArt28ProcessorCompliant,
+        GdprArt35TriggerMarker,
+        GdprArt35StatutoryTriggerPresent,
+        GdprDpiaLegallyRequired,
+        GdprSccAdopted,
+        GdprSccClauseModified,
+        GdprBcrApproved,
+        GdprArt45Adequacy,
+        GdprArt46StandardContractualClauses,
+        GdprArt46BindingCorporateRules,
+        GdprTransferMechanismEstablished,
+        GdprTransferOperationAdmissible,
+        GdprArt17BindsRetentionRule,
+        DeriveGdprArt19Excuse,
+        DeriveGdprArt19NotificationRequired,
+        DeriveGdprArt28ProcessorCompliant,
+        DeriveGdprDpiaLegallyRequired,
+        FeedGdprDpiaToUniversalStatutoryMandate,
+        FeedGdprDpiaToRegimeMandate,
+        DeriveGdprArt45AdequacyFromTransfer,
+        DeriveGdprArt46Scc,
+        DeriveGdprArt46Bcr,
+        DeriveGdprMechanismFromAdequacy,
+        DeriveGdprMechanismFromScc,
+        DeriveGdprMechanismFromBcr,
+        DeriveGdprTransferOperationAdmissible,
+        GdprArt19NotificationPolicy,
+        GdprArt28ProcessorPolicy,
+        GdprDpiaRequiredPolicy,
+        GdprTransferMechanismPolicy,
+        GdprTransferOperationAdmissiblePolicy,
+        CheckGdprArt19NotificationRequired,
+        CheckGdprArt28ProcessorCompliant,
+        CheckGdprDpiaLegallyRequired,
+        CheckGdprTransferMechanism,
+        CheckGdprTransferOperationAdmissible,
+        AuthorizeGdprArt19NotificationRequired,
+        AuthorizeGdprArt28ProcessorGovernance,
+        AuthorizeGdprDpiaLegallyRequired,
+        AuthorizeGdprTransferMechanism,
+        AuthorizeGdprTransferOperation
+    }
+}

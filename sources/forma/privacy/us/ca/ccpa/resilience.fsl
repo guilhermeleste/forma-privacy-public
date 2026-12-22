@@ -1,0 +1,139 @@
+/// FormaPrivacy US California CCPA / CPRA static structural resilience analysis:
+/// identifies Notice-and-Opt-Out structural exposures without Euro legal-basis bias:
+///   - Sale / Sharing exposure to single-click consumer opt-out or GPC signals;
+///   - Dependence on subsequent opt-in overrides (for prior opt-out or active GPC);
+///   - SPI exposure to Limit Use on unpermitted purposes & dependence on later consent;
+///   - Single covered-business threshold fragility under Cal. Civ. Code § 1798.140(d).
+module forma::privacy::us::ca::ccpa::resilience {
+    import std::world::party
+    import forma::privacy::core::foundation
+    import forma::privacy::us::ca::ccpa::sources
+    import forma::privacy::us::ca::ccpa::governance
+
+    content CcpaResilienceContext
+
+    relation CcpaOperationExposedToOptOut {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationDependsOnOptInOverride {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationExposedToSpiLimit {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationDependsOnSpiConsentOverride {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaBusinessHasMultipleThresholds {
+        role business: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaBusinessDependsOnSingleThreshold {
+        role business: std::world::party::Party
+        role threshold_kind: forma::privacy::us::ca::ccpa::sources::CcpaBusinessThresholdKind
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveCcpaExposedToOptOut using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationAdmissible(operation: ?op, business: ?biz)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationIsSaleOrSharing(operation: ?op)
+        derive positive CcpaOperationExposedToOptOut(operation: ?op)
+    }
+
+    rule DeriveCcpaDependsOnOptInOverrideManual using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationAdmissible(operation: ?op, business: ?biz)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOptOutOverriddenByLaterOptIn(
+            operation: ?op, subject: ?subj, business: ?biz, opted_out_at: ?ot
+        )
+        derive positive CcpaOperationDependsOnOptInOverride(operation: ?op)
+    }
+
+    rule DeriveCcpaDependsOnOptInOverrideGpc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationAdmissible(operation: ?op, business: ?biz)
+        when forma::privacy::us::ca::ccpa::governance::CcpaGpcOverriddenByOptIn(
+            operation: ?op, subject: ?subj
+        )
+        derive positive CcpaOperationDependsOnOptInOverride(operation: ?op)
+    }
+
+    rule DeriveCcpaExposedToSpiLimit using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationAdmissible(operation: ?op, business: ?biz)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationHasUnpermittedSpiPurpose(operation: ?op)
+        derive positive CcpaOperationExposedToSpiLimit(operation: ?op)
+    }
+
+    rule DeriveCcpaDependsOnSpiConsentOverride using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationAdmissible(operation: ?op, business: ?biz)
+        when forma::privacy::us::ca::ccpa::governance::CcpaSpiLimitOverriddenByLaterConsent(
+            operation: ?op, subject: ?subj, business: ?biz, limited_at: ?lt
+        )
+        derive positive CcpaOperationDependsOnSpiConsentOverride(operation: ?op)
+    }
+
+    rule DeriveCcpaMultipleThresholds using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaBusinessMeetsThreshold(business: ?biz, threshold_kind: ?tk1)
+        when forma::privacy::us::ca::ccpa::sources::CcpaBusinessThresholdMarker(threshold_kind: ?tk1)
+        when forma::privacy::us::ca::ccpa::governance::CcpaBusinessMeetsThreshold(business: ?biz, threshold_kind: ?tk2)
+        when forma::privacy::us::ca::ccpa::sources::CcpaBusinessThresholdMarker(threshold_kind: ?tk2)
+        where ?tk1 != ?tk2
+        derive positive CcpaBusinessHasMultipleThresholds(business: ?biz)
+    }
+
+    rule DeriveCcpaSingleThreshold using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaBusinessMeetsThreshold(business: ?biz, threshold_kind: ?tk)
+        when forma::privacy::us::ca::ccpa::sources::CcpaBusinessThresholdMarker(threshold_kind: ?tk)
+        naf CcpaBusinessHasMultipleThresholds(business: ?biz)
+        derive positive CcpaBusinessDependsOnSingleThreshold(business: ?biz, threshold_kind: ?tk)
+    }
+
+    infer CheckCcpaExposedToOptOut($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationExposedToOptOut(operation: $op)
+    }
+
+    infer CheckCcpaDependsOnOptInOverride($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationDependsOnOptInOverride(operation: $op)
+    }
+
+    infer CheckCcpaExposedToSpiLimit($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationExposedToSpiLimit(operation: $op)
+    }
+
+    infer CheckCcpaDependsOnSpiConsentOverride($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationDependsOnSpiConsentOverride(operation: $op)
+    }
+
+    infer CheckCcpaBusinessSingleThreshold($business: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaBusinessDependsOnSingleThreshold(business: $business, threshold_kind: ?tk)
+    }
+
+    export {
+        CcpaResilienceContext,
+        CcpaOperationExposedToOptOut,
+        CcpaOperationDependsOnOptInOverride,
+        CcpaOperationExposedToSpiLimit,
+        CcpaOperationDependsOnSpiConsentOverride,
+        CcpaBusinessHasMultipleThresholds,
+        CcpaBusinessDependsOnSingleThreshold,
+        DeriveCcpaExposedToOptOut,
+        DeriveCcpaDependsOnOptInOverrideManual,
+        DeriveCcpaDependsOnOptInOverrideGpc,
+        DeriveCcpaExposedToSpiLimit,
+        DeriveCcpaDependsOnSpiConsentOverride,
+        DeriveCcpaMultipleThresholds,
+        DeriveCcpaSingleThreshold,
+        CheckCcpaExposedToOptOut,
+        CheckCcpaDependsOnOptInOverride,
+        CheckCcpaExposedToSpiLimit,
+        CheckCcpaDependsOnSpiConsentOverride,
+        CheckCcpaBusinessSingleThreshold
+    }
+}

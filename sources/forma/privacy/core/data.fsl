@@ -1,0 +1,85 @@
+/// FormaPrivacy core: situated personal data, sensitivity classification, lineage links,
+/// explicit anonymization declassification, and plausible reidentification suspicion vs.
+/// assessed reidentification reopening (PersonalData != InformationArtifact != StorageReference).
+module forma::privacy::core::data {
+    import std::world::party
+    import std::world::information
+    import std::world::classification
+    import std::world::observation
+    import forma::privacy::core::foundation
+
+    type PersonalDatum specializes forma::privacy::core::foundation::PrivacyGovernedTarget
+    type SensitivityCategory specializes std::world::classification::Concept
+    type IdentifiabilityState
+    type AnonymizationBasis
+    type ReidentificationIndicator
+
+    subtype PersonalDatum <: forma::privacy::core::foundation::PrivacyGovernedTarget
+    subtype SensitivityCategory <: std::world::classification::Concept
+
+    relation RelatesToDataSubject {
+        role datum: PersonalDatum
+        role subject: std::world::party::Party
+    }
+
+    relation DatumCarriedByArtifact {
+        role datum: PersonalDatum
+        role artifact: std::world::information::InformationArtifact
+    }
+
+    relation DatumSensitivityInScheme {
+        role datum: PersonalDatum
+        role category: SensitivityCategory
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    relation DatumIdentifiability {
+        role datum: PersonalDatum
+        role state: IdentifiabilityState
+    }
+
+    relation DerivedFromDatum {
+        role derived_datum: PersonalDatum
+        role source_datum: PersonalDatum
+    }
+
+    relation AnonymizationDeclassified {
+        role datum: PersonalDatum
+        role assessment: std::world::observation::Assessment
+        role basis: AnonymizationBasis
+    }
+
+    relation ReidentificationSuspicionRaised {
+        role datum: PersonalDatum
+        role indicator: ReidentificationIndicator
+    }
+
+    relation ReidentificationRiskReopened {
+        role datum: PersonalDatum
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation EmergentSensitivityAssessed {
+        role datum: PersonalDatum
+        role category: SensitivityCategory
+        role scheme: std::world::classification::ConceptScheme
+        role assessment: std::world::observation::Assessment
+    }
+
+    export {
+        PersonalDatum,
+        SensitivityCategory,
+        IdentifiabilityState,
+        AnonymizationBasis,
+        ReidentificationIndicator,
+        RelatesToDataSubject,
+        DatumCarriedByArtifact,
+        DatumSensitivityInScheme,
+        DatumIdentifiability,
+        DerivedFromDatum,
+        AnonymizationDeclassified,
+        ReidentificationSuspicionRaised,
+        ReidentificationRiskReopened,
+        EmergentSensitivityAssessed
+    }
+}

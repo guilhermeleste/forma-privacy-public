@@ -1,0 +1,891 @@
+format = 1
+name = "adv_v090_diagnostics_resilience_parity"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_v090_diagnostics_resilience_parity"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "all_30_declared_ops_present"
+operation = "run"
+application = "AllDeclaredParityOps"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllDeclaredParityOps"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DeclaredProcessingOperation"
+exact = 30
+
+[[case]]
+name = "zero_overlaps_zero_orphans_across_gdpr_pipl_ccpa"
+operation = "run"
+application = "CheckAllThreeTripartitionsClean"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckAllThreeTripartitionsClean"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprTripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "GdprTripartitionOrphan"
+exact = 0
+[[case.expect.goal]]
+name = "PiplTripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "PiplTripartitionOrphan"
+exact = 0
+[[case.expect.goal]]
+name = "CcpaTripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "CcpaTripartitionOrphan"
+exact = 0
+
+# === EU GDPR CASES ===
+[[case]]
+name = "gdpr_dual_salvage_admissible"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationAdmissibleDiag"
+gas = 2000000
+args = { op = "$eu_op_dual_salvage" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationAdmissibleDiag"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationDiagnosedAdmissible"
+exact = 1
+
+[[case]]
+name = "gdpr_dual_salvage_not_single_basis"
+operation = "run"
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprSingleEstablishedBasis"
+gas = 2000000
+args = { op = "$eu_op_dual_salvage" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprSingleEstablishedBasis"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationHasSingleEstablishedBasis"
+exact = 0
+
+[[case]]
+name = "gdpr_dual_salvage_bad_basis_deficiency"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprBasisCandidateDeficiency"
+gas = 2000000
+args = { op = "$eu_op_dual_salvage", basis = "$b_eu_non_art6" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprBasisCandidateDeficiency"
+exact = 1
+
+[[case]]
+name = "gdpr_dual_salvage_good_basis_zero_deficiency"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprBasisCandidateDeficiency"
+gas = 2000000
+args = { op = "$eu_op_dual_salvage", basis = "$b_eu_good_c" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprBasisCandidateDeficiency"
+exact = 0
+
+[[case]]
+name = "gdpr_non_art6_only_substantively_impeded"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eu_op_non_art6_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "gdpr_sole_consent_single_basis"
+operation = "run"
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprSingleEstablishedBasis"
+gas = 2000000
+args = { op = "$eu_op_sole_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprSingleEstablishedBasis"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationHasSingleEstablishedBasis"
+exact = 1
+
+[[case]]
+name = "gdpr_sole_consent_flag"
+operation = "run"
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprDependsSolelyOnConsent"
+gas = 2000000
+args = { op = "$eu_op_sole_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprDependsSolelyOnConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationDependsSolelyOnConsent"
+exact = 1
+
+[[case]]
+name = "gdpr_art9_missing_substantively_impeded"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eu_op_art9_missing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "gdpr_art9_missing_deficiency_surfaced"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprBasisCandidateDeficiency"
+gas = 2000000
+args = { op = "$eu_op_art9_missing", basis = "$b_eu_a9_miss" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprBasisCandidateDeficiency"
+exact = 1
+
+[[case]]
+name = "gdpr_art9_unassessed_indeterminate"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$eu_op_art9_unassessed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "gdpr_art9_refuted_substantively_impeded"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eu_op_art9_refuted" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "gdpr_art9_sole_explicit_consent_flag"
+operation = "run"
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprArt9SolelyOnExplicitConsent"
+gas = 2000000
+args = { op = "$eu_op_art9_sole_explicit" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprArt9SolelyOnExplicitConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationArt9DependsSolelyOnExplicitConsent"
+exact = 1
+
+[[case]]
+name = "gdpr_art9_backup_exception_not_sole_explicit"
+operation = "run"
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprArt9SolelyOnExplicitConsent"
+gas = 2000000
+args = { op = "$eu_op_art9_backup_exc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprArt9SolelyOnExplicitConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationArt9DependsSolelyOnExplicitConsent"
+exact = 0
+
+[[case]]
+name = "gdpr_child_missing_parental_substantively_impeded"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eu_op_child_missing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "gdpr_child_missing_deficiency"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprBasisCandidateDeficiency"
+gas = 2000000
+args = { op = "$eu_op_child_missing", basis = "$b_eu_ch_self" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprBasisCandidateDeficiency"
+exact = 1
+
+[[case]]
+name = "gdpr_open_closure_indeterminate"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$eu_op_open_closure" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "gdpr_transfer_solely_on_dec2026_179"
+operation = "run"
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprTransferSolelyOnAdequacy"
+gas = 2000000
+args = { transfer = "$eu_tr_sole_adequacy" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprTransferDependsSolelyOnAdequacyInstrument"
+exact = 1
+
+[[case]]
+name = "gdpr_transfer_with_scc_fallback_resilient"
+operation = "run"
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprTransferSolelyOnAdequacy"
+gas = 2000000
+args = { transfer = "$eu_tr_with_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::resilience::CheckGdprTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprTransferDependsSolelyOnAdequacyInstrument"
+exact = 0
+
+# === CN PIPL CASES ===
+[[case]]
+name = "pipl_dual_resilient_admissible"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationAdmissibleDiag"
+gas = 2000000
+args = { op = "$cn_op_dual_resilient" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationAdmissibleDiag"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationDiagnosedAdmissible"
+exact = 1
+
+[[case]]
+name = "pipl_dual_resilient_not_single_basis"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplSingleEstablishedBasis"
+gas = 2000000
+args = { op = "$cn_op_dual_resilient" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplSingleEstablishedBasis"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationHasSingleEstablishedBasis"
+exact = 0
+
+[[case]]
+name = "pipl_sole_consent_single_basis"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplSingleEstablishedBasis"
+gas = 2000000
+args = { op = "$cn_op_sole_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplSingleEstablishedBasis"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationHasSingleEstablishedBasis"
+exact = 1
+
+[[case]]
+name = "pipl_sole_consent_flag"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplDependsSolelyOnConsent"
+gas = 2000000
+args = { op = "$cn_op_sole_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplDependsSolelyOnConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationDependsSolelyOnConsent"
+exact = 1
+
+[[case]]
+name = "pipl_li_rejected_substantively_impeded"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$cn_op_li_rejected" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "pipl_li_rejected_deficiency_surfaced"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplBasisCandidateDeficiency"
+gas = 2000000
+args = { op = "$cn_op_li_rejected", basis = "$b_cn_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplBasisCandidateDeficiency"
+exact = 1
+
+[[case]]
+name = "pipl_spi_safeguards_unassessed_indeterminate"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$cn_op_spi_sg_unassessed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "pipl_spi_safeguards_refuted_impeded"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$cn_op_spi_sg_refuted" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "pipl_spi_missing_sep_consent_impeded"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$cn_op_spi_no_sep_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "pipl_spi_missing_sep_consent_deficiency"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplBasisCandidateDeficiency"
+gas = 2000000
+args = { op = "$cn_op_spi_no_sep_consent", basis = "$b_cn_sep_miss" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplBasisCandidateDeficiency"
+exact = 1
+
+[[case]]
+name = "pipl_minor_rules_refuted_impeded"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$cn_op_minor_rules_refuted" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "pipl_open_closure_indeterminate"
+operation = "run"
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$cn_op_open_closure" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::diagnostics::CheckPiplOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "pipl_transfer_solely_on_exemption"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSolelyOnExemption"
+gas = 2000000
+args = { transfer = "$cn_tr_sole_exemption" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSolelyOnExemption"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplTransferDependsSolelyOnExemption"
+exact = 1
+
+[[case]]
+name = "pipl_transfer_single_mechanism_only"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSingleMechanismOnly"
+gas = 2000000
+args = { transfer = "$cn_tr_sole_exemption" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSingleMechanismOnly"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplTransferHasSingleMechanismOnly"
+exact = 1
+
+[[case]]
+name = "pipl_transfer_exemption_plus_scc_resilient"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSolelyOnExemption"
+gas = 2000000
+args = { transfer = "$cn_tr_exemption_plus_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSolelyOnExemption"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplTransferDependsSolelyOnExemption"
+exact = 0
+
+[[case]]
+name = "pipl_transfer_exemption_plus_scc_multiple_mechanisms"
+operation = "run"
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSingleMechanismOnly"
+gas = 2000000
+args = { transfer = "$cn_tr_exemption_plus_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::resilience::CheckPiplTransferSingleMechanismOnly"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplTransferHasSingleMechanismOnly"
+exact = 0
+
+# === US-CA CCPA CASES ===
+[[case]]
+name = "ccpa_biz_single_threshold_fragile"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaBusinessSingleThreshold"
+gas = 2000000
+args = { business = "$ca_biz_single" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaBusinessSingleThreshold"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaBusinessDependsOnSingleThreshold"
+exact = 1
+
+[[case]]
+name = "ccpa_biz_multi_threshold_resilient"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaBusinessSingleThreshold"
+gas = 2000000
+args = { business = "$ca_biz_multi" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaBusinessSingleThreshold"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaBusinessDependsOnSingleThreshold"
+exact = 0
+
+[[case]]
+name = "ccpa_clean_nonsale_admissible_zero_optout_exposure"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationAdmissibleDiag"
+gas = 2000000
+args = { op = "$ca_op_clean_nonsale" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationAdmissibleDiag"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationDiagnosedAdmissible"
+exact = 1
+
+[[case]]
+name = "ccpa_clean_nonsale_not_exposed_optout"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaExposedToOptOut"
+gas = 2000000
+args = { op = "$ca_op_clean_nonsale" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaExposedToOptOut"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationExposedToOptOut"
+exact = 0
+
+[[case]]
+name = "ccpa_clean_nonsale_zero_deficiency"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationDeficiency"
+gas = 2000000
+args = { op = "$ca_op_clean_nonsale" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationDeficiency"
+exact = 0
+
+[[case]]
+name = "ccpa_sale_clean_exposed_to_optout"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaExposedToOptOut"
+gas = 2000000
+args = { op = "$ca_op_sale_clean" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaExposedToOptOut"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationExposedToOptOut"
+exact = 1
+
+[[case]]
+name = "ccpa_gpc_overridden_admissible_and_depends_optin"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaDependsOnOptInOverride"
+gas = 2000000
+args = { op = "$ca_op_gpc_overridden" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaDependsOnOptInOverride"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationDependsOnOptInOverride"
+exact = 1
+
+[[case]]
+name = "ccpa_spi_restored_exposed_and_depends_consent"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaDependsOnSpiConsentOverride"
+gas = 2000000
+args = { op = "$ca_op_spi_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaDependsOnSpiConsentOverride"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationDependsOnSpiConsentOverride"
+exact = 1
+
+[[case]]
+name = "ccpa_spi_restored_exposed_to_limit"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaExposedToSpiLimit"
+gas = 2000000
+args = { op = "$ca_op_spi_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaExposedToSpiLimit"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationExposedToSpiLimit"
+exact = 1
+
+[[case]]
+name = "ccpa_gpc_violated_impeded"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$ca_op_gpc_violated" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "ccpa_gpc_violated_deficiency"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationDeficiency"
+gas = 2000000
+args = { op = "$ca_op_gpc_violated" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationDeficiency"
+exact = 1
+
+[[case]]
+name = "ccpa_missing_notice_impeded"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$ca_op_missing_notice" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "ccpa_notice_unassessed_indeterminate"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$ca_op_notice_unassessed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "ccpa_notice_refuted_impeded"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$ca_op_notice_refuted" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "ccpa_notice_expired_impeded"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$ca_op_notice_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "ccpa_open_eval_closure_indeterminate"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$ca_op_open_eval_closure" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "ccpa_admt_no_preuse_impeded"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$ca_op_admt_no_preuse" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "ccpa_admt_pending_exc_indeterminate"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$ca_op_admt_pending_exc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationEpistemicallyIndeterminate"
+exact = 1

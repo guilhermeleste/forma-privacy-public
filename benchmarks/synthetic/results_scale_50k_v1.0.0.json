@@ -1,0 +1,397 @@
+{
+  "schema_version": 2,
+  "timestamp_utc": "2026-12-08T20:41:37Z",
+  "host": {
+    "platform": "Linux-7.0.0-48-generic-x86_64-desconhecido-with-glibc2.43",
+    "python_version": "3.12.12",
+    "workers": 12
+  },
+  "sealed_package": {
+    "version": "1.0.0",
+    "release_id": "sha256:4ee9eaca6692618cf06dda0eba1b29ed2a21711f106ad882ef4512883ba8ef2f"
+  },
+  "summary": {
+    "total_records": 50000,
+    "total_batches": 1005,
+    "wall_s": 306.794,
+    "ops_per_sec": 162.98,
+    "tripartition_records_matched": 50000,
+    "transfers_total": 6979,
+    "transfers_matched": 6979,
+    "total_overlaps": 0,
+    "total_orphans": 0,
+    "authorize_checked": 150,
+    "authorize_matched": 150,
+    "transfer_authorize_checked": 20,
+    "transfer_authorize_matched": 20,
+    "total_gas": 6130847413,
+    "batch_ms_median": 2910.76,
+    "batch_ms_p95": 5176.99,
+    "max_rss_mb": 100.85
+  },
+  "by_jurisdiction": {
+    "br_eca_digital": {
+      "records": 4990,
+      "batches": 100,
+      "tripartition_matched": 4990,
+      "transfers_total": 710,
+      "transfers_matched": 710,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 5029.31,
+      "batch_ms_p95": 6909.16,
+      "auth_ms_median": 4678.73,
+      "max_rss_mb": 100.85,
+      "total_gas": 872211067,
+      "expected_tripartition": {
+        "admissible": 1921,
+        "impeded": 1690,
+        "indeterminate": 1379
+      },
+      "actual_tripartition": {
+        "admissible": 1921,
+        "impeded": 1690,
+        "indeterminate": 1379
+      }
+    },
+    "br_lgpd": {
+      "records": 5037,
+      "batches": 101,
+      "tripartition_matched": 5037,
+      "transfers_total": 691,
+      "transfers_matched": 691,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 1580.17,
+      "batch_ms_p95": 3037.68,
+      "auth_ms_median": 1768.98,
+      "max_rss_mb": 69.0,
+      "total_gas": 434417313,
+      "expected_tripartition": {
+        "admissible": 1991,
+        "impeded": 1662,
+        "indeterminate": 1384
+      },
+      "actual_tripartition": {
+        "admissible": 1991,
+        "impeded": 1662,
+        "indeterminate": 1384
+      }
+    },
+    "ca_pipeda": {
+      "records": 5028,
+      "batches": 101,
+      "tripartition_matched": 5028,
+      "transfers_total": 713,
+      "transfers_matched": 713,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 2572.9,
+      "batch_ms_p95": 3715.4,
+      "auth_ms_median": 2685.1,
+      "max_rss_mb": 71.16,
+      "total_gas": 721772501,
+      "expected_tripartition": {
+        "admissible": 1970,
+        "impeded": 1654,
+        "indeterminate": 1404
+      },
+      "actual_tripartition": {
+        "admissible": 1970,
+        "impeded": 1654,
+        "indeterminate": 1404
+      }
+    },
+    "ca_qc_law25": {
+      "records": 4980,
+      "batches": 100,
+      "tripartition_matched": 4980,
+      "transfers_total": 705,
+      "transfers_matched": 705,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 3338.54,
+      "batch_ms_p95": 4213.69,
+      "auth_ms_median": 2811.1,
+      "max_rss_mb": 69.54,
+      "total_gas": 572731987,
+      "expected_tripartition": {
+        "admissible": 1938,
+        "impeded": 1670,
+        "indeterminate": 1372
+      },
+      "actual_tripartition": {
+        "admissible": 1938,
+        "impeded": 1670,
+        "indeterminate": 1372
+      }
+    },
+    "cn_pipl": {
+      "records": 5007,
+      "batches": 101,
+      "tripartition_matched": 5007,
+      "transfers_total": 731,
+      "transfers_matched": 731,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 2455.2,
+      "batch_ms_p95": 5077.37,
+      "auth_ms_median": 3429.88,
+      "max_rss_mb": 78.83,
+      "total_gas": 456142758,
+      "expected_tripartition": {
+        "admissible": 2000,
+        "impeded": 1606,
+        "indeterminate": 1401
+      },
+      "actual_tripartition": {
+        "admissible": 2000,
+        "impeded": 1606,
+        "indeterminate": 1401
+      }
+    },
+    "eu_gdpr": {
+      "records": 4965,
+      "batches": 100,
+      "tripartition_matched": 4965,
+      "transfers_total": 701,
+      "transfers_matched": 701,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 3135.23,
+      "batch_ms_p95": 4605.91,
+      "auth_ms_median": 3655.19,
+      "max_rss_mb": 72.07,
+      "total_gas": 438543636,
+      "expected_tripartition": {
+        "admissible": 1914,
+        "impeded": 1628,
+        "indeterminate": 1423
+      },
+      "actual_tripartition": {
+        "admissible": 1914,
+        "impeded": 1628,
+        "indeterminate": 1423
+      }
+    },
+    "ind_dpdp": {
+      "records": 5026,
+      "batches": 101,
+      "tripartition_matched": 5026,
+      "transfers_total": 681,
+      "transfers_matched": 681,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 3560.25,
+      "batch_ms_p95": 4921.91,
+      "auth_ms_median": 3333.97,
+      "max_rss_mb": 74.08,
+      "total_gas": 950827343,
+      "expected_tripartition": {
+        "admissible": 1978,
+        "impeded": 1659,
+        "indeterminate": 1389
+      },
+      "actual_tripartition": {
+        "admissible": 1978,
+        "impeded": 1659,
+        "indeterminate": 1389
+      }
+    },
+    "jp_appi": {
+      "records": 5013,
+      "batches": 101,
+      "tripartition_matched": 5013,
+      "transfers_total": 681,
+      "transfers_matched": 681,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 2250.91,
+      "batch_ms_p95": 4077.1,
+      "auth_ms_median": 2799.3,
+      "max_rss_mb": 67.62,
+      "total_gas": 662455594,
+      "expected_tripartition": {
+        "admissible": 1942,
+        "impeded": 1684,
+        "indeterminate": 1387
+      },
+      "actual_tripartition": {
+        "admissible": 1942,
+        "impeded": 1684,
+        "indeterminate": 1387
+      }
+    },
+    "uk_gdpr": {
+      "records": 4926,
+      "batches": 99,
+      "tripartition_matched": 4926,
+      "transfers_total": 664,
+      "transfers_matched": 664,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 2773.1,
+      "batch_ms_p95": 3712.36,
+      "auth_ms_median": 2932.7,
+      "max_rss_mb": 73.09,
+      "total_gas": 570465320,
+      "expected_tripartition": {
+        "admissible": 1970,
+        "impeded": 1614,
+        "indeterminate": 1342
+      },
+      "actual_tripartition": {
+        "admissible": 1970,
+        "impeded": 1614,
+        "indeterminate": 1342
+      }
+    },
+    "us_ca_ccpa": {
+      "records": 5028,
+      "batches": 101,
+      "tripartition_matched": 5028,
+      "transfers_total": 702,
+      "transfers_matched": 702,
+      "overlaps": 0,
+      "orphans": 0,
+      "authorize_checked": 15,
+      "authorize_matched": 15,
+      "transfer_authorize_checked": 2,
+      "transfer_authorize_matched": 2,
+      "batch_ms_median": 2676.71,
+      "batch_ms_p95": 3765.38,
+      "auth_ms_median": 2379.71,
+      "max_rss_mb": 70.28,
+      "total_gas": 451279894,
+      "expected_tripartition": {
+        "admissible": 2018,
+        "impeded": 1639,
+        "indeterminate": 1371
+      },
+      "actual_tripartition": {
+        "admissible": 2018,
+        "impeded": 1639,
+        "indeterminate": 1371
+      }
+    }
+  },
+  "by_scenario_family": {
+    "adv_assessment_reuse": {
+      "records": 3427,
+      "tripartition_matched": 3427,
+      "transfers_total": 0,
+      "transfers_matched": 0,
+      "authorize_checked": 10,
+      "authorize_matched": 10,
+      "transfer_authorize_checked": 0,
+      "transfer_authorize_matched": 0
+    },
+    "adv_fp_r01_rival_authority": {
+      "records": 3938,
+      "tripartition_matched": 3938,
+      "transfers_total": 0,
+      "transfers_matched": 0,
+      "authorize_checked": 10,
+      "authorize_matched": 10,
+      "transfer_authorize_checked": 0,
+      "transfer_authorize_matched": 0
+    },
+    "adv_lineage_purpose_creep": {
+      "records": 3463,
+      "tripartition_matched": 3463,
+      "transfers_total": 0,
+      "transfers_matched": 0,
+      "authorize_checked": 10,
+      "authorize_matched": 10,
+      "transfer_authorize_checked": 0,
+      "transfer_authorize_matched": 0
+    },
+    "adv_revoked_consent": {
+      "records": 4102,
+      "tripartition_matched": 4102,
+      "transfers_total": 0,
+      "transfers_matched": 0,
+      "authorize_checked": 10,
+      "authorize_matched": 10,
+      "transfer_authorize_checked": 0,
+      "transfer_authorize_matched": 0
+    },
+    "baseline_ordinary": {
+      "records": 12090,
+      "tripartition_matched": 12090,
+      "transfers_total": 0,
+      "transfers_matched": 0,
+      "authorize_checked": 30,
+      "authorize_matched": 30,
+      "transfer_authorize_checked": 0,
+      "transfer_authorize_matched": 0
+    },
+    "cross_border_transfer": {
+      "records": 6979,
+      "tripartition_matched": 6979,
+      "transfers_total": 6979,
+      "transfers_matched": 6979,
+      "authorize_checked": 20,
+      "authorize_matched": 20,
+      "transfer_authorize_checked": 20,
+      "transfer_authorize_matched": 20
+    },
+    "minor_subject": {
+      "records": 6929,
+      "tripartition_matched": 6929,
+      "transfers_total": 0,
+      "transfers_matched": 0,
+      "authorize_checked": 30,
+      "authorize_matched": 30,
+      "transfer_authorize_checked": 0,
+      "transfer_authorize_matched": 0
+    },
+    "sensitive_data": {
+      "records": 9072,
+      "tripartition_matched": 9072,
+      "transfers_total": 0,
+      "transfers_matched": 0,
+      "authorize_checked": 30,
+      "authorize_matched": 30,
+      "transfer_authorize_checked": 0,
+      "transfer_authorize_matched": 0
+    }
+  },
+  "mismatches": []
+}

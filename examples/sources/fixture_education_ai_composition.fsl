@@ -1,0 +1,499 @@
+/// Self-contained Education-AI domain composition fixture importing FormaPrivacy
+/// without any external application or runtime: LGPD Art. 14 + Enunciado CD/ANPD
+/// 01/2023 minor tutoring, conservative purpose-creep blocking commercial model retraining,
+/// consent revocation, EU LLM inference under Res. 32/2026 vs. US under Res. 19/2024 Annex II SCCs.
+module forma::privacy::examples::fixture_education_ai_composition {
+    import std::world::party
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::anpd::enunciado_01_2023
+    import forma::privacy::br::anpd::cd_19_2024
+    import forma::privacy::br::anpd::cd_32_2026
+
+    content EdTechAiJoint
+
+    assert claim edtech_ctrl_kind : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $edtech_charter }
+
+    assert claim edtech_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $edtech_privacy_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $edtech_charter }
+
+    assert claim edtech_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $edtech_privacy_board,
+        scope: $ScopeWorldClosure
+    ) { by : $edtech_charter }
+
+    assert claim ped_auth : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $pedagogical_board,
+        scope: $ScopeMinorBestInterest
+    ) { by : $edtech_charter }
+
+    assert claim edtech_auth_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $edtech_privacy_board,
+        governed_party: $edtech_lumina
+    ) { by : $edtech_charter }
+
+    assert claim ped_auth_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $pedagogical_board,
+        governed_party: $edtech_lumina
+    ) { by : $edtech_charter }
+
+    assert claim edtech_t_0_eval : std::world::time::Before(
+        earlier: $t0,
+        later: $t_eval
+    ) { by : $time_registry }
+
+    assert claim edtech_t_1_eval : std::world::time::Before(
+        earlier: $t1,
+        later: $t_eval
+    ) { by : $time_registry }
+
+    assert claim edtech_res32_window : std::world::time::TemporalContains(
+        container: $interval_2026_01_27_onward,
+        contained: $t_2026_03_01
+    ) { by : $time_registry }
+
+    assert claim student_minor : forma::privacy::br::lgpd::minors_rights_transfers::AdolescentDataSubject(
+        subject: $student_joao
+    ) { by : $enrollment_registry }
+
+    assert claim hw_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_homework_log,
+        subject: $student_joao
+    ) { by : $lms_platform }
+    assert claim hw_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_homework_log,
+        universe: $UniverseDatumSubjects,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $edtech_privacy_board }
+    assert claim hw_bound : forma::privacy::core::processing::DatumBoundToPurpose(
+        datum: $datum_homework_log,
+        purpose: $purp_adaptive_tutoring
+    ) { by : $lms_platform }
+
+    // 1. Adaptive tutoring for adolescent minor with admitted Enunciado 01/2023 best-interest assessment -> GRANTED
+    assert claim op1_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $edtech_lumina,
+        privacy_role: $role_controller,
+        operation: $op_tutor_minor
+    ) { by : $edtech_charter }
+    assert claim op1_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $student_joao,
+        operation: $op_tutor_minor
+    ) { by : $enrollment_registry }
+    assert claim op1_bi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_tutor_minor,
+        subject: $student_joao,
+        assessment: $bi_ass_tutor
+    ) { by : $pedagogical_board }
+    assert claim op1_bi_by : std::world::observation::AssessedBy(
+        assessment: $bi_ass_tutor,
+        assessor: $pedagogical_board
+    ) { by : $pedagogical_board }
+    assert claim op1_bi_val : std::world::observation::AssessmentValue(
+        assessment: $bi_ass_tutor,
+        assessment_value: $AssessmentFavorable
+    ) { by : $pedagogical_board }
+    assert claim op1_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_tutor_minor,
+        purpose: $purp_adaptive_tutoring
+    ) { by : $edtech_charter }
+    assert claim op1_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_tutor_minor,
+        datum: $datum_homework_log
+    ) { by : $lms_platform }
+    assert claim op1_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_tutor_minor,
+        universe: $UniverseOperationData,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_edtech_inventory
+    ) { by : $edtech_privacy_board }
+    assert claim op1_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_tutor_minor,
+        universe: $UniverseOperationSubjects,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_subject_roster
+    ) { by : $edtech_privacy_board }
+    assert claim op1_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_tutor_minor,
+        universe: $UniverseOperationPurposes,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_purpose_roster
+    ) { by : $edtech_privacy_board }
+    assert claim op1_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_tutor_minor,
+        basis: $basis_tutor_contract,
+        permission: $perm_tutor_contract
+    ) { by : $privacy_office }
+    assert claim op1_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_tutor_contract,
+        kind: $LgpdArt7ContractExecution
+    ) { by : $privacy_office }
+    assert claim op1_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_tutor_contract,
+        operation: $op_tutor_minor,
+        assessment: $ass_tutor_contract
+    ) { by : $edtech_privacy_board }
+    assert claim op1_by : std::world::observation::AssessedBy(
+        assessment: $ass_tutor_contract,
+        assessor: $edtech_privacy_board
+    ) { by : $edtech_privacy_board }
+    assert claim op1_val : std::world::observation::AssessmentValue(
+        assessment: $ass_tutor_contract,
+        assessment_value: $AssessmentFavorable
+    ) { by : $edtech_privacy_board }
+
+    // 2. Derived pedagogical profile reused for commercial profiling (purpose creep) -> DENIED
+    assert claim prof_lineage : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $datum_pedagogical_profile,
+        source_datum: $datum_homework_log
+    ) { by : $ml_pipeline }
+
+    assert claim op2_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $edtech_lumina,
+        privacy_role: $role_controller,
+        operation: $op_model_retrain_creep
+    ) { by : $edtech_charter }
+    assert claim op2_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $student_joao,
+        operation: $op_model_retrain_creep
+    ) { by : $enrollment_registry }
+    assert claim op2_bi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_model_retrain_creep,
+        subject: $student_joao,
+        assessment: $bi_ass_retrain
+    ) { by : $pedagogical_board }
+    assert claim op2_bi_by : std::world::observation::AssessedBy(
+        assessment: $bi_ass_retrain,
+        assessor: $pedagogical_board
+    ) { by : $pedagogical_board }
+    assert claim op2_bi_val : std::world::observation::AssessmentValue(
+        assessment: $bi_ass_retrain,
+        assessment_value: $AssessmentFavorable
+    ) { by : $pedagogical_board }
+    assert claim op2_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_model_retrain_creep,
+        purpose: $purp_commercial_profiling
+    ) { by : $edtech_charter }
+    assert claim op2_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_model_retrain_creep,
+        datum: $datum_pedagogical_profile
+    ) { by : $ml_pipeline }
+    assert claim op2_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_model_retrain_creep,
+        universe: $UniverseOperationData,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_edtech_inventory
+    ) { by : $edtech_privacy_board }
+    assert claim op2_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_model_retrain_creep,
+        universe: $UniverseOperationSubjects,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_subject_roster
+    ) { by : $edtech_privacy_board }
+    assert claim op2_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_model_retrain_creep,
+        universe: $UniverseOperationPurposes,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_purpose_roster
+    ) { by : $edtech_privacy_board }
+    assert claim op2_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_model_retrain_creep,
+        basis: $basis_retrain_contract,
+        permission: $perm_retrain_contract
+    ) { by : $privacy_office }
+    assert claim op2_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_retrain_contract,
+        kind: $LgpdArt7ContractExecution
+    ) { by : $privacy_office }
+    assert claim op2_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_retrain_contract,
+        operation: $op_model_retrain_creep,
+        assessment: $ass_retrain_contract
+    ) { by : $edtech_privacy_board }
+    assert claim op2_by : std::world::observation::AssessedBy(
+        assessment: $ass_retrain_contract,
+        assessor: $edtech_privacy_board
+    ) { by : $edtech_privacy_board }
+    assert claim op2_val : std::world::observation::AssessmentValue(
+        assessment: $ass_retrain_contract,
+        assessment_value: $AssessmentFavorable
+    ) { by : $edtech_privacy_board }
+
+    // 3. Consent-based tutoring evaluated at $t_eval after consent revocation at $t1 -> DENIED
+    assert claim op3_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $edtech_lumina,
+        privacy_role: $role_controller,
+        operation: $op_tutor_revoked
+    ) { by : $edtech_charter }
+    assert claim op3_time : forma::privacy::core::processing::OperationEvaluationTime(
+        operation: $op_tutor_revoked,
+        evaluated_at: $t_eval
+    ) { by : $time_registry }
+    assert claim op3_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $student_joao,
+        operation: $op_tutor_revoked
+    ) { by : $enrollment_registry }
+    assert claim op3_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_tutor_revoked,
+        universe: $UniverseOperationSubjects,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_subject_roster
+    ) { by : $edtech_privacy_board }
+    assert claim op3_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_tutor_revoked,
+        universe: $UniverseOperationData,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_edtech_inventory
+    ) { by : $edtech_privacy_board }
+    assert claim op3_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_tutor_revoked,
+        universe: $UniverseOperationPurposes,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_purpose_roster
+    ) { by : $edtech_privacy_board }
+    assert claim op3_clos_eval : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_tutor_revoked,
+        universe: $UniverseOperationEvalTimes,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_eval_roster
+    ) { by : $edtech_privacy_board }
+    assert claim op3_bi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_tutor_revoked,
+        subject: $student_joao,
+        assessment: $bi_ass_revoked
+    ) { by : $pedagogical_board }
+    assert claim op3_bi_by : std::world::observation::AssessedBy(
+        assessment: $bi_ass_revoked,
+        assessor: $pedagogical_board
+    ) { by : $pedagogical_board }
+    assert claim op3_bi_val : std::world::observation::AssessmentValue(
+        assessment: $bi_ass_revoked,
+        assessment_value: $AssessmentFavorable
+    ) { by : $pedagogical_board }
+    assert claim op3_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_tutor_revoked,
+        purpose: $purp_adaptive_tutoring
+    ) { by : $edtech_charter }
+    assert claim op3_grant : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $cons_tutor_3,
+        subject: $student_joao,
+        basis: $basis_cons_tutor_3,
+        purpose: $purp_adaptive_tutoring,
+        granted_at: $t0
+    ) { by : $consent_log }
+    assert claim op3_scope : forma::privacy::core::basis::ConsentScopedToOperation(
+        consent: $cons_tutor_3,
+        operation: $op_tutor_revoked
+    ) { by : $consent_log }
+    assert claim op3_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_cons_tutor_3,
+        kind: $LgpdArt7Consent
+    ) { by : $consent_log }
+    assert claim op3_rev : forma::privacy::core::basis::ConsentRevoked(
+        consent: $cons_tutor_3,
+        subject: $student_joao,
+        revoked_at: $t1
+    ) { by : $consent_log }
+
+    // 4. LLM inference cross-border transfers (EU via Res. 32/2026 vs US bare vs US + Res. 19/2024 Annex II SCCs)
+    assert claim tr_eu_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_llm_eu,
+        operation: $op_tutor_minor
+    ) { by : $gateway_config }
+    assert claim tr_eu_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_llm_eu,
+        occurred_at: $t_2026_03_01
+    ) { by : $gateway_config }
+    assert claim tr_eu_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_llm_eu,
+        universe: $UniverseTransferConditions,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_transfer_ledger
+    ) { by : $edtech_privacy_board }
+    assert claim tr_eu_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_llm_eu,
+        jurisdiction: $JurisdictionEU
+    ) { by : $gateway_config }
+
+    assert claim tr_us_bare_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_llm_us_bare,
+        operation: $op_tutor_minor
+    ) { by : $gateway_config }
+    assert claim tr_us_bare_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_llm_us_bare,
+        occurred_at: $t_2026_03_01
+    ) { by : $gateway_config }
+    assert claim tr_us_bare_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_llm_us_bare,
+        universe: $UniverseTransferConditions,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_transfer_ledger
+    ) { by : $edtech_privacy_board }
+    assert claim tr_us_bare_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_llm_us_bare,
+        jurisdiction: $JurisdictionUS
+    ) { by : $gateway_config }
+
+    assert claim tr_us_scc_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_llm_us_scc,
+        operation: $op_tutor_minor
+    ) { by : $gateway_config }
+    assert claim tr_us_scc_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_llm_us_scc,
+        occurred_at: $t_2026_03_01
+    ) { by : $gateway_config }
+    assert claim tr_us_scc_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_llm_us_scc,
+        universe: $UniverseTransferConditions,
+        authority: $edtech_privacy_board,
+        closure_basis: $closure_transfer_ledger
+    ) { by : $edtech_privacy_board }
+    assert claim tr_us_scc_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_llm_us_scc,
+        jurisdiction: $JurisdictionUS
+    ) { by : $gateway_config }
+    assert claim tr_us_scc_mech : forma::privacy::br::anpd::cd_19_2024::Anpd19SccAdopted(
+        transfer: $tr_llm_us_scc,
+        mechanism: $cpc_llm_vendor_us
+    ) { by : $legal_ops }
+    assert claim tr_us_scc_int : forma::privacy::br::anpd::cd_19_2024::Anpd19SccIntegralAnnexIIAttested(
+        transfer: $tr_llm_us_scc,
+        mechanism: $cpc_llm_vendor_us
+    ) { by : $legal_ops }
+
+    // Goals: op_tutor_minor
+    infer TutorMinorBi() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorProcessingAdmissible(
+            operation: "op_tutor_minor",
+            minor_subject: "student_joao",
+            basis: ?b
+        )
+    }
+    infer TutorMinorUnified() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(
+            operation: "op_tutor_minor",
+            minor_subject: "student_joao",
+            basis: ?b
+        )
+    }
+
+    // Goals: op_model_retrain_creep
+    infer RetrainCreep() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::PurposeCreepViolation(
+            operation: "op_model_retrain_creep",
+            datum: ?d,
+            bound_purpose: ?bp
+        )
+    }
+    infer RetrainMinorUnified() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(
+            operation: "op_model_retrain_creep",
+            minor_subject: "student_joao",
+            basis: ?b
+        )
+    }
+
+    // Goals: op_tutor_revoked
+    infer RevokedTutorLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_tutor_revoked",
+            controller: "edtech_lumina",
+            basis: ?b
+        )
+    }
+    infer RevokedTutorUnified() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(
+            operation: "op_tutor_revoked",
+            minor_subject: "student_joao",
+            basis: ?b
+        )
+    }
+
+    // Transfer goals
+    infer LlmEuTransferAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_llm_eu",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+    infer LlmUsBareTransferAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_llm_us_bare",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+    infer LlmUsSccTransferAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_llm_us_scc",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+    authorize AuthorizeTutorMinor($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeTutorMinorUnified($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeModelRetrainCreep($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeTutorRevoked($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeLlmEuTransfer($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : forma::privacy::br::anpd::cd_19_2024::CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+
+    authorize AuthorizeLlmUsBareTransfer($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : forma::privacy::br::anpd::cd_19_2024::CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+
+    authorize AuthorizeLlmUsSccTransfer($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : forma::privacy::br::anpd::cd_19_2024::CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+
+    composition EducationAiPrivacyArchitecture($op: forma::privacy::core::foundation::ProcessingOperation) {
+        stage minor_tutor = TutorMinorBi() as $minor_ok
+        stage retrain_creep = RetrainCreep() as $creep_flag
+        stage eu_llm_transfer = LlmEuTransferAuth() as $eu_ok
+        stage us_scc_transfer = LlmUsSccTransferAuth() as $us_ok
+        order minor_tutor before retrain_creep
+        order eu_llm_transfer before us_scc_transfer
+        couple { minor_tutor, eu_llm_transfer } using EdTechAiJoint
+    }
+}

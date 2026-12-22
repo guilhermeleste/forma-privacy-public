@@ -1,0 +1,43 @@
+format = 1
+manifest-semantic-digest = "sha256:a5317f6cff38d58045fee4dcf7d6a8540042d656dcee7d25541a5c24b33b913e"
+resolution-digest = "sha256:245f487ca02825f06dbd748e6b612e84d568072431ade43973c518cf19055c1e"
+semantic-basis = "f5caea8468abd391f2a6736d8c639b30d1f908a2"
+stdlib-provider-digest = "sha256:7c086881d332d57a94136af6c326b1383189d6531c38d700740e78f2ca24e4cc"
+
+[[package]]
+reference = "forma.privacy"
+version = "1.1.1"
+provider-kind = "workspace"
+
+[[package]]
+reference = "forma.privacy.adversarial"
+version = "1.0.0"
+provider-kind = "workspace"
+
+[[package.dependencies]]
+alias = "privacy"
+package = "forma.privacy"
+version = "1.1.1"
+provider-kind = "workspace"
+
+[[package]]
+reference = "forma.privacy.e0-witness"
+version = "1.0.0"
+provider-kind = "workspace"
+
+[[package.dependencies]]
+alias = "privacy"
+package = "forma.privacy"
+version = "1.1.1"
+provider-kind = "workspace"
+
+[[package]]
+reference = "forma.privacy.examples"
+version = "1.0.0"
+provider-kind = "workspace"
+
+[[package.dependencies]]
+alias = "privacy"
+package = "forma.privacy"
+version = "1.1.1"
+provider-kind = "workspace"

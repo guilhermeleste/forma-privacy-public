@@ -1,0 +1,707 @@
+/// FormaPrivacy Japan APPI situated portfolio diagnostics:
+/// classifies every DeclaredProcessingOperation under APPI Notice-and-Purpose, Art. 20(2) Special Care,
+/// Art. 27 Third-Party & Opt-Out prohibition on Special Care, and Art. 41 Pseudonymized PI
+/// into a strictly mutually exclusive & exhaustive Boolean tripartition:
+///   - JpAppiOperationDiagnosedAdmissible (A)
+///   - JpAppiOperationSubstantivelyImpeded (~A & (V | ~E))
+///   - JpAppiOperationEpistemicallyIndeterminate (~A & ~V & E)
+module forma::privacy::jp::appi::diagnostics {
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::jp::appi::sources
+    import forma::privacy::jp::appi::governance
+
+    content JpAppiDiagnosticsContext
+
+    type JpAppiOperationDeficiencyKind
+
+    relation JpAppiDeficiencyNoPihboControllerKind { role kind: JpAppiOperationDeficiencyKind }
+    relation JpAppiDeficiencyNoticeMissingOrRefutedKind { role kind: JpAppiOperationDeficiencyKind }
+    relation JpAppiDeficiencySpecialCareUnauthorizedKind { role kind: JpAppiOperationDeficiencyKind }
+    relation JpAppiDeficiencyThirdPartyUnauthorizedKind { role kind: JpAppiOperationDeficiencyKind }
+    relation JpAppiDeficiencyOptOutForbiddenOnSpecialCareKind { role kind: JpAppiOperationDeficiencyKind }
+    relation JpAppiDeficiencyArt41PseudonymizedViolationKind { role kind: JpAppiOperationDeficiencyKind }
+    relation JpAppiDeficiencyProcessorGovernanceKind { role kind: JpAppiOperationDeficiencyKind }
+    relation JpAppiDeficiencyCoreIntegrityOrClosedWorldKind { role kind: JpAppiOperationDeficiencyKind }
+
+    assert claim jp_def_pihbo : JpAppiDeficiencyNoPihboControllerKind(kind: $JpDeficiencyNoPihboController) { by : forma::privacy::jp::appi::sources::JpAppiNormativeRegistry }
+    assert claim jp_def_notice : JpAppiDeficiencyNoticeMissingOrRefutedKind(kind: $JpDeficiencyNoticeMissingOrRefuted) { by : forma::privacy::jp::appi::sources::JpAppiNormativeRegistry }
+    assert claim jp_def_sc : JpAppiDeficiencySpecialCareUnauthorizedKind(kind: $JpDeficiencySpecialCareUnauthorized) { by : forma::privacy::jp::appi::sources::JpAppiNormativeRegistry }
+    assert claim jp_def_tp : JpAppiDeficiencyThirdPartyUnauthorizedKind(kind: $JpDeficiencyThirdPartyUnauthorized) { by : forma::privacy::jp::appi::sources::JpAppiNormativeRegistry }
+    assert claim jp_def_opt : JpAppiDeficiencyOptOutForbiddenOnSpecialCareKind(kind: $JpDeficiencyOptOutForbiddenOnSpecialCare) { by : forma::privacy::jp::appi::sources::JpAppiNormativeRegistry }
+    assert claim jp_def_a41 : JpAppiDeficiencyArt41PseudonymizedViolationKind(kind: $JpDeficiencyArt41PseudonymizedViolation) { by : forma::privacy::jp::appi::sources::JpAppiNormativeRegistry }
+    assert claim jp_def_proc : JpAppiDeficiencyProcessorGovernanceKind(kind: $JpDeficiencyProcessorGovernance) { by : forma::privacy::jp::appi::sources::JpAppiNormativeRegistry }
+    assert claim jp_def_core : JpAppiDeficiencyCoreIntegrityOrClosedWorldKind(kind: $JpDeficiencyCoreIntegrityOrClosedWorld) { by : forma::privacy::jp::appi::sources::JpAppiNormativeRegistry }
+
+    // Helper projections
+    relation JpAppiOperationHasPihbo {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiNoticeHasReusedOrExpiredClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiNoticeHasPendingOrConflictingClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareExHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiSpecialCareExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareExHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiSpecialCareExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareExHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiSpecialCareExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareExHasReused {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiSpecialCareExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCarePendingClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyExHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiThirdPartyExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyExHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiThirdPartyExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyExHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiThirdPartyExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyExHasReused {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiThirdPartyExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyPendingClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41HasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41HasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41HasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41HasReused {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41PendingClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Derived verdict relations ($consequence_only)
+    relation JpAppiOperationDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role deficiency: JpAppiOperationDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. Helper tracking
+    rule MarkJpAppiHasPihbo using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?pihbo, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        derive positive JpAppiOperationHasPihbo(operation: ?op)
+    }
+
+    rule MarkJpAppiNoticeReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::jp::appi::governance::AmbiguousReusedJpAppiNoticeAssessment(assessment: ?ass)
+        derive positive JpAppiNoticeHasReusedOrExpiredClaim(operation: ?op)
+    }
+
+    rule MarkJpAppiNoticeExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiNoticeAssessmentExpired(operation: ?op, assessment: ?ass)
+        derive positive JpAppiNoticeHasReusedOrExpiredClaim(operation: ?op)
+    }
+
+    rule MarkJpAppiNoticeMissingEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiNoticeAssessmentMissingEvalTime(operation: ?op, assessment: ?ass)
+        derive positive JpAppiNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiNoticePendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::jp::appi::governance::JpAppiNoticeHasFavorableOutcome(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiNoticeHasUnfavorableOutcome(operation: ?op)
+        derive positive JpAppiNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiNoticePendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiNoticeHasInconclusiveOutcome(operation: ?op)
+        derive positive JpAppiNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiNoticePendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiNoticeHasFavorableOutcome(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiNoticeHasUnfavorableOutcome(operation: ?op)
+        derive positive JpAppiNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiNoticePendingReusedOrExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiNoticeHasReusedOrExpiredClaim(operation: ?op)
+        derive positive JpAppiNoticeHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    // Special Care exception pending tracking
+    rule MarkJpAppiScExFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiSpecialCareExHasFavorable(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkJpAppiScExUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiSpecialCareExHasUnfavorable(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkJpAppiScExInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiSpecialCareExHasInconclusive(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkJpAppiScExReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::jp::appi::governance::AmbiguousReusedJpAppiSpecialCareAssessment(assessment: ?ass)
+        derive positive JpAppiSpecialCareExHasReused(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DeriveJpAppiScExPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::jp::appi::sources::JpAppiArt20AllowedExceptionKind(exception_kind: ?k)
+        naf JpAppiSpecialCareExHasFavorable(operation: ?op, exception_kind: ?k)
+        naf JpAppiSpecialCareExHasUnfavorable(operation: ?op, exception_kind: ?k)
+        derive positive JpAppiSpecialCarePendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiScExPendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareExHasInconclusive(operation: ?op, exception_kind: ?k)
+        when forma::privacy::jp::appi::sources::JpAppiArt20AllowedExceptionKind(exception_kind: ?k)
+        derive positive JpAppiSpecialCarePendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiScExPendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareExHasFavorable(operation: ?op, exception_kind: ?k)
+        when JpAppiSpecialCareExHasUnfavorable(operation: ?op, exception_kind: ?k)
+        when forma::privacy::jp::appi::sources::JpAppiArt20AllowedExceptionKind(exception_kind: ?k)
+        derive positive JpAppiSpecialCarePendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiScExPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareExHasReused(operation: ?op, exception_kind: ?k)
+        when forma::privacy::jp::appi::sources::JpAppiArt20AllowedExceptionKind(exception_kind: ?k)
+        derive positive JpAppiSpecialCarePendingClaim(operation: ?op)
+    }
+
+    // Third-Party statutory exception pending tracking
+    rule MarkJpAppiTpExFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiThirdPartyExHasFavorable(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkJpAppiTpExUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiThirdPartyExHasUnfavorable(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkJpAppiTpExInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiThirdPartyExHasInconclusive(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkJpAppiTpExReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::jp::appi::governance::AmbiguousReusedJpAppiThirdPartyAssessment(assessment: ?ass)
+        derive positive JpAppiThirdPartyExHasReused(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DeriveJpAppiTpExPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::jp::appi::sources::JpAppiArt27AllowedExceptionKind(exception_kind: ?k)
+        naf JpAppiThirdPartyExHasFavorable(operation: ?op, exception_kind: ?k)
+        naf JpAppiThirdPartyExHasUnfavorable(operation: ?op, exception_kind: ?k)
+        derive positive JpAppiThirdPartyPendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiTpExPendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyExHasInconclusive(operation: ?op, exception_kind: ?k)
+        when forma::privacy::jp::appi::sources::JpAppiArt27AllowedExceptionKind(exception_kind: ?k)
+        derive positive JpAppiThirdPartyPendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiTpExPendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyExHasFavorable(operation: ?op, exception_kind: ?k)
+        when JpAppiThirdPartyExHasUnfavorable(operation: ?op, exception_kind: ?k)
+        when forma::privacy::jp::appi::sources::JpAppiArt27AllowedExceptionKind(exception_kind: ?k)
+        derive positive JpAppiThirdPartyPendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiTpExPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyExHasReused(operation: ?op, exception_kind: ?k)
+        when forma::privacy::jp::appi::sources::JpAppiArt27AllowedExceptionKind(exception_kind: ?k)
+        derive positive JpAppiThirdPartyPendingClaim(operation: ?op)
+    }
+
+    // Art. 41 safeguards pending tracking
+    rule MarkJpAppiArt41Favorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiArt41HasFavorable(operation: ?op)
+    }
+
+    rule MarkJpAppiArt41Unfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiArt41HasUnfavorable(operation: ?op)
+    }
+
+    rule MarkJpAppiArt41Inconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::jp::appi::governance::JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiArt41HasInconclusive(operation: ?op)
+    }
+
+    rule MarkJpAppiArt41Reused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::jp::appi::governance::AmbiguousReusedJpAppiArt41Assessment(assessment: ?ass)
+        derive positive JpAppiArt41HasReused(operation: ?op)
+    }
+
+    rule DeriveJpAppiArt41PendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        naf JpAppiArt41HasFavorable(operation: ?op)
+        naf JpAppiArt41HasUnfavorable(operation: ?op)
+        derive positive JpAppiArt41PendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiArt41PendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt41HasInconclusive(operation: ?op)
+        derive positive JpAppiArt41PendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiArt41PendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt41HasFavorable(operation: ?op)
+        when JpAppiArt41HasUnfavorable(operation: ?op)
+        derive positive JpAppiArt41PendingClaim(operation: ?op)
+    }
+
+    rule DeriveJpAppiArt41PendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt41HasReused(operation: ?op)
+        derive positive JpAppiArt41PendingClaim(operation: ?op)
+    }
+
+    // 2. Operation-level deficiency attribution
+    rule DiagJpAppiNoPihbo using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencyNoPihboControllerKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf JpAppiOperationHasPihbo(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagJpAppiNoticeMissingOrRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencyNoticeMissingOrRefutedKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiPurposeNoticeSatisfied(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagJpAppiSpecialCareUnauthorized using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencySpecialCareUnauthorizedKind(kind: ?dk)
+        when forma::privacy::jp::appi::governance::JpAppiMissingSpecialCareAuthorization(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagJpAppiThirdPartyUnauthorized using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencyThirdPartyUnauthorizedKind(kind: ?dk)
+        when forma::privacy::jp::appi::governance::JpAppiMissingThirdPartyAuthorization(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagJpAppiOptOutForbiddenSpecialCare using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencyOptOutForbiddenOnSpecialCareKind(kind: ?dk)
+        when forma::privacy::jp::appi::governance::JpAppiArt27OptOutForbiddenViolation(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagJpAppiArt41Violation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencyArt41PseudonymizedViolationKind(kind: ?dk)
+        when forma::privacy::jp::appi::governance::JpAppiArt41MissingSafeguards(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagJpAppiArt41ThirdParty using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencyArt41PseudonymizedViolationKind(kind: ?dk)
+        when forma::privacy::jp::appi::governance::JpAppiArt41ThirdPartyProhibitedViolation(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagJpAppiProcessorGov using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencyProcessorGovernanceKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagJpAppiCoreIntegrityClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiDeficiencyCoreIntegrityOrClosedWorldKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive JpAppiOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    // 3. Operation-level Boolean signals: A_JP, V_JP, E_JP
+    rule DeriveJpAppiDiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiOperationAdmissible(operation: ?op, pihbo: ?pihbo)
+        derive positive JpAppiOperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    rule InheritCoreProhibitionViolationToJpAppi using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        derive positive JpAppiOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveJpAppiUncondOptOutForbidden using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiArt27OptOutForbiddenViolation(operation: ?op)
+        derive positive JpAppiOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveJpAppiUncondActiveOptOut using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiOperationInvolvesThirdPartyProvision(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiOperationHasActiveOptOutObjection(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiThirdPartyStatutoryExceptionEstablished(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiThirdPartyConsentEstablished(operation: ?op)
+        derive positive JpAppiOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveJpAppiUncondPurposeCreep using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        derive positive JpAppiOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveJpAppiUncondArt41ThirdParty using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiArt41ThirdPartyProhibitedViolation(operation: ?op)
+        derive positive JpAppiOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveJpAppiUncondProcessorGov using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive JpAppiOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // Epistemic pendency (E_JP)
+    rule DeriveJpAppiEpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicNoticePending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiPurposeNoticeSatisfied(operation: ?op)
+        when JpAppiNoticeHasPendingOrConflictingClaim(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicSpecialCarePending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiMissingSpecialCareAuthorization(operation: ?op)
+        when JpAppiSpecialCarePendingClaim(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicSpecialCareEvalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiMissingSpecialCareAuthorization(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareConsentRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicThirdPartyPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiMissingThirdPartyAuthorization(operation: ?op)
+        when JpAppiThirdPartyPendingClaim(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicThirdPartyEvalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiMissingThirdPartyAuthorization(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyConsentRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveJpAppiEpistemicArt41Pending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiArt41MissingSafeguards(operation: ?op)
+        when JpAppiArt41PendingClaim(operation: ?op)
+        derive positive JpAppiOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 4. Exhaustive & mutually exclusive Boolean tripartition
+    rule DeriveJpAppiImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when JpAppiOperationHasUnconditionalViolation(operation: ?op)
+        naf JpAppiOperationDiagnosedAdmissible(operation: ?op)
+        derive positive JpAppiOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveJpAppiImpededViaClosedNoAuth using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf JpAppiOperationDiagnosedAdmissible(operation: ?op)
+        naf JpAppiOperationHasEpistemicPendency(operation: ?op)
+        derive positive JpAppiOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveJpAppiIndeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when JpAppiOperationHasEpistemicPendency(operation: ?op)
+        naf JpAppiOperationDiagnosedAdmissible(operation: ?op)
+        naf JpAppiOperationHasUnconditionalViolation(operation: ?op)
+        derive positive JpAppiOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    infer CheckJpAppiOperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiOperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckJpAppiOperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiOperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckJpAppiOperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiOperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckJpAppiOperationDeficiency($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiOperationDeficiency(operation: $op, deficiency: ?deficiency)
+    }
+
+    export {
+        JpAppiDiagnosticsContext,
+        JpAppiOperationDeficiencyKind,
+        JpAppiDeficiencyNoPihboControllerKind,
+        JpAppiDeficiencyNoticeMissingOrRefutedKind,
+        JpAppiDeficiencySpecialCareUnauthorizedKind,
+        JpAppiDeficiencyThirdPartyUnauthorizedKind,
+        JpAppiDeficiencyOptOutForbiddenOnSpecialCareKind,
+        JpAppiDeficiencyArt41PseudonymizedViolationKind,
+        JpAppiDeficiencyProcessorGovernanceKind,
+        JpAppiDeficiencyCoreIntegrityOrClosedWorldKind,
+        JpAppiOperationHasPihbo,
+        JpAppiNoticeHasReusedOrExpiredClaim,
+        JpAppiNoticeHasPendingOrConflictingClaim,
+        JpAppiSpecialCareExHasFavorable,
+        JpAppiSpecialCareExHasUnfavorable,
+        JpAppiSpecialCareExHasInconclusive,
+        JpAppiSpecialCareExHasReused,
+        JpAppiSpecialCarePendingClaim,
+        JpAppiThirdPartyExHasFavorable,
+        JpAppiThirdPartyExHasUnfavorable,
+        JpAppiThirdPartyExHasInconclusive,
+        JpAppiThirdPartyExHasReused,
+        JpAppiThirdPartyPendingClaim,
+        JpAppiArt41HasFavorable,
+        JpAppiArt41HasUnfavorable,
+        JpAppiArt41HasInconclusive,
+        JpAppiArt41HasReused,
+        JpAppiArt41PendingClaim,
+        JpAppiOperationDeficiency,
+        JpAppiOperationDiagnosedAdmissible,
+        JpAppiOperationHasUnconditionalViolation,
+        JpAppiOperationHasEpistemicPendency,
+        JpAppiOperationSubstantivelyImpeded,
+        JpAppiOperationEpistemicallyIndeterminate,
+        MarkJpAppiHasPihbo,
+        MarkJpAppiNoticeReused,
+        MarkJpAppiNoticeExpired,
+        MarkJpAppiNoticeMissingEval,
+        DeriveJpAppiNoticePendingUnassessed,
+        DeriveJpAppiNoticePendingInconclusive,
+        DeriveJpAppiNoticePendingConflicting,
+        DeriveJpAppiNoticePendingReusedOrExpired,
+        MarkJpAppiScExFavorable,
+        MarkJpAppiScExUnfavorable,
+        MarkJpAppiScExInconclusive,
+        MarkJpAppiScExReused,
+        DeriveJpAppiScExPendingUnassessed,
+        DeriveJpAppiScExPendingInconclusive,
+        DeriveJpAppiScExPendingConflicting,
+        DeriveJpAppiScExPendingReused,
+        MarkJpAppiTpExFavorable,
+        MarkJpAppiTpExUnfavorable,
+        MarkJpAppiTpExInconclusive,
+        MarkJpAppiTpExReused,
+        DeriveJpAppiTpExPendingUnassessed,
+        DeriveJpAppiTpExPendingInconclusive,
+        DeriveJpAppiTpExPendingConflicting,
+        DeriveJpAppiTpExPendingReused,
+        MarkJpAppiArt41Favorable,
+        MarkJpAppiArt41Unfavorable,
+        MarkJpAppiArt41Inconclusive,
+        MarkJpAppiArt41Reused,
+        DeriveJpAppiArt41PendingUnassessed,
+        DeriveJpAppiArt41PendingInconclusive,
+        DeriveJpAppiArt41PendingConflicting,
+        DeriveJpAppiArt41PendingReused,
+        DiagJpAppiNoPihbo,
+        DiagJpAppiNoticeMissingOrRefuted,
+        DiagJpAppiSpecialCareUnauthorized,
+        DiagJpAppiThirdPartyUnauthorized,
+        DiagJpAppiOptOutForbiddenSpecialCare,
+        DiagJpAppiArt41Violation,
+        DiagJpAppiArt41ThirdParty,
+        DiagJpAppiProcessorGov,
+        DiagJpAppiCoreIntegrityClosures,
+        DeriveJpAppiDiagnosedAdmissible,
+        InheritCoreProhibitionViolationToJpAppi,
+        DeriveJpAppiUncondOptOutForbidden,
+        DeriveJpAppiUncondActiveOptOut,
+        DeriveJpAppiUncondPurposeCreep,
+        DeriveJpAppiUncondArt41ThirdParty,
+        DeriveJpAppiUncondProcessorGov,
+        DeriveJpAppiEpistemicMissingClosures,
+        DeriveJpAppiEpistemicMissingDatumClosure,
+        DeriveJpAppiEpistemicLacksAttribution,
+        DeriveJpAppiEpistemicAmbiguousEvalTime,
+        DeriveJpAppiEpistemicPendingDatum,
+        DeriveJpAppiEpistemicNoticePending,
+        DeriveJpAppiEpistemicSpecialCarePending,
+        DeriveJpAppiEpistemicSpecialCareEvalMissing,
+        DeriveJpAppiEpistemicThirdPartyPending,
+        DeriveJpAppiEpistemicThirdPartyEvalMissing,
+        DeriveJpAppiEpistemicArt41Pending,
+        DeriveJpAppiImpededViaViolation,
+        DeriveJpAppiImpededViaClosedNoAuth,
+        DeriveJpAppiIndeterminate,
+        CheckJpAppiOperationAdmissibleDiag,
+        CheckJpAppiOperationSubstantivelyImpeded,
+        CheckJpAppiOperationEpistemicallyIndeterminate,
+        CheckJpAppiOperationDeficiency
+    }
+}

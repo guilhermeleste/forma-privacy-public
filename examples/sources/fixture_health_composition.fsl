@@ -1,0 +1,380 @@
+/// Self-contained Health domain composition fixture importing FormaPrivacy
+/// without any external application or runtime: LGPD Art. 11 (II, 'f'),
+/// Art. 13 anonymized public-health study, Art. 16 I statutory medical-record
+/// retention blocking erasure within temporal validity, and portal cache erasure admissibility.
+module forma::privacy::examples::fixture_health_composition {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+
+    content HealthDomainJoint
+
+    assert claim hospital_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $hospital_charter }
+
+    assert claim hospital_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $hospital_privacy_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $hospital_charter }
+
+    assert claim hospital_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $hospital_privacy_board,
+        scope: $ScopeWorldClosure
+    ) { by : $hospital_charter }
+
+    assert claim ethics_auth : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $ethics_board,
+        scope: $ScopeAnonymization
+    ) { by : $hospital_charter }
+
+    assert claim hospital_auth_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $hospital_privacy_board,
+        governed_party: $hospital_santa_maria
+    ) { by : $hospital_charter }
+
+    assert claim ethics_auth_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $ethics_board,
+        governed_party: $hospital_santa_maria
+    ) { by : $hospital_charter }
+
+    assert claim cfm_20yr_window_active : std::world::time::TemporalContains(
+        container: $interval_cfm_20yr,
+        contained: $t_erasure_eval
+    ) { by : $time_registry }
+
+    // 1. Clinical triage on sensitive EHR datum under Art. 11, II, 'f' with admitted assessment -> GRANTED
+    assert claim ehr_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_ehr_record,
+        subject: $patient_carlos
+    ) { by : $ehr_system }
+    assert claim ehr_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_ehr_record,
+        universe: $UniverseDatumSubjects,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $hospital_privacy_board }
+    assert claim ehr_sens : forma::privacy::core::data::DatumSensitivityInScheme(
+        datum: $datum_ehr_record,
+        category: $cat_health,
+        scheme: $LgpdSensitiveCategoryScheme
+    ) { by : $ehr_system }
+    assert claim ehr_purp : forma::privacy::core::processing::DatumBoundToPurpose(
+        datum: $datum_ehr_record,
+        purpose: $purp_patient_triage
+    ) { by : $ehr_system }
+
+    assert claim op1_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $hospital_santa_maria,
+        privacy_role: $role_controller,
+        operation: $op_clinical_triage
+    ) { by : $hospital_charter }
+    assert claim op1_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_clinical_triage,
+        purpose: $purp_patient_triage
+    ) { by : $hospital_charter }
+    assert claim op1_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_clinical_triage,
+        datum: $datum_ehr_record
+    ) { by : $ehr_system }
+    assert claim op1_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_clinical_triage,
+        basis: $basis_triage_art11,
+        permission: $perm_triage_art11
+    ) { by : $privacy_office }
+    assert claim op1_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_triage_art11,
+        kind: $LgpdArt11HealthProtection
+    ) { by : $privacy_office }
+    assert claim op1_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_clinical_triage,
+        universe: $UniverseOperationData,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_hospital_inventory
+    ) { by : $hospital_privacy_board }
+    assert claim op1_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_clinical_triage,
+        universe: $UniverseOperationSubjects,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_hospital_subjects
+    ) { by : $hospital_privacy_board }
+    assert claim op1_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_clinical_triage,
+        universe: $UniverseOperationPurposes,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_hospital_purposes
+    ) { by : $hospital_privacy_board }
+    assert claim op1_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_triage_art11,
+        operation: $op_clinical_triage,
+        assessment: $ass_triage_art11
+    ) { by : $hospital_privacy_board }
+    assert claim op1_by : std::world::observation::AssessedBy(
+        assessment: $ass_triage_art11,
+        assessor: $hospital_privacy_board
+    ) { by : $hospital_privacy_board }
+    assert claim op1_val : std::world::observation::AssessmentValue(
+        assessment: $ass_triage_art11,
+        assessment_value: $AssessmentFavorable
+    ) { by : $hospital_privacy_board }
+
+    // 2. Derived anonymized cohort dataset (Art. 13) with admitted ethics assessment -> GRANTED
+    assert claim cohort_der : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $datum_cohort_stats,
+        source_datum: $datum_ehr_record
+    ) { by : $biostat_pipeline }
+    assert claim cohort_anon : forma::privacy::core::data::AnonymizationDeclassified(
+        datum: $datum_cohort_stats,
+        assessment: $anon_eval_art13,
+        basis: $basis_art12_k5
+    ) { by : $ethics_board }
+    assert claim cohort_anon_by : std::world::observation::AssessedBy(
+        assessment: $anon_eval_art13,
+        assessor: $ethics_board
+    ) { by : $ethics_board }
+    assert claim cohort_anon_val : std::world::observation::AssessmentValue(
+        assessment: $anon_eval_art13,
+        assessment_value: $AssessmentFavorable
+    ) { by : $ethics_board }
+
+    assert claim op2_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $hospital_santa_maria,
+        privacy_role: $role_controller,
+        operation: $op_research_anon
+    ) { by : $hospital_charter }
+    assert claim op2_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_research_anon,
+        purpose: $purp_medical_research
+    ) { by : $hospital_charter }
+    assert claim op2_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_research_anon,
+        datum: $datum_cohort_stats
+    ) { by : $biostat_pipeline }
+    assert claim op2_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_research_anon,
+        universe: $UniverseOperationData,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_hospital_inventory
+    ) { by : $hospital_privacy_board }
+    assert claim op2_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_research_anon,
+        universe: $UniverseOperationSubjects,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_hospital_subjects
+    ) { by : $hospital_privacy_board }
+    assert claim op2_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_research_anon,
+        universe: $UniverseOperationPurposes,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_hospital_purposes
+    ) { by : $hospital_privacy_board }
+    assert claim op2_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_research_anon,
+        basis: $basis_research_art7,
+        permission: $perm_research_art7
+    ) { by : $privacy_office }
+    assert claim op2_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_research_art7,
+        kind: $LgpdArt7Research
+    ) { by : $privacy_office }
+    assert claim op2_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_research_art7,
+        operation: $op_research_anon,
+        assessment: $ass_research_art7
+    ) { by : $hospital_privacy_board }
+    assert claim op2_by : std::world::observation::AssessedBy(
+        assessment: $ass_research_art7,
+        assessor: $hospital_privacy_board
+    ) { by : $hospital_privacy_board }
+    assert claim op2_val : std::world::observation::AssessmentValue(
+        assessment: $ass_research_art7,
+        assessment_value: $AssessmentFavorable
+    ) { by : $hospital_privacy_board }
+
+    // 3. Art. 16 I statutory retention blocks EHR erasure within active validity interval,
+    // while non-essential portal cache can be erased.
+    assert claim req_ehr_erase : forma::privacy::core::lifecycle::ErasureRequestedForDatum(
+        request: $req_erase_ehr,
+        datum: $datum_ehr_record
+    ) { by : $patient_carlos }
+    assert claim req_ehr_ground : forma::privacy::core::lifecycle::ErasureRequestHasGround(
+        request: $req_erase_ehr,
+        ground: $ErasureGroundEndOfProcessing
+    ) { by : $patient_carlos }
+    assert claim req_ehr_eval : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(
+        request: $req_erase_ehr,
+        evaluated_at: $t_erasure_eval
+    ) { by : $patient_carlos }
+    assert claim ehr_ret_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_ehr_record,
+        universe: $UniverseRetentionExceptions,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_retention_ledger
+    ) { by : $hospital_privacy_board }
+    assert claim ehr_ops_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_ehr_record,
+        universe: $UniverseDatumOperations,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_datum_ops_ledger
+    ) { by : $hospital_privacy_board }
+    assert claim ehr_req_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $req_erase_ehr,
+        universe: $UniverseErasureRequestData,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_req_ledger
+    ) { by : $hospital_privacy_board }
+    assert claim ret_rule_ehr : forma::privacy::core::lifecycle::RetentionDurationForDatum(
+        rule: $rule_cfm_20yr,
+        datum: $datum_ehr_record,
+        duration: $dur_20_years
+    ) { by : $compliance }
+    assert claim ret_vi_ehr : forma::privacy::core::lifecycle::RetentionValidityIntervalForDatum(
+        rule: $rule_cfm_20yr,
+        datum: $datum_ehr_record,
+        validity_interval: $interval_cfm_20yr
+    ) { by : $compliance }
+    assert claim ret_exc_art16 : forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt16ExceptionKind(
+        exception: $exc_art16_legal_duty,
+        clause: $rule_cfm_20yr,
+        kind: $LgpdArt16I_LegalRegulatoryObligation
+    ) { by : $compliance }
+
+    assert claim cache_gov : forma::privacy::core::foundation::TargetGovernedByParty(
+        target: $datum_portal_cache,
+        governed_party: $hospital_santa_maria
+    ) { by : $hospital_charter }
+    assert claim req_cache_erase : forma::privacy::core::lifecycle::ErasureRequestedForDatum(
+        request: $req_erase_portal_cache,
+        datum: $datum_portal_cache
+    ) { by : $patient_carlos }
+    assert claim req_cache_ground : forma::privacy::core::lifecycle::ErasureRequestHasGround(
+        request: $req_erase_portal_cache,
+        ground: $ErasureGroundEndOfProcessing
+    ) { by : $patient_carlos }
+    assert claim req_cache_eval : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(
+        request: $req_erase_portal_cache,
+        evaluated_at: $t_erasure_eval
+    ) { by : $patient_carlos }
+    assert claim cache_ret_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_portal_cache,
+        universe: $UniverseRetentionExceptions,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_retention_ledger
+    ) { by : $hospital_privacy_board }
+    assert claim cache_ops_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_portal_cache,
+        universe: $UniverseDatumOperations,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_datum_ops_ledger
+    ) { by : $hospital_privacy_board }
+    assert claim cache_req_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $req_erase_portal_cache,
+        universe: $UniverseErasureRequestData,
+        authority: $hospital_privacy_board,
+        closure_basis: $closure_req_ledger
+    ) { by : $hospital_privacy_board }
+
+    // Goals: clinical triage
+    infer TriageLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_clinical_triage",
+            controller: "hospital_santa_maria",
+            basis: ?b
+        )
+    }
+    infer TriageAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_clinical_triage",
+            controller: "hospital_santa_maria",
+            basis: ?b
+        )
+    }
+
+    // Goals: research anon
+    infer ResearchLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_research_anon",
+            controller: "hospital_santa_maria",
+            basis: ?b
+        )
+    }
+    infer ResearchAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_research_anon",
+            controller: "hospital_santa_maria",
+            basis: ?b
+        )
+    }
+
+    // Goals: erasure admissibility
+    infer EhrErasureAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureAdmissibleForDatum(
+            request: "req_erase_ehr",
+            datum: "datum_ehr_record"
+        )
+    }
+    infer CacheErasureAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureAdmissibleForDatum(
+            request: "req_erase_portal_cache",
+            datum: "datum_portal_cache"
+        )
+    }
+    authorize AuthorizeClinicalTriage($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeClinicalTriageUnified($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeResearchAnon($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    infer EhrErasureReqAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(
+            request: "req_erase_ehr"
+        )
+    }
+    infer CacheErasureReqAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(
+            request: "req_erase_portal_cache"
+        )
+    }
+
+    authorize AuthorizeEhrErasure($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+
+    authorize AuthorizeCacheErasure($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+
+    composition HealthDomainPrivacyArchitecture($op: forma::privacy::core::foundation::ProcessingOperation) {
+        stage triage_basis = TriageLawful() as $triage
+        stage research_basis = ResearchLawful() as $research
+        stage ehr_erasure = EhrErasureAdmissible() as $ehr_erase
+        stage cache_erasure = CacheErasureAdmissible() as $cache_erase
+        order triage_basis before research_basis
+        order ehr_erasure before cache_erasure
+        couple { triage_basis, research_basis } using HealthDomainJoint
+    }
+}

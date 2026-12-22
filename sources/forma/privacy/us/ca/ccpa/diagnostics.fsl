@@ -1,0 +1,651 @@
+/// FormaPrivacy US California CCPA / CPRA situated portfolio diagnostics:
+/// provides operation-level deficiency attribution (without importing Euro legal-basis
+/// requirements) and a strictly mutually exclusive & exhaustive Boolean tripartition over
+/// declared operations in a Notice-and-Opt-Out regime:
+///   - CcpaOperationDiagnosedAdmissible (A)
+///   - CcpaOperationSubstantivelyImpeded (~A & (V | ~E))
+///   - CcpaOperationEpistemicallyIndeterminate (~A & ~V & E)
+module forma::privacy::us::ca::ccpa::diagnostics {
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::processing
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::us::ca::ccpa::sources
+    import forma::privacy::us::ca::ccpa::governance
+
+    content CcpaDiagnosticsContext
+
+    type CcpaOperationDeficiencyKind
+
+    // CCPA-specific operation deficiency kinds
+    relation CcpaDeficiencyNotCoveredBusinessKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencyNoticeMissingKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencyNoticeRefutedKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencyNoticeExpiredKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencyNoticeConflictKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencyOptOutViolationKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencyMinorOptInViolationKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencySpiLimitViolationKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencyAdmtViolationKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+    relation CcpaDeficiencyOpenClosureOrEvalTimeKind {
+        role kind: CcpaOperationDeficiencyKind
+    }
+
+    assert claim ccpa_def_biz : CcpaDeficiencyNotCoveredBusinessKind(
+        kind: $DeficiencyCcpaNotCoveredBusiness
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_not_miss : CcpaDeficiencyNoticeMissingKind(
+        kind: $DeficiencyCcpaNoticeAtCollectionMissing
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_not_ref : CcpaDeficiencyNoticeRefutedKind(
+        kind: $DeficiencyCcpaNoticeAtCollectionRefuted
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_not_exp : CcpaDeficiencyNoticeExpiredKind(
+        kind: $DeficiencyCcpaNoticeAtCollectionExpired
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_not_conf : CcpaDeficiencyNoticeConflictKind(
+        kind: $DeficiencyCcpaNoticeAtCollectionConflict
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_optout : CcpaDeficiencyOptOutViolationKind(
+        kind: $DeficiencyCcpaSaleSharingOptOutViolation
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_minor : CcpaDeficiencyMinorOptInViolationKind(
+        kind: $DeficiencyCcpaMinorUnder16OptInViolation
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_spi : CcpaDeficiencySpiLimitViolationKind(
+        kind: $DeficiencyCcpaSpiLimitViolation
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_admt : CcpaDeficiencyAdmtViolationKind(
+        kind: $DeficiencyCcpaAdmtViolation
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+    assert claim ccpa_def_open : CcpaDeficiencyOpenClosureOrEvalTimeKind(
+        kind: $DeficiencyCcpaOpenClosureOrEvalTime
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+
+    // Helper relations
+    relation CcpaOperationHasCoveredBusiness {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationHasEvalTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeHasInconclusiveOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeSubstantivelyRefuted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticePendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeHasExpiredAssessment {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaAdmtExceptionHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaAdmtExceptionHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaAdmtExceptionHasInconclusiveOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaAdmtExceptionPendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Derived verdict relations ($consequence_only)
+    relation CcpaOperationDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role deficiency: CcpaOperationDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. Covered business & evaluation time helpers
+    rule MarkCcpaOperationHasCoveredBusiness using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?biz, privacy_role: ?role, operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaCoveredBusiness(business: ?biz)
+        derive positive CcpaOperationHasCoveredBusiness(operation: ?op)
+    }
+
+    rule MarkCcpaOperationHasEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        derive positive CcpaOperationHasEvalTime(operation: ?op)
+    }
+
+    // 2. Notice at Collection assessment outcome tracking
+    rule MarkCcpaNoticeFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaNoticeHasFavorableOutcome(operation: ?op)
+    }
+
+    rule MarkCcpaNoticeUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaNoticeHasUnfavorableOutcome(operation: ?op)
+    }
+
+    rule MarkCcpaNoticeInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaNoticeHasInconclusiveOutcome(operation: ?op)
+    }
+
+    rule DeriveCcpaNoticeRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when CcpaNoticeHasUnfavorableOutcome(operation: ?op)
+        naf CcpaNoticeHasFavorableOutcome(operation: ?op)
+        naf CcpaNoticeHasInconclusiveOutcome(operation: ?op)
+        naf forma::privacy::us::ca::ccpa::governance::AmbiguousReusedCcpaNoticeAssessment(assessment: ?ass)
+        derive positive CcpaNoticeSubstantivelyRefuted(operation: ?op)
+    }
+
+    rule DeriveCcpaNoticePendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        naf CcpaNoticeHasFavorableOutcome(operation: ?op)
+        naf CcpaNoticeHasUnfavorableOutcome(operation: ?op)
+        naf CcpaNoticeHasExpiredAssessment(operation: ?op)
+        derive positive CcpaNoticePendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveCcpaNoticePendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaNoticeHasInconclusiveOutcome(operation: ?op)
+        derive positive CcpaNoticePendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveCcpaNoticePendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaNoticeHasFavorableOutcome(operation: ?op)
+        when CcpaNoticeHasUnfavorableOutcome(operation: ?op)
+        derive positive CcpaNoticePendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveCcpaNoticePendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::us::ca::ccpa::governance::AmbiguousReusedCcpaNoticeAssessment(assessment: ?ass)
+        derive positive CcpaNoticePendingOrConflicting(operation: ?op)
+    }
+
+    rule MarkCcpaNoticeHasExpiredAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::us::ca::ccpa::governance::CcpaNoticeAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+        derive positive CcpaNoticeHasExpiredAssessment(operation: ?op)
+    }
+
+    // 3. ADMT exception assessment outcome tracking
+    rule MarkCcpaAdmtExceptionFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaAdmtExceptionHasFavorableOutcome(operation: ?op)
+    }
+
+    rule MarkCcpaAdmtExceptionUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaAdmtExceptionHasUnfavorableOutcome(operation: ?op)
+    }
+
+    rule MarkCcpaAdmtExceptionInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaAdmtExceptionHasInconclusiveOutcome(operation: ?op)
+    }
+
+    rule DeriveCcpaAdmtPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        naf CcpaAdmtExceptionHasFavorableOutcome(operation: ?op)
+        naf CcpaAdmtExceptionHasUnfavorableOutcome(operation: ?op)
+        derive positive CcpaAdmtExceptionPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveCcpaAdmtPendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaAdmtExceptionHasInconclusiveOutcome(operation: ?op)
+        derive positive CcpaAdmtExceptionPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveCcpaAdmtPendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaAdmtExceptionHasFavorableOutcome(operation: ?op)
+        when CcpaAdmtExceptionHasUnfavorableOutcome(operation: ?op)
+        derive positive CcpaAdmtExceptionPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveCcpaAdmtPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::us::ca::ccpa::governance::AmbiguousReusedCcpaAdmtExceptionAssessment(assessment: ?ass)
+        derive positive CcpaAdmtExceptionPendingOrConflicting(operation: ?op)
+    }
+
+    // 4. Operation-level CCPA deficiency attribution
+    rule DiagCcpaNotCoveredBusiness using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyNotCoveredBusinessKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf CcpaOperationHasCoveredBusiness(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaNoticeMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyNoticeMissingKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionEstablished(operation: ?op)
+        naf CcpaNoticeSubstantivelyRefuted(operation: ?op)
+        naf CcpaNoticePendingOrConflicting(operation: ?op)
+        naf CcpaNoticeHasExpiredAssessment(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaNoticeRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyNoticeRefutedKind(kind: ?dk)
+        when CcpaNoticeSubstantivelyRefuted(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaNoticeExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyNoticeExpiredKind(kind: ?dk)
+        when CcpaNoticeHasExpiredAssessment(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaNoticeConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyNoticeConflictKind(kind: ?dk)
+        when CcpaNoticePendingOrConflicting(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaOptOutViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyOptOutViolationKind(kind: ?dk)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationHasOptOutViolation(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaMinorOptInViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyMinorOptInViolationKind(kind: ?dk)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationHasMinorOptInViolation(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaSpiLimitViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencySpiLimitViolationKind(kind: ?dk)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationHasSpiLimitViolation(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaAdmtViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyAdmtViolationKind(kind: ?dk)
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtViolation(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaOpenCoreClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyOpenClosureOrEvalTimeKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaOpenDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyOpenClosureOrEvalTimeKind(kind: ?dk)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaOpenEvalTimeMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyOpenClosureOrEvalTimeKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf CcpaOperationHasEvalTime(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagCcpaOpenEvalTimeClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaDeficiencyOpenClosureOrEvalTimeKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive CcpaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    // 5. Operation-level CCPA Boolean signals: A_CCPA, V_CCPA, E_CCPA
+    rule DeriveCcpaDiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationAdmissible(operation: ?op, business: ?biz)
+        derive positive CcpaOperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    rule InheritCoreViolationToCcpa using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::CoreOperationHasUnconditionalViolation(operation: ?op)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCcpaViolationFromOptOut using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationHasOptOutViolation(operation: ?op)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCcpaViolationFromMinorOptIn using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when CcpaOperationHasEvalTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationHasMinorOptInViolation(operation: ?op)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCcpaViolationFromSpiLimit using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationHasSpiLimitViolation(operation: ?op)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritStatutoryMandateViolationToCcpa using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsUsCaCcpa(regime: ?mreg)
+        when forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritExplicitStatutoryMandateViolationToCcpa using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCcpaViolationFromNoticeRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when CcpaOperationHasEvalTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        when CcpaNoticeSubstantivelyRefuted(operation: ?op)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCcpaViolationFromAdmtMissingPreUseNotice using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when CcpaOperationHasEvalTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationUsesSignificantAdmt(operation: ?op)
+        naf forma::privacy::us::ca::ccpa::governance::CcpaAdmtPreUseNoticeProvided(operation: ?op)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCcpaViolationFromAdmtOptOut using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when CcpaOperationHasEvalTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtViolation(operation: ?op)
+        naf CcpaAdmtExceptionPendingOrConflicting(operation: ?op)
+        derive positive CcpaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // CCPA epistemic pendency ($E_CCPA)
+    rule DeriveCcpaEpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCcpaEpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCcpaEpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCcpaEpistemicMissingEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf CcpaOperationHasEvalTime(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCcpaEpistemicEvalTimeClosedMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCcpaEpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCcpaEpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCcpaEpistemicNoticePending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::us::ca::ccpa::governance::CcpaNoticeAtCollectionEstablished(operation: ?op)
+        when CcpaNoticePendingOrConflicting(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCcpaEpistemicAdmtExceptionPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationUsesSignificantAdmt(operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtPreUseNoticeProvided(operation: ?op)
+        when forma::privacy::us::ca::ccpa::governance::CcpaAdmtViolation(operation: ?op)
+        when CcpaAdmtExceptionPendingOrConflicting(operation: ?op)
+        derive positive CcpaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 6. Exhaustive & mutually exclusive CCPA tripartition
+    rule DeriveCcpaImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when CcpaOperationHasUnconditionalViolation(operation: ?op)
+        naf CcpaOperationDiagnosedAdmissible(operation: ?op)
+        derive positive CcpaOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveCcpaImpededViaClosedNoViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf CcpaOperationDiagnosedAdmissible(operation: ?op)
+        naf CcpaOperationHasEpistemicPendency(operation: ?op)
+        derive positive CcpaOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveCcpaIndeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when CcpaOperationHasEpistemicPendency(operation: ?op)
+        naf CcpaOperationDiagnosedAdmissible(operation: ?op)
+        naf CcpaOperationHasUnconditionalViolation(operation: ?op)
+        derive positive CcpaOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    // Reusable Amendment 51 parameterized CCPA diagnostic gates
+    infer CheckCcpaOperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckCcpaOperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckCcpaOperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckCcpaOperationDeficiency($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationDeficiency(operation: $op, deficiency: ?deficiency)
+    }
+
+    export {
+        CcpaDiagnosticsContext,
+        CcpaOperationDeficiencyKind,
+        CcpaDeficiencyNotCoveredBusinessKind,
+        CcpaDeficiencyNoticeMissingKind,
+        CcpaDeficiencyNoticeRefutedKind,
+        CcpaDeficiencyNoticeExpiredKind,
+        CcpaDeficiencyNoticeConflictKind,
+        CcpaDeficiencyOptOutViolationKind,
+        CcpaDeficiencyMinorOptInViolationKind,
+        CcpaDeficiencySpiLimitViolationKind,
+        CcpaDeficiencyAdmtViolationKind,
+        CcpaDeficiencyOpenClosureOrEvalTimeKind,
+        CcpaOperationHasCoveredBusiness,
+        CcpaOperationHasEvalTime,
+        CcpaNoticeHasFavorableOutcome,
+        CcpaNoticeHasUnfavorableOutcome,
+        CcpaNoticeHasInconclusiveOutcome,
+        CcpaNoticeSubstantivelyRefuted,
+        CcpaNoticePendingOrConflicting,
+        CcpaNoticeHasExpiredAssessment,
+        CcpaAdmtExceptionHasFavorableOutcome,
+        CcpaAdmtExceptionHasUnfavorableOutcome,
+        CcpaAdmtExceptionHasInconclusiveOutcome,
+        CcpaAdmtExceptionPendingOrConflicting,
+        CcpaOperationDeficiency,
+        CcpaOperationDiagnosedAdmissible,
+        CcpaOperationHasUnconditionalViolation,
+        CcpaOperationHasEpistemicPendency,
+        CcpaOperationSubstantivelyImpeded,
+        CcpaOperationEpistemicallyIndeterminate,
+        MarkCcpaOperationHasCoveredBusiness,
+        MarkCcpaOperationHasEvalTime,
+        MarkCcpaNoticeFavorable,
+        MarkCcpaNoticeUnfavorable,
+        MarkCcpaNoticeInconclusive,
+        DeriveCcpaNoticeRefuted,
+        DeriveCcpaNoticePendingUnassessed,
+        DeriveCcpaNoticePendingInconclusive,
+        DeriveCcpaNoticePendingConflicting,
+        DeriveCcpaNoticePendingReused,
+        MarkCcpaNoticeHasExpiredAssessment,
+        MarkCcpaAdmtExceptionFavorable,
+        MarkCcpaAdmtExceptionUnfavorable,
+        MarkCcpaAdmtExceptionInconclusive,
+        DeriveCcpaAdmtPendingUnassessed,
+        DeriveCcpaAdmtPendingInconclusive,
+        DeriveCcpaAdmtPendingConflicting,
+        DeriveCcpaAdmtPendingReused,
+        DiagCcpaNotCoveredBusiness,
+        DiagCcpaNoticeMissing,
+        DiagCcpaNoticeRefuted,
+        DiagCcpaNoticeExpired,
+        DiagCcpaNoticeConflict,
+        DiagCcpaOptOutViolation,
+        DiagCcpaMinorOptInViolation,
+        DiagCcpaSpiLimitViolation,
+        DiagCcpaAdmtViolation,
+        DiagCcpaOpenCoreClosures,
+        DiagCcpaOpenDatumClosure,
+        DiagCcpaOpenEvalTimeMissing,
+        DiagCcpaOpenEvalTimeClosure,
+        DeriveCcpaDiagnosedAdmissible,
+        InheritCoreViolationToCcpa,
+        DeriveCcpaViolationFromOptOut,
+        DeriveCcpaViolationFromMinorOptIn,
+        DeriveCcpaViolationFromSpiLimit,
+        InheritStatutoryMandateViolationToCcpa,
+        InheritExplicitStatutoryMandateViolationToCcpa,
+        DeriveCcpaViolationFromNoticeRefuted,
+        DeriveCcpaViolationFromAdmtMissingPreUseNotice,
+        DeriveCcpaViolationFromAdmtOptOut,
+        DeriveCcpaEpistemicMissingClosures,
+        DeriveCcpaEpistemicMissingDatumClosure,
+        DeriveCcpaEpistemicLacksAttribution,
+        DeriveCcpaEpistemicMissingEvalTime,
+        DeriveCcpaEpistemicEvalTimeClosedMissing,
+        DeriveCcpaEpistemicAmbiguousEvalTime,
+        DeriveCcpaEpistemicPendingDatum,
+        DeriveCcpaEpistemicNoticePending,
+        DeriveCcpaEpistemicAdmtExceptionPending,
+        DeriveCcpaImpededViaViolation,
+        DeriveCcpaImpededViaClosedNoViolation,
+        DeriveCcpaIndeterminate,
+        CheckCcpaOperationAdmissibleDiag,
+        CheckCcpaOperationSubstantivelyImpeded,
+        CheckCcpaOperationEpistemicallyIndeterminate,
+        CheckCcpaOperationDeficiency
+    }
+}

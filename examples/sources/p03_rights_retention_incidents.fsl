@@ -1,0 +1,226 @@
+/// P03 — Data subject erasure over grounded retention-exception closure, statutory ground,
+/// and evaluation instant vs. open-world refusal (FP-05 / J-06), plus security incident
+/// timelines distinguishing the 5 INV-TIME-01 temporal roles and admitted risk assessment.
+module forma::privacy::examples::p03_rights_retention_incidents {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lifecycle_governance
+
+    assert claim retention_auth : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $retention_audit_board,
+        scope: $ScopeWorldClosure
+    ) { by : $governance }
+
+    assert claim incident_auth : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $sec_committee,
+        scope: $ScopeIncidentRisk
+    ) { by : $governance }
+
+    assert claim retention_auth_standing : forma::privacy::core::foundation::IndependentSupervisoryAuthority(
+        authority: $retention_audit_board
+    ) { by : $governance }
+
+    assert claim incident_auth_standing : forma::privacy::core::foundation::IndependentSupervisoryAuthority(
+        authority: $sec_committee
+    ) { by : $governance }
+
+    // 1. Erasure request with ground, evaluation instant, competent closure attestation, and no exception -> GRANTED
+    assert claim er_free : forma::privacy::core::lifecycle::ErasureRequestedForDatum(
+        request: $req_erasure_free,
+        datum: $datum_marketing_log
+    ) { by : $rights_portal }
+    assert claim er_free_ground : forma::privacy::core::lifecycle::ErasureRequestHasGround(
+        request: $req_erasure_free,
+        ground: $ErasureGroundEndOfProcessing
+    ) { by : $rights_portal }
+    assert claim er_free_eval : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(
+        request: $req_erasure_free,
+        evaluated_at: $t_erasure_eval
+    ) { by : $rights_portal }
+    assert claim er_free_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_marketing_log,
+        universe: $UniverseRetentionExceptions,
+        authority: $retention_audit_board,
+        closure_basis: $closure_retention_verified
+    ) { by : $retention_audit_board }
+    assert claim er_free_clos_ops : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_marketing_log,
+        universe: $UniverseDatumOperations,
+        authority: $retention_audit_board,
+        closure_basis: $closure_ops_verified
+    ) { by : $retention_audit_board }
+    assert claim er_free_clos_req : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $req_erasure_free,
+        universe: $UniverseErasureRequestData,
+        authority: $retention_audit_board,
+        closure_basis: $closure_req_verified
+    ) { by : $retention_audit_board }
+
+    // 1b. Erasure request under open world (zero closure attestation) -> DENIED (FP-05)
+    assert claim er_open : forma::privacy::core::lifecycle::ErasureRequestedForDatum(
+        request: $req_erasure_open_world,
+        datum: $datum_unclosed_archive
+    ) { by : $rights_portal }
+    assert claim er_open_ground : forma::privacy::core::lifecycle::ErasureRequestHasGround(
+        request: $req_erasure_open_world,
+        ground: $ErasureGroundEndOfProcessing
+    ) { by : $rights_portal }
+    assert claim er_open_eval : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(
+        request: $req_erasure_open_world,
+        evaluated_at: $t_erasure_eval
+    ) { by : $rights_portal }
+
+    // 2. Erasure request with closure AND active retention exception + Duration -> blocked (DENIED)
+    assert claim er_ret : forma::privacy::core::lifecycle::ErasureRequestedForDatum(
+        request: $req_erasure_retained,
+        datum: $datum_tax_invoice
+    ) { by : $rights_portal }
+    assert claim er_ret_ground : forma::privacy::core::lifecycle::ErasureRequestHasGround(
+        request: $req_erasure_retained,
+        ground: $ErasureGroundEndOfProcessing
+    ) { by : $rights_portal }
+    assert claim er_ret_eval : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(
+        request: $req_erasure_retained,
+        evaluated_at: $t_erasure_eval
+    ) { by : $rights_portal }
+    assert claim er_ret_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_tax_invoice,
+        universe: $UniverseRetentionExceptions,
+        authority: $retention_audit_board,
+        closure_basis: $closure_retention_verified
+    ) { by : $retention_audit_board }
+    assert claim er_ret_clos_ops : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_tax_invoice,
+        universe: $UniverseDatumOperations,
+        authority: $retention_audit_board,
+        closure_basis: $closure_ops_verified
+    ) { by : $retention_audit_board }
+    assert claim er_ret_clos_req : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $req_erasure_retained,
+        universe: $UniverseErasureRequestData,
+        authority: $retention_audit_board,
+        closure_basis: $closure_req_verified
+    ) { by : $retention_audit_board }
+    assert claim ret_dur : forma::privacy::core::lifecycle::RetentionDurationForDatum(
+        rule: $rule_fiscal_5y,
+        datum: $datum_tax_invoice,
+        duration: $dur_5_years
+    ) { by : $retention_catalog }
+    assert claim ret_exc : forma::privacy::core::lifecycle::RetentionExceptionActiveForDatum(
+        exception: $exc_statutory_tax,
+        datum: $datum_tax_invoice
+    ) { by : $retention_catalog }
+
+    // 3. Security incident with 5 distinct temporal roles (INV-TIME-01) and admitted relevant risk -> notification
+    assert claim inc_high_time : forma::privacy::core::lifecycle::IncidentTimeline(
+        incident: $inc_breach_high,
+        occurrence_time: $t_occur,
+        observation_time: $t_observe,
+        knowledge_time: $t_knowledge,
+        decision_time: $t_decide,
+        recording_time: $t_record
+    ) { by : $sec_soc }
+    assert claim inc_high_risk : forma::privacy::core::lifecycle::IncidentAssessedRelevantRisk(
+        incident: $inc_breach_high,
+        assessment: $risk_high_1
+    ) { by : $sec_committee }
+    assert claim inc_high_by : std::world::observation::AssessedBy(
+        assessment: $risk_high_1,
+        assessor: $sec_committee
+    ) { by : $sec_committee }
+    assert claim inc_high_val : std::world::observation::AssessmentValue(
+        assessment: $risk_high_1,
+        assessment_value: $AssessmentFavorable
+    ) { by : $sec_committee }
+
+    // 4. Low-risk incident without relevant-risk assessment -> no notification derived
+    assert claim inc_low_time : forma::privacy::core::lifecycle::IncidentTimeline(
+        incident: $inc_minor_event,
+        occurrence_time: $t_occur_2,
+        observation_time: $t_observe_2,
+        knowledge_time: $t_knowledge_2,
+        decision_time: $t_decide_2,
+        recording_time: $t_record_2
+    ) { by : $sec_soc }
+
+    infer ErasureFreeEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureAdmissibleForDatum(
+            request: "req_erasure_free",
+            datum: "datum_marketing_log"
+        )
+    }
+
+    infer ErasureOpenWorldEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureAdmissibleForDatum(
+            request: "req_erasure_open_world",
+            datum: "datum_unclosed_archive"
+        )
+    }
+
+    infer ErasureRetainedEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureAdmissibleForDatum(
+            request: "req_erasure_retained",
+            datum: "datum_tax_invoice"
+        )
+    }
+
+    infer ErasureBlockedEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureBlockedByRetention(
+            request: "req_erasure_retained",
+            datum: "datum_tax_invoice",
+            exception: ?exc
+        )
+    }
+
+    infer HighIncidentNotificationEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::IncidentRequiresNotification(
+            incident: "inc_breach_high",
+            knowledge_time: ?kt,
+            assessment: ?ass
+        )
+    }
+
+    infer MinorIncidentNotificationEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::IncidentRequiresNotification(
+            incident: "inc_minor_event",
+            knowledge_time: ?kt,
+            assessment: ?ass
+        )
+    }
+    infer ErasureFreeReqEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(
+            request: "req_erasure_free"
+        )
+    }
+
+    infer ErasureOpenWorldReqEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(
+            request: "req_erasure_open_world"
+        )
+    }
+
+    infer ErasureRetainedReqEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible(
+            request: "req_erasure_retained"
+        )
+    }
+
+    authorize AuthorizeErasureFree($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+
+    authorize AuthorizeErasureOpenWorld($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+
+    authorize AuthorizeErasureRetained($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::rules::lifecycle_governance::CoreErasureAdmissionPolicy {
+        authority : forma::privacy::rules::lifecycle_governance::PrivacyLifecycleRulesContext
+        erasure_request_admissible : forma::privacy::rules::lifecycle_governance::CheckErasureRequestAdmissible(request: $request)
+    }
+}

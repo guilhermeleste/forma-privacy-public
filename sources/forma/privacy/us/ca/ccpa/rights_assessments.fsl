@@ -1,0 +1,218 @@
+/// FormaPrivacy US California CCPA / CPRA rights, Service Provider / Contractor
+/// governance (§ 1798.100(d)), Right to Delete exceptions & downstream cascade
+/// notification (§ 1798.105(c)-(d)), and mandatory CPPA Risk Assessments (§ 1798.185(a)(15)
+/// & 11 CCR tit. 11 Regulations effective 2026-01-01).
+module forma::privacy::us::ca::ccpa::rights_assessments {
+    import std::world::party
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::impact::erasure
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::us::ca::ccpa::sources
+    import forma::privacy::us::ca::ccpa::governance
+
+    content CcpaRightsAssessmentsContext
+
+    // § 1798.100(d) Service Provider / Contractor compliance
+    relation CcpaServiceProviderCompliant {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role business: std::world::party::Party
+        role service_provider: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // § 1798.105(c)-(d) Right to Delete exceptions & downstream notification
+    relation Ccpa1798_105dExceptionKind {
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        role clause: forma::privacy::core::lifecycle::RetentionRule
+        role kind: forma::privacy::us::ca::ccpa::sources::CcpaDeleteExceptionKind
+    }
+
+    relation Ccpa1798_105cExcuseKindAllowed {
+        role excuse_kind: forma::privacy::obligations::lifecycle::NotificationExcuseKind
+    }
+
+    relation Ccpa1798_105cExcuseEstablished {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation Ccpa1798_105cNotificationRequired {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    assert claim ccpa_105c_exc : Ccpa1798_105cExcuseKindAllowed(
+        excuse_kind: $Ccpa1798_105cImpossibleOrDisproportionateEffort
+    ) { by : forma::privacy::us::ca::ccpa::sources::CcpaNormativeRegistry }
+
+    // § 1798.185(a)(15) & CPPA Regs 2026 Mandatory Risk Assessments
+    relation CcpaRiskAssessmentTriggerPresent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role factor: forma::privacy::us::ca::ccpa::sources::CcpaRiskAssessmentTriggerKind
+    }
+
+    relation CcpaRiskAssessmentLegallyRequired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. Service Provider / Contractor governance
+    rule DeriveCcpaServiceProviderCompliant using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::processor_governance::ProcessorGovernanceAdmissible(
+            operation: ?op, controller: ?biz, processor: ?sp
+        )
+        derive positive CcpaServiceProviderCompliant(
+            operation: ?op, business: ?biz, service_provider: ?sp
+        )
+    }
+
+    // 2. § 1798.105(d) deletion exceptions & § 1798.105(c) cascade notification
+    rule Ccpa105dBindsRetentionRule using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::RetentionDurationForDatum(rule: ?clause, datum: ?d, duration: ?dur)
+        when Ccpa1798_105dExceptionKind(exception: ?exc, clause: ?clause, kind: ?k)
+        when forma::privacy::us::ca::ccpa::sources::CcpaDeleteExceptionMarker(kind: ?k)
+        derive positive forma::privacy::rules::lifecycle_governance::RetentionExceptionBoundToRule(
+            exception: ?exc, rule: ?clause
+        )
+    }
+
+    rule DeriveCcpa105cExcuse using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::DownstreamNotificationExcuseAdmitted(
+            request: ?req, datum: ?d, recipient: ?rec, excuse_kind: ?ek
+        )
+        when Ccpa1798_105cExcuseKindAllowed(excuse_kind: ?ek)
+        derive positive Ccpa1798_105cExcuseEstablished(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    rule DeriveCcpa105cNotificationRequired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::ErasureObligationEstablished(request: ?req, datum: ?d)
+        when forma::privacy::impact::erasure::DownstreamRecipientNotificationCandidate(
+            request: ?req, datum: ?d, recipient: ?rec, transfer: ?tr
+        )
+        naf Ccpa1798_105cExcuseEstablished(request: ?req, datum: ?d, recipient: ?rec)
+        derive positive Ccpa1798_105cNotificationRequired(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    // 3. CPPA Mandatory Risk Assessments (explicit trigger + auto-derived Sale/Sharing, SPI, Significant ADMT)
+    rule DeriveCcpaRaFromExplicitTrigger using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaRiskAssessmentTriggerPresent(operation: ?op, factor: ?f)
+        when forma::privacy::us::ca::ccpa::sources::CcpaRiskAssessmentTriggerMarker(factor: ?f)
+        derive positive CcpaRiskAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule DeriveCcpaRaFromSaleOrSharing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationIsSaleOrSharing(operation: ?op)
+        derive positive CcpaRiskAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule DeriveCcpaRaFromSpi using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationHasSpi(operation: ?op)
+        derive positive CcpaRiskAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule DeriveCcpaRaFromAdmt using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::us::ca::ccpa::governance::CcpaOperationUsesSignificantAdmt(operation: ?op)
+        derive positive CcpaRiskAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedCcpaRaToUniversalStatutoryMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaRiskAssessmentLegallyRequired(operation: ?op)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedCcpaRiskAssessmentToRegimeMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaRiskAssessmentLegallyRequired(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsUsCaCcpa(regime: ?reg)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentMandateForRegime(
+            operation: ?op,
+            regime: ?reg
+        )
+    }
+
+    // Amendment 51 policies & reusable gates
+    policy Ccpa1798_105cNotificationPolicy using CcpaRightsAssessmentsContext {
+        clause allow {
+            where $ccpa_105c_required
+            note: "CCPA § 1798.105(c) requires downstream deletion notification unless impossibility or disproportionate effort is admitted"
+        }
+    }
+
+    policy CcpaServiceProviderPolicy using CcpaRightsAssessmentsContext {
+        clause allow {
+            where $ccpa_sp_compliant
+            note: "CCPA § 1798.100(d) requires documented contractual scope and controller-authorized sub-processors"
+        }
+    }
+
+    policy CcpaRiskAssessmentRequiredPolicy using CcpaRightsAssessmentsContext {
+        clause allow {
+            where $ccpa_ra_required
+            note: "CPRA § 1798.185(a)(15) & CPPA 2026 Regulations mandate Risk Assessments for high-risk processing (Sale/Sharing, SPI, Significant ADMT)"
+        }
+    }
+
+    infer CheckCcpa1798_105cNotificationRequired($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal Ccpa1798_105cNotificationRequired(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    infer CheckCcpaServiceProviderCompliant($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaServiceProviderCompliant(operation: $op, business: ?biz, service_provider: ?sp)
+    }
+
+    infer CheckCcpaRiskAssessmentLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaRiskAssessmentLegallyRequired(operation: $op)
+    }
+
+    authorize AuthorizeCcpa1798_105cNotificationRequired($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using Ccpa1798_105cNotificationPolicy {
+        authority : CcpaRightsAssessmentsContext
+        ccpa_105c_required : CheckCcpa1798_105cNotificationRequired(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    authorize AuthorizeCcpaServiceProviderGovernance($op: forma::privacy::core::foundation::ProcessingOperation) using CcpaServiceProviderPolicy {
+        authority : CcpaRightsAssessmentsContext
+        ccpa_sp_compliant : CheckCcpaServiceProviderCompliant(op: $op)
+    }
+
+    authorize AuthorizeCcpaRiskAssessmentRequired($op: forma::privacy::core::foundation::ProcessingOperation) using CcpaRiskAssessmentRequiredPolicy {
+        authority : CcpaRightsAssessmentsContext
+        ccpa_ra_required : CheckCcpaRiskAssessmentLegallyRequired(op: $op)
+    }
+
+    export {
+        CcpaRightsAssessmentsContext,
+        CcpaServiceProviderCompliant,
+        Ccpa1798_105dExceptionKind,
+        Ccpa1798_105cExcuseKindAllowed,
+        Ccpa1798_105cExcuseEstablished,
+        Ccpa1798_105cNotificationRequired,
+        CcpaRiskAssessmentTriggerPresent,
+        CcpaRiskAssessmentLegallyRequired,
+        DeriveCcpaServiceProviderCompliant,
+        Ccpa105dBindsRetentionRule,
+        DeriveCcpa105cExcuse,
+        DeriveCcpa105cNotificationRequired,
+        DeriveCcpaRaFromExplicitTrigger,
+        DeriveCcpaRaFromSaleOrSharing,
+        DeriveCcpaRaFromSpi,
+        DeriveCcpaRaFromAdmt,
+        FeedCcpaRaToUniversalStatutoryMandate,
+        FeedCcpaRiskAssessmentToRegimeMandate,
+        Ccpa1798_105cNotificationPolicy,
+        CcpaServiceProviderPolicy,
+        CcpaRiskAssessmentRequiredPolicy,
+        CheckCcpa1798_105cNotificationRequired,
+        CheckCcpaServiceProviderCompliant,
+        CheckCcpaRiskAssessmentLegallyRequired,
+        AuthorizeCcpa1798_105cNotificationRequired,
+        AuthorizeCcpaServiceProviderGovernance,
+        AuthorizeCcpaRiskAssessmentRequired
+    }
+}

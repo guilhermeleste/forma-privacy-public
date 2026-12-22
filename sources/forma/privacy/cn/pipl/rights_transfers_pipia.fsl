@@ -1,0 +1,695 @@
+/// FormaPrivacy China PIPL entrusted-party governance (Art. 21), Art. 47 deletion /
+/// storage-and-security-only restriction, Art. 55 mandatory PIPIA, Art. 54 + CAC 2025
+/// Compliance Audit Measures, and Chapter III (Arts. 38-40) + CAC 2022/2023/2024/2025
+/// Cross-Border Data Transfer mechanisms under universal $UniverseTransferConditions closure.
+module forma::privacy::cn::pipl::rights_transfers_pipia {
+    import std::world::party
+    import std::world::information
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::impact::erasure
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::cn::pipl::sources
+    import forma::privacy::cn::pipl::legal_bases
+
+    content PiplRightsTransfersContext
+
+    // Art. 21 entrusted party governance
+    relation PiplArt21EntrustedPartyCompliant {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role handler: std::world::party::Party
+        role entrusted_party: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // Art. 47 deletion & storage/security-only restriction
+    relation PiplArt47ExceptionKind {
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        role clause: forma::privacy::core::lifecycle::RetentionRule
+        role kind: forma::privacy::cn::pipl::sources::PiplArt47ClauseKind
+    }
+
+    relation PiplArt47RestrictedToStorageAndSecurityOnly {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    // Art. 55 mandatory PIPIA & Art. 54 / CAC 2025 Compliance Audits
+    relation PiplArt55StatutoryTriggerPresent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role factor: forma::privacy::cn::pipl::sources::PiplArt55TriggerKind
+    }
+
+    relation PiplPipiaLegallyRequired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplHandlerExceeds10MSubjects {
+        role handler: std::world::party::Party
+    }
+
+    relation PiplComplianceAuditRequestedByAuthority {
+        role handler: std::world::party::Party
+        role authority: std::world::party::Party
+    }
+
+    relation PiplComplianceAuditRequired {
+        role handler: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // Chapter III + CAC 2022/2023/2024/2025 Cross-Border Transfers
+    relation PiplTransferOriginatorIsCIIO {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+    }
+
+    relation PiplTransferInvolvesImportantData {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+    }
+
+    relation PiplTransferReachesSecurityAssessmentThreshold {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+    }
+
+    relation PiplTransferInvolvesSensitiveDatum {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferRequiresMandatorySecurityAssessment {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation PiplCacSecurityAssessmentPassed {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation PiplCacStandardContractFiled {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation PiplCacStandardContractModified {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation PiplCacCertificationObtained {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation PiplTransferMechanismRevokedOrExpired {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation PiplCrossBorderExemptionClaimed {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role exemption_kind: forma::privacy::cn::pipl::sources::PiplCrossBorderExemptionKind
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedPiplExemptionAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation PiplExemptionContradicted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role exemption_kind: forma::privacy::cn::pipl::sources::PiplCrossBorderExemptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation PiplExemptionAssessmentExpiredAtTransferTime {
+        role assessment: std::world::observation::Assessment
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferArt39NoticeProvided {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+    }
+
+    relation PiplTransferMissingArt39SepConsent {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation PiplArt38SecurityAssessmentEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation PiplArt38StandardContractEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation PiplArt38CertificationEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation PiplCrossBorderExemptionEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role exemption_kind: forma::privacy::cn::pipl::sources::PiplCrossBorderExemptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferMechanismEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role handler: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // 1. Art. 21 Entrusted Party Governance
+    rule DerivePiplArt21EntrustedPartyCompliant using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::processor_governance::ProcessorGovernanceAdmissible(
+            operation: ?op, controller: ?h, processor: ?proc
+        )
+        derive positive PiplArt21EntrustedPartyCompliant(
+            operation: ?op, handler: ?h, entrusted_party: ?proc
+        )
+    }
+
+    // 2. Art. 47 Deletion Exceptions & Storage-and-Security-Only Restriction
+    rule PiplArt47BindsRetentionRule using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::RetentionDurationForDatum(rule: ?clause, datum: ?d, duration: ?dur)
+        when PiplArt47ExceptionKind(exception: ?exc, clause: ?clause, kind: ?k)
+        when forma::privacy::cn::pipl::sources::PiplArt47AllowedClauseKind(kind: ?k)
+        derive positive forma::privacy::rules::lifecycle_governance::RetentionExceptionBoundToRule(
+            exception: ?exc, rule: ?clause
+        )
+    }
+
+    rule DerivePiplArt47RestrictedFromRetention using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::RetentionObligationEstablished(
+            request: ?req, datum: ?d, exception: ?exc
+        )
+        derive positive PiplArt47RestrictedToStorageAndSecurityOnly(request: ?req, datum: ?d)
+    }
+
+    rule DerivePiplArt47RestrictedFromTechnicalIncompat using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::impact::erasure::ErasureCascadeDatum(request: ?req, datum: ?d)
+        when forma::privacy::rules::lifecycle_governance::SelectiveErasureTechnicallyIncompatible(
+            request: ?req, datum: ?d, artifact: ?art
+        )
+        derive positive PiplArt47RestrictedToStorageAndSecurityOnly(request: ?req, datum: ?d)
+    }
+
+    // 3. Art. 55 Mandatory PIPIA (explicit statutory triggers + automatic sensitive/transfer triggers)
+    rule DerivePiplPipiaFromTrigger using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplArt55StatutoryTriggerPresent(operation: ?op, factor: ?f)
+        when forma::privacy::cn::pipl::sources::PiplArt55TriggerMarker(factor: ?f)
+        derive positive PiplPipiaLegallyRequired(operation: ?op)
+    }
+
+    rule DerivePiplPipiaFromSensitiveDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationHasSensitiveDatum(operation: ?op)
+        derive positive PiplPipiaLegallyRequired(operation: ?op)
+    }
+
+    rule DerivePiplPipiaFromCrossBorderTransfer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        derive positive PiplPipiaLegallyRequired(operation: ?op)
+    }
+
+    rule DerivePiplPipiaFromEntrustedProcessing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::ProcessorInstructedBy(operation: ?op, processor: ?proc, controller: ?h)
+        derive positive PiplPipiaLegallyRequired(operation: ?op)
+    }
+
+    rule DerivePiplPipiaFromThirdPartySharing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplThirdPartyHandlerSharing(operation: ?op)
+        derive positive PiplPipiaLegallyRequired(operation: ?op)
+    }
+
+    rule DerivePiplPipiaFromPublicDisclosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplPublicDisclosureOperation(operation: ?op)
+        derive positive PiplPipiaLegallyRequired(operation: ?op)
+    }
+
+    rule FeedPiplPipiaToUniversalStatutoryMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplPipiaLegallyRequired(operation: ?op)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedPiplPipiaToRegimeMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplPipiaLegallyRequired(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsCnPipl(regime: ?reg)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentMandateForRegime(
+            operation: ?op,
+            regime: ?reg
+        )
+    }
+
+    // 4. Art. 54 + CAC Compliance Audit Measures 2025
+    rule DerivePiplComplianceAuditFrom10MSubjects using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplHandlerExceeds10MSubjects(handler: ?h)
+        derive positive PiplComplianceAuditRequired(handler: ?h)
+    }
+
+    rule DerivePiplComplianceAuditFromAuthorityRequest using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplComplianceAuditRequestedByAuthority(handler: ?h, authority: ?auth)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        derive positive PiplComplianceAuditRequired(handler: ?h)
+    }
+
+    // 5. Chapter III Cross-Border Transfer Mechanisms (ALL gated by $UniverseTransferConditions closure)
+    rule DeriveMandatorySecAssessFromCIIO using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplTransferOriginatorIsCIIO(transfer: ?tr)
+        derive positive PiplTransferRequiresMandatorySecurityAssessment(transfer: ?tr)
+    }
+
+    rule DeriveMandatorySecAssessFromImportantData using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplTransferInvolvesImportantData(transfer: ?tr)
+        derive positive PiplTransferRequiresMandatorySecurityAssessment(transfer: ?tr)
+    }
+
+    rule DeriveMandatorySecAssessFromThreshold using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplTransferReachesSecurityAssessmentThreshold(transfer: ?tr)
+        derive positive PiplTransferRequiresMandatorySecurityAssessment(transfer: ?tr)
+    }
+
+    rule DeriveTransferSensitiveFromDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferOfDatum(transfer: ?tr, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when forma::privacy::cn::pipl::sources::PiplSensitiveSchemeTag(scheme: ?sch)
+        derive positive PiplTransferInvolvesSensitiveDatum(transfer: ?tr)
+    }
+
+    rule DeriveTransferSensitiveFromOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationHasSensitiveDatum(operation: ?op)
+        derive positive PiplTransferInvolvesSensitiveDatum(transfer: ?tr)
+    }
+
+    rule DeriveTransferSensitiveFromMinorDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferOfDatum(transfer: ?tr, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+        when forma::privacy::cn::pipl::legal_bases::PiplMinorUnder14Subject(subject: ?subj)
+        derive positive PiplTransferInvolvesSensitiveDatum(transfer: ?tr)
+    }
+
+    rule DerivePiplArt38SecurityAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplCacSecurityAssessmentPassed(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        naf PiplTransferMechanismRevokedOrExpired(transfer: ?tr, mechanism: ?mech)
+        derive positive PiplArt38SecurityAssessmentEstablished(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DerivePiplArt38StandardContract using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplCacStandardContractFiled(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        naf PiplTransferMechanismRevokedOrExpired(transfer: ?tr, mechanism: ?mech)
+        naf PiplCacStandardContractModified(transfer: ?tr, mechanism: ?mech)
+        naf PiplTransferRequiresMandatorySecurityAssessment(transfer: ?tr)
+        derive positive PiplArt38StandardContractEstablished(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DerivePiplArt38Certification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplCacCertificationObtained(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        naf PiplTransferMechanismRevokedOrExpired(transfer: ?tr, mechanism: ?mech)
+        naf PiplTransferRequiresMandatorySecurityAssessment(transfer: ?tr)
+        derive positive PiplArt38CertificationEstablished(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DetectReusedPiplExemptionAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr1, exemption_kind: ?k1, assessment: ?ass)
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr2, exemption_kind: ?k2, assessment: ?ass)
+        where ?tr1 != ?tr2
+        derive positive AmbiguousReusedPiplExemptionAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundPiplExemptionAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr, exemption_kind: ?k, assessment: ?ass)
+        where ?tr != ?t_bound
+        derive positive AmbiguousReusedPiplExemptionAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorablePiplExemptionContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr, exemption_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive PiplExemptionContradicted(transfer: ?tr, exemption_kind: ?k)
+    }
+
+    rule DetectInconclusivePiplExemptionContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr, exemption_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive PiplExemptionContradicted(transfer: ?tr, exemption_kind: ?k)
+    }
+
+    rule DetectPiplExemptionAssessmentExpiredAtTransferTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr, exemption_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?t)
+        derive positive PiplExemptionAssessmentExpiredAtTransferTime(assessment: ?ass, transfer: ?tr)
+    }
+
+    rule DetectPiplExemptionAuthorityTermExpiredAtTransferTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(
+            authority: ?auth,
+            scope: ?sc,
+            validity_interval: ?vi
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr, exemption_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?t)
+        derive positive PiplExemptionAssessmentExpiredAtTransferTime(assessment: ?ass, transfer: ?tr)
+    }
+
+    rule DerivePiplCbExemptionNonSensitiveOnly using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr, exemption_kind: ?ek, assessment: ?ass)
+        when forma::privacy::cn::pipl::sources::PiplCrossBorderExemptionAllowedKind(exemption_kind: ?ek)
+        when forma::privacy::cn::pipl::sources::PiplCbExemptionExcludesSensitive(exemption_kind: ?ek)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf AmbiguousReusedPiplExemptionAssessment(assessment: ?ass)
+        naf PiplExemptionContradicted(transfer: ?tr, exemption_kind: ?ek)
+        naf PiplExemptionAssessmentExpiredAtTransferTime(assessment: ?ass, transfer: ?tr)
+        naf PiplTransferRequiresMandatorySecurityAssessment(transfer: ?tr)
+        naf PiplTransferInvolvesSensitiveDatum(transfer: ?tr)
+        derive positive PiplCrossBorderExemptionEstablished(transfer: ?tr, exemption_kind: ?ek)
+    }
+
+    rule DerivePiplCbExemptionGeneral using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr, exemption_kind: ?ek, assessment: ?ass)
+        when forma::privacy::cn::pipl::sources::PiplCrossBorderExemptionAllowedKind(exemption_kind: ?ek)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        naf forma::privacy::cn::pipl::sources::PiplCbExemptionExcludesSensitive(exemption_kind: ?ek)
+        naf AmbiguousReusedPiplExemptionAssessment(assessment: ?ass)
+        naf PiplExemptionContradicted(transfer: ?tr, exemption_kind: ?ek)
+        naf PiplExemptionAssessmentExpiredAtTransferTime(assessment: ?ass, transfer: ?tr)
+        naf PiplTransferRequiresMandatorySecurityAssessment(transfer: ?tr)
+        derive positive PiplCrossBorderExemptionEstablished(transfer: ?tr, exemption_kind: ?ek)
+    }
+
+    rule DerivePiplMechanismFromSecAssess using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplArt38SecurityAssessmentEstablished(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive PiplTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DerivePiplMechanismFromScc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplArt38StandardContractEstablished(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive PiplTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DerivePiplMechanismFromCert using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplArt38CertificationEstablished(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive PiplTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DerivePiplMechanismFromExemption using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplCrossBorderExemptionEstablished(transfer: ?tr, exemption_kind: ?ek)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive PiplTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    // Art. 39 Separate Consent when underlying operation relies on Art. 13(1) Consent
+    rule DetectPiplTransferMissingArt39SepConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::sources::PiplTriggerIsArt39CrossBorder(trigger: ?trig)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::cn::pipl::legal_bases::PiplArt13ConsentBasisEstablished(
+            operation: ?op, handler: ?h, basis: ?b
+        )
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::cn::pipl::legal_bases::PiplSeparateConsentMissingForSubject(
+            operation: ?op, subject: ?subj, trigger: ?trig
+        )
+        derive positive PiplTransferMissingArt39SepConsent(transfer: ?tr, operation: ?op, basis: ?b)
+    }
+
+    rule DerivePiplTransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when forma::privacy::cn::pipl::legal_bases::PiplOperationAdmissible(
+            operation: ?op, handler: ?h, basis: ?b
+        )
+        when PiplTransferMechanismEstablished(transfer: ?tr)
+        when PiplTransferArt39NoticeProvided(transfer: ?tr)
+        naf PiplTransferMissingArt39SepConsent(transfer: ?tr, operation: ?op, basis: ?b)
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentBasisInvalidAtTransferTime(
+            transfer: ?tr,
+            operation: ?op,
+            basis: ?b
+        )
+        derive positive PiplTransferOperationAdmissible(
+            transfer: ?tr, operation: ?op, handler: ?h, basis: ?b
+        )
+    }
+
+    relation GateTagIsPiplCrossBorderExemption {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_pipl_cb_exemption : GateTagIsPiplCrossBorderExemption(
+        gate_tag: $GatePiplCrossBorderExemption
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkPiplCrossBorderExemptionAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplCrossBorderExemptionClaimed(transfer: ?tr, exemption_kind: ?ek, assessment: ?ass)
+        when GateTagIsPiplCrossBorderExemption(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 policies & reusable gates
+    policy PiplArt21EntrustedPartyPolicy using PiplRightsTransfersContext {
+        clause allow {
+            where $pipl_art21_compliant
+            note: "PIPL Art. 21 requires entrusted party compliance with documented scope and controller-authorized sub-entrustment"
+        }
+    }
+
+    policy PiplPipiaRequiredPolicy using PiplRightsTransfersContext {
+        clause allow {
+            where $pipl_pipia_required
+            note: "PIPL Art. 55 statutory trigger mandates prior Personal Information Protection Impact Assessment"
+        }
+    }
+
+    policy PiplComplianceAuditRequiredPolicy using PiplRightsTransfersContext {
+        clause allow {
+            where $pipl_audit_required
+            note: "PIPL Art. 54 and CAC 2025 Audit Measures mandate biennial audit (>10M subjects) or CAC-requested compliance audit"
+        }
+    }
+
+    policy PiplTransferMechanismPolicy using PiplRightsTransfersContext {
+        clause allow {
+            where $pipl_transfer_mechanism
+            note: "PIPL Cap. III + CAC 2024/2025/2026 outbound data transfer safeguard evaluation under closed transfer conditions"
+        }
+    }
+
+    policy PiplTransferOperationAdmissiblePolicy using PiplRightsTransfersContext {
+        clause allow {
+            where $pipl_transfer_admissible
+            note: "PIPL Cap. III international transfer requires admissible PIPL processing, valid Art. 38/CAC mechanism or exemption, and Art. 39 notice/separate consent"
+        }
+    }
+
+    infer CheckPiplArt21EntrustedPartyCompliant($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplArt21EntrustedPartyCompliant(operation: $op, handler: ?h, entrusted_party: ?ep)
+    }
+
+    infer CheckPiplArt47RestrictedToStorageAndSecurityOnly($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplArt47RestrictedToStorageAndSecurityOnly(request: $request, datum: $datum)
+    }
+
+    infer CheckPiplPipiaLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplPipiaLegallyRequired(operation: $op)
+    }
+
+    infer CheckPiplComplianceAuditRequired($handler: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplComplianceAuditRequired(handler: $handler)
+    }
+
+    infer CheckPiplTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplTransferMechanismEstablished(transfer: $transfer)
+    }
+
+    infer CheckPiplTransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplTransferOperationAdmissible(transfer: $transfer, operation: ?op, handler: ?h, basis: ?b)
+    }
+
+    authorize AuthorizePiplArt21EntrustedParty($op: forma::privacy::core::foundation::ProcessingOperation) using PiplArt21EntrustedPartyPolicy {
+        authority : PiplRightsTransfersContext
+        pipl_art21_compliant : CheckPiplArt21EntrustedPartyCompliant(op: $op)
+    }
+
+    authorize AuthorizePiplPipiaRequired($op: forma::privacy::core::foundation::ProcessingOperation) using PiplPipiaRequiredPolicy {
+        authority : PiplRightsTransfersContext
+        pipl_pipia_required : CheckPiplPipiaLegallyRequired(op: $op)
+    }
+
+    authorize AuthorizePiplComplianceAuditRequired($handler: std::world::party::Party) using PiplComplianceAuditRequiredPolicy {
+        authority : PiplRightsTransfersContext
+        pipl_audit_required : CheckPiplComplianceAuditRequired(handler: $handler)
+    }
+
+    authorize AuthorizePiplTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using PiplTransferMechanismPolicy {
+        authority : PiplRightsTransfersContext
+        pipl_transfer_mechanism : CheckPiplTransferMechanism(transfer: $transfer)
+    }
+
+    authorize AuthorizePiplTransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using PiplTransferOperationAdmissiblePolicy {
+        authority : PiplRightsTransfersContext
+        pipl_transfer_admissible : CheckPiplTransferOperationAdmissible(transfer: $transfer)
+    }
+
+    export {
+        PiplRightsTransfersContext,
+        PiplArt21EntrustedPartyCompliant,
+        PiplArt47ExceptionKind,
+        PiplArt47RestrictedToStorageAndSecurityOnly,
+        PiplArt55StatutoryTriggerPresent,
+        PiplPipiaLegallyRequired,
+        PiplHandlerExceeds10MSubjects,
+        PiplComplianceAuditRequestedByAuthority,
+        PiplComplianceAuditRequired,
+        PiplTransferOriginatorIsCIIO,
+        PiplTransferInvolvesImportantData,
+        PiplTransferReachesSecurityAssessmentThreshold,
+        PiplTransferInvolvesSensitiveDatum,
+        PiplTransferRequiresMandatorySecurityAssessment,
+        PiplCacSecurityAssessmentPassed,
+        PiplCacStandardContractFiled,
+        PiplCacStandardContractModified,
+        PiplCacCertificationObtained,
+        PiplTransferMechanismRevokedOrExpired,
+        PiplCrossBorderExemptionClaimed,
+        AmbiguousReusedPiplExemptionAssessment,
+        PiplExemptionContradicted,
+        PiplExemptionAssessmentExpiredAtTransferTime,
+        PiplTransferArt39NoticeProvided,
+        PiplTransferMissingArt39SepConsent,
+        PiplArt38SecurityAssessmentEstablished,
+        PiplArt38StandardContractEstablished,
+        PiplArt38CertificationEstablished,
+        PiplCrossBorderExemptionEstablished,
+        PiplTransferMechanismEstablished,
+        PiplTransferOperationAdmissible,
+        DerivePiplArt21EntrustedPartyCompliant,
+        PiplArt47BindsRetentionRule,
+        DerivePiplArt47RestrictedFromRetention,
+        DerivePiplArt47RestrictedFromTechnicalIncompat,
+        DerivePiplPipiaFromTrigger,
+        DerivePiplPipiaFromSensitiveDatum,
+        DerivePiplPipiaFromCrossBorderTransfer,
+        DerivePiplPipiaFromEntrustedProcessing,
+        DerivePiplPipiaFromThirdPartySharing,
+        DerivePiplPipiaFromPublicDisclosure,
+        FeedPiplPipiaToUniversalStatutoryMandate,
+        FeedPiplPipiaToRegimeMandate,
+        DerivePiplComplianceAuditFrom10MSubjects,
+        DerivePiplComplianceAuditFromAuthorityRequest,
+        DeriveMandatorySecAssessFromCIIO,
+        DeriveMandatorySecAssessFromImportantData,
+        DeriveMandatorySecAssessFromThreshold,
+        DeriveTransferSensitiveFromDatum,
+        DeriveTransferSensitiveFromOp,
+        DeriveTransferSensitiveFromMinorDatum,
+        DerivePiplArt38SecurityAssessment,
+        DerivePiplArt38StandardContract,
+        DerivePiplArt38Certification,
+        DetectReusedPiplExemptionAssessment,
+        DetectMismatchedBoundPiplExemptionAssessment,
+        DetectUnfavorablePiplExemptionContradiction,
+        DetectInconclusivePiplExemptionContradiction,
+        DetectPiplExemptionAssessmentExpiredAtTransferTime,
+        DetectPiplExemptionAuthorityTermExpiredAtTransferTime,
+        DerivePiplCbExemptionNonSensitiveOnly,
+        DerivePiplCbExemptionGeneral,
+        DerivePiplMechanismFromSecAssess,
+        DerivePiplMechanismFromScc,
+        DerivePiplMechanismFromCert,
+        DerivePiplMechanismFromExemption,
+        DetectPiplTransferMissingArt39SepConsent,
+        DerivePiplTransferOperationAdmissible,
+        PiplArt21EntrustedPartyPolicy,
+        PiplPipiaRequiredPolicy,
+        PiplComplianceAuditRequiredPolicy,
+        PiplTransferMechanismPolicy,
+        PiplTransferOperationAdmissiblePolicy,
+        CheckPiplArt21EntrustedPartyCompliant,
+        GateTagIsPiplCrossBorderExemption,
+        MarkPiplCrossBorderExemptionAssessmentGate,
+        CheckPiplArt47RestrictedToStorageAndSecurityOnly,
+        CheckPiplPipiaLegallyRequired,
+        CheckPiplComplianceAuditRequired,
+        CheckPiplTransferMechanism,
+        CheckPiplTransferOperationAdmissible,
+        AuthorizePiplArt21EntrustedParty,
+        AuthorizePiplPipiaRequired,
+        AuthorizePiplComplianceAuditRequired,
+        AuthorizePiplTransferMechanism,
+        AuthorizePiplTransferOperation
+    }
+}

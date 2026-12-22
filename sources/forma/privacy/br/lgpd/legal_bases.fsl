@@ -1,0 +1,505 @@
+/// FormaPrivacy BR LGPD: closed legal-basis taxonomy (Arts. 7 and 11), sensitive-data
+/// classification and controller-situated homogeneity guard (J-04, FP-R01), mandatory Art. 14
+/// minor/child composition (S-03, J-03), Art. 11 world closure (S-06.3), transfer-operation
+/// composition (S-04), and target-bound governance policies only (CL-05 / T-01 / FP-R05).
+module forma::privacy::br::lgpd::legal_bases {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::minors_rights_transfers
+
+    content LgpdLegalBasisContext
+
+    relation LgpdSensitiveSchemeTag {
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    relation LgpdArt7AllowedKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation LgpdArt11AllowedKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation LgpdNonSensitiveOnlyKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation LgpdDatumHasSensitiveClassification {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationInvolvesSensitiveDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasSensitiveDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasNonSensitiveDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasHeterogeneousSensitivity {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdMixedDataHomogeneityAssessed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedHomogeneityAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdHomogeneityAssessmentContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdAdmittedHomogeneousMixedBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdUnassessedHeterogeneousOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdLegitimateInterestOnSensitiveViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasSensitiveViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt7BasisEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdArt11BasisEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdLawfulBasisEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdTransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Closed sensitive-category scheme (LGPD Art. 5, II).
+    assert claim lgpd_sens_scheme : LgpdSensitiveSchemeTag(
+        scheme: $LgpdSensitiveCategoryScheme
+    ) { by : $LgpdNormativeRegistry }
+
+    // Consent markers for core basis evaluation.
+    assert claim lgpd_art7_consent_marker : forma::privacy::core::basis::BasisKindIsConsent(
+        kind: $LgpdArt7Consent
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim lgpd_art11_consent_marker : forma::privacy::core::basis::BasisKindIsConsent(
+        kind: $LgpdArt11SpecificConsent
+    ) { by : $LgpdNormativeRegistry }
+
+    // Art. 7 (I-X) numerus clausus.
+    assert claim k_a7_1 : LgpdArt7AllowedKind(kind: $LgpdArt7Consent) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_2 : LgpdArt7AllowedKind(kind: $LgpdArt7LegalObligation) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_3 : LgpdArt7AllowedKind(kind: $LgpdArt7PublicPolicy) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_4 : LgpdArt7AllowedKind(kind: $LgpdArt7Research) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_5 : LgpdArt7AllowedKind(kind: $LgpdArt7ContractExecution) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_6 : LgpdArt7AllowedKind(kind: $LgpdArt7RegularExerciseRights) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_7 : LgpdArt7AllowedKind(kind: $LgpdArt7LifeProtection) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_8 : LgpdArt7AllowedKind(kind: $LgpdArt7HealthProtection) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_9 : LgpdArt7AllowedKind(kind: $LgpdArt7LegitimateInterest) { by : $LgpdNormativeRegistry }
+    assert claim k_a7_10 : LgpdArt7AllowedKind(kind: $LgpdArt7CreditProtection) { by : $LgpdNormativeRegistry }
+
+    // Art. 11 (I-II) numerus clausus.
+    assert claim k_a11_1 : LgpdArt11AllowedKind(kind: $LgpdArt11SpecificConsent) { by : $LgpdNormativeRegistry }
+    assert claim k_a11_2a : LgpdArt11AllowedKind(kind: $LgpdArt11LegalObligation) { by : $LgpdNormativeRegistry }
+    assert claim k_a11_2b : LgpdArt11AllowedKind(kind: $LgpdArt11PublicPolicy) { by : $LgpdNormativeRegistry }
+    assert claim k_a11_2c : LgpdArt11AllowedKind(kind: $LgpdArt11Research) { by : $LgpdNormativeRegistry }
+    assert claim k_a11_2d : LgpdArt11AllowedKind(kind: $LgpdArt11RegularExerciseRights) { by : $LgpdNormativeRegistry }
+    assert claim k_a11_2e : LgpdArt11AllowedKind(kind: $LgpdArt11LifeProtection) { by : $LgpdNormativeRegistry }
+    assert claim k_a11_2f : LgpdArt11AllowedKind(kind: $LgpdArt11HealthProtection) { by : $LgpdNormativeRegistry }
+    assert claim k_a11_2g : LgpdArt11AllowedKind(kind: $LgpdArt11FraudPrevention) { by : $LgpdNormativeRegistry }
+
+    // Art. 7 bases excluded from Art. 11 (non-sensitive only).
+    assert claim ns_only_li : LgpdNonSensitiveOnlyKind(kind: $LgpdArt7LegitimateInterest) { by : $LgpdNormativeRegistry }
+    assert claim ns_only_cp : LgpdNonSensitiveOnlyKind(kind: $LgpdArt7CreditProtection) { by : $LgpdNormativeRegistry }
+    assert claim ns_only_ct : LgpdNonSensitiveOnlyKind(kind: $LgpdArt7ContractExecution) { by : $LgpdNormativeRegistry }
+
+    // Sensitive-data detection across direct and derived data (via EffectiveDatumSensitivity).
+    rule ProjectDatumSensitiveClassification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when LgpdSensitiveSchemeTag(scheme: ?sch)
+        derive positive LgpdDatumHasSensitiveClassification(datum: ?d)
+    }
+
+    rule DeriveOperationSensitiveDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when LgpdSensitiveSchemeTag(scheme: ?sch)
+        derive positive LgpdOperationInvolvesSensitiveDatum(operation: ?op, datum: ?d, category: ?cat)
+    }
+
+    rule ProjectOperationHasSensitiveDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdOperationInvolvesSensitiveDatum(operation: ?op, datum: ?d, category: ?cat)
+        derive positive LgpdOperationHasSensitiveDatum(operation: ?op)
+    }
+
+    // J-04 + FP-R01: Detect operations mixing sensitive and non-sensitive data and require
+    // target-unique, controller-situated homogeneity assessment without contradiction.
+    rule DetectOperationHasNonSensitiveDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        naf forma::privacy::rules::lineage_continuity::DatumAnonymized(datum: ?d)
+        naf LgpdDatumHasSensitiveClassification(datum: ?d)
+        derive positive LgpdOperationHasNonSensitiveDatum(operation: ?op)
+    }
+
+    rule DetectHeterogeneousSensitivityOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdOperationHasSensitiveDatum(operation: ?op)
+        when LgpdOperationHasNonSensitiveDatum(operation: ?op)
+        derive positive LgpdOperationHasHeterogeneousSensitivity(operation: ?op)
+    }
+
+    rule DetectReusedHomogeneityAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdMixedDataHomogeneityAssessed(operation: ?op1, basis: ?b1, assessment: ?ass)
+        when LgpdMixedDataHomogeneityAssessed(operation: ?op2, basis: ?b2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedHomogeneityAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableHomogeneityContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdMixedDataHomogeneityAssessed(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        derive positive LgpdHomogeneityAssessmentContradicted(operation: ?op, basis: ?b)
+    }
+
+    rule DetectInconclusiveHomogeneityContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdMixedDataHomogeneityAssessed(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        derive positive LgpdHomogeneityAssessmentContradicted(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveAdmittedHomogeneousMixedBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdMixedDataHomogeneityAssessed(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        naf AmbiguousReusedHomogeneityAssessment(assessment: ?ass)
+        naf LgpdHomogeneityAssessmentContradicted(operation: ?op, basis: ?b)
+        derive positive LgpdAdmittedHomogeneousMixedBasis(operation: ?op, basis: ?b)
+    }
+
+    rule DetectUnassessedHeterogeneousOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdOperationHasHeterogeneousSensitivity(operation: ?op)
+        when LgpdLawfulBasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        naf LgpdAdmittedHomogeneousMixedBasis(operation: ?op, basis: ?b)
+        derive positive LgpdUnassessedHeterogeneousOperation(operation: ?op, basis: ?b)
+    }
+
+    // Explicit violation when non-sensitive-only bases are invoked on sensitive data.
+    rule DetectSensitiveLegitimateInterestViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdOperationHasSensitiveDatum(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k)
+        when LgpdNonSensitiveOnlyKind(kind: ?k)
+        derive positive LgpdLegitimateInterestOnSensitiveViolation(operation: ?op, basis: ?b, kind: ?k)
+    }
+
+    rule ProjectSensitiveViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdLegitimateInterestOnSensitiveViolation(operation: ?op, basis: ?b, kind: ?k)
+        derive positive LgpdOperationHasSensitiveViolation(operation: ?op)
+    }
+
+    // Art. 7 basis established (requires grounded operation-data closure and absence of sensitive data).
+    rule DeriveArt7ConsentEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationData(universe: ?u)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when LgpdArt7AllowedKind(kind: ?k)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?u)
+        naf LgpdOperationHasSensitiveDatum(operation: ?op)
+        derive positive LgpdArt7BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    rule DeriveArt7NonConsentEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationData(universe: ?u)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k)
+        when LgpdArt7AllowedKind(kind: ?k)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?u)
+        naf LgpdOperationHasSensitiveDatum(operation: ?op)
+        derive positive LgpdArt7BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    // S-06.3: Art. 11 basis established now ALSO requires $UniverseOperationData world closure.
+    rule DeriveArt11ConsentEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationData(universe: ?u)
+        when LgpdOperationHasSensitiveDatum(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when LgpdArt11AllowedKind(kind: ?k)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?u)
+        derive positive LgpdArt11BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    rule DeriveArt11NonConsentEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationData(universe: ?u)
+        when LgpdOperationHasSensitiveDatum(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k)
+        when LgpdArt11AllowedKind(kind: ?k)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?u)
+        derive positive LgpdArt11BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    // Unified lawful-basis relation combining Art. 7 and Art. 11 (subject to no dispute/prohibition).
+    rule EstablishLgpdLawfulFromArt7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt7BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf LgpdOperationHasSensitiveViolation(operation: ?op)
+        derive positive LgpdLawfulBasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    rule EstablishLgpdLawfulFromArt11 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdArt11BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf LgpdOperationHasSensitiveViolation(operation: ?op)
+        derive positive LgpdLawfulBasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    // S-02 + S-03 + S-06 + J-03 + J-04 + T-03 + FP-R01 + FP-R04: Mandatory composition of LGPD admissibility.
+    rule DeriveLgpdOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdLawfulBasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::br::lgpd::minors_rights_transfers::LgpdOperationHasUncoveredMinor(operation: ?op)
+        naf forma::privacy::br::lgpd::minors_rights_transfers::LgpdOperationHasChildConsentViolation(operation: ?op, basis: ?b)
+        naf LgpdUnassessedHeterogeneousOperation(operation: ?op, basis: ?b)
+        naf LgpdOperationHasSensitiveViolation(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::NormativeProhibitionAppliesForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        naf forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive LgpdOperationAdmissible(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    // S-04: Res. 19/2024 Art. 4, III — transfer admissibility joins underlying LGPD operation
+    // admissibility with an established Art. 33 transfer mechanism.
+    rule DeriveLgpdTransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when LgpdOperationAdmissible(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdTransferMechanismEstablished(transfer: ?tr)
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentBasisInvalidAtTransferTime(
+            transfer: ?tr,
+            operation: ?op,
+            basis: ?b
+        )
+        derive positive LgpdTransferOperationAdmissible(
+            transfer: ?tr,
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+
+    relation GateTagIsLgpdHomogeneity {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_lgpd_homogeneity : GateTagIsLgpdHomogeneity(
+        gate_tag: $GateLgpdHomogeneity
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkLgpdHomogeneityAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdMixedDataHomogeneityAssessed(operation: ?op, basis: ?b, assessment: ?ass)
+        when GateTagIsLgpdHomogeneity(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    policy LgpdRequireLawfulBasisPolicy using LgpdLegalBasisContext {
+        clause allow {
+            where $lgpd_basis_established
+            note: "LGPD processing requires an applicable Art. 7 or Art. 11 legal basis bound to the exact governed operation"
+        }
+    }
+
+    policy LgpdOperationAdmissiblePolicy using LgpdLegalBasisContext {
+        clause allow {
+            where $lgpd_operation_admissible
+            note: "target-bound LGPD operation admissibility enforces Art. 7/11 basis, closed purposes/data/subjects, Art. 14 minor/child protections, homogeneity, and absence of sensitive violations, disputes, prohibitions, or purpose creep"
+        }
+    }
+
+    policy LgpdTransferOperationAdmissiblePolicy using LgpdLegalBasisContext {
+        clause allow {
+            where $lgpd_transfer_admissible
+            note: "target-bound LGPD international transfer requires both an admissible underlying processing operation and an established Art. 33 mechanism"
+        }
+    }
+
+    infer CheckLgpdLawfulBasis($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdLawfulBasisEstablished(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    infer CheckLgpdOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdOperationAdmissible(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    infer CheckLgpdOperationWithBasis($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdOperationAdmissible(operation: $op, controller: ?ctrl, basis: $basis)
+    }
+
+    infer CheckLgpdTransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdTransferOperationAdmissible(transfer: $transfer, operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    authorize AuthorizeLgpdLawfulBasis($op: forma::privacy::core::foundation::ProcessingOperation) using LgpdRequireLawfulBasisPolicy {
+        authority : LgpdLegalBasisContext
+        lgpd_basis_established : CheckLgpdLawfulBasis(op: $op)
+    }
+
+    authorize AuthorizeLgpdOperation($op: forma::privacy::core::foundation::ProcessingOperation) using LgpdOperationAdmissiblePolicy {
+        authority : LgpdLegalBasisContext
+        lgpd_operation_admissible : CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeLgpdOperationWithBasis($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using LgpdOperationAdmissiblePolicy {
+        authority : LgpdLegalBasisContext
+        lgpd_operation_admissible : CheckLgpdOperationWithBasis(op: $op, basis: $basis)
+    }
+
+    authorize AuthorizeLgpdTransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using LgpdTransferOperationAdmissiblePolicy {
+        authority : LgpdLegalBasisContext
+        lgpd_transfer_admissible : CheckLgpdTransferOperationAdmissible(transfer: $transfer)
+    }
+
+    export {
+        LgpdLegalBasisContext,
+        LgpdSensitiveSchemeTag,
+        LgpdArt7AllowedKind,
+        LgpdArt11AllowedKind,
+        LgpdNonSensitiveOnlyKind,
+        LgpdDatumHasSensitiveClassification,
+        LgpdOperationInvolvesSensitiveDatum,
+        LgpdOperationHasSensitiveDatum,
+        LgpdOperationHasNonSensitiveDatum,
+        LgpdOperationHasHeterogeneousSensitivity,
+        LgpdMixedDataHomogeneityAssessed,
+        AmbiguousReusedHomogeneityAssessment,
+        LgpdHomogeneityAssessmentContradicted,
+        LgpdAdmittedHomogeneousMixedBasis,
+        LgpdUnassessedHeterogeneousOperation,
+        LgpdLegitimateInterestOnSensitiveViolation,
+        LgpdOperationHasSensitiveViolation,
+        LgpdArt7BasisEstablished,
+        LgpdArt11BasisEstablished,
+        LgpdLawfulBasisEstablished,
+        LgpdOperationAdmissible,
+        LgpdTransferOperationAdmissible,
+        ProjectDatumSensitiveClassification,
+        DeriveOperationSensitiveDatum,
+        ProjectOperationHasSensitiveDatum,
+        DetectOperationHasNonSensitiveDatum,
+        DetectHeterogeneousSensitivityOperation,
+        DetectReusedHomogeneityAssessment,
+        DetectUnfavorableHomogeneityContradiction,
+        DetectInconclusiveHomogeneityContradiction,
+        DeriveAdmittedHomogeneousMixedBasis,
+        DetectUnassessedHeterogeneousOperation,
+        DetectSensitiveLegitimateInterestViolation,
+        ProjectSensitiveViolation,
+        DeriveArt7ConsentEstablished,
+        DeriveArt7NonConsentEstablished,
+        DeriveArt11ConsentEstablished,
+        DeriveArt11NonConsentEstablished,
+        EstablishLgpdLawfulFromArt7,
+        EstablishLgpdLawfulFromArt11,
+        DeriveLgpdOperationAdmissible,
+        DeriveLgpdTransferOperationAdmissible,
+        GateTagIsLgpdHomogeneity,
+        MarkLgpdHomogeneityAssessmentGate,
+        LgpdRequireLawfulBasisPolicy,
+        LgpdOperationAdmissiblePolicy,
+        LgpdTransferOperationAdmissiblePolicy,
+        CheckLgpdLawfulBasis,
+        CheckLgpdOperationAdmissible,
+        CheckLgpdOperationWithBasis,
+        CheckLgpdTransferOperationAdmissible,
+        AuthorizeLgpdLawfulBasis,
+        AuthorizeLgpdOperation,
+        AuthorizeLgpdOperationWithBasis,
+        AuthorizeLgpdTransferOperation
+    }
+}

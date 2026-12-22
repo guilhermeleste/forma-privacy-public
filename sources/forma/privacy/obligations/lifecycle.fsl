@@ -1,0 +1,839 @@
+/// FormaPrivacy jurisdiction-agnostic lifecycle obligations: separates informational impact
+/// candidates from net legal duties (erasure vs. retention vs. downstream notification after
+/// admitted excuses and third-party rights), and strictly separates risk triggers and
+/// advisory impact-assessment recommendations from statutory or authority mandates.
+module forma::privacy::obligations::lifecycle {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::impact::erasure
+
+    content PrivacyObligationsContext
+
+    type NotificationExcuseKind
+    type ImpactRiskFactor
+    type ImpactScopeNote
+    type ImpactStatutoryBasis
+    type GovernanceMandateRegime
+
+    // Input claim relations (subject to FP-R01 situated authority, target uniqueness, and non-contradiction)
+    relation DownstreamNotificationExcuseClaimed {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        role excuse_kind: NotificationExcuseKind
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation ThirdPartyRightBlockingErasure {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation ImpactAssessmentRiskFactorPresent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role factor: ImpactRiskFactor
+    }
+
+    relation ImpactAssessmentAuthorityRequest {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role authority: std::world::party::Party
+        role scope_note: ImpactScopeNote
+    }
+
+    relation ImpactAssessmentStatutoryMandate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis_source: ImpactStatutoryBasis
+    }
+
+    // Internal FP-R01 guards & cascade retention helpers
+    relation AmbiguousReusedNotificationExcuseAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedCrossPartyNotificationExcuse {
+        role authority: std::world::party::Party
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role scope: forma::privacy::core::foundation::AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation DownstreamNotificationExcuseContradicted {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation DownstreamNotificationExcuseAdmitted {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        role excuse_kind: NotificationExcuseKind
+        premise_origin : $consequence_only
+    }
+
+    relation DownstreamNotificationHasAdmittedExcuse {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedThirdPartyRightAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedCrossPartyThirdPartyAssessment {
+        role authority: std::world::party::Party
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role scope: forma::privacy::core::foundation::AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation ThirdPartyRightContradicted {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation ThirdPartyRightBlockingErasureAdmitted {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation CascadeRetentionExceptionActiveAtRequest {
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        role datum: forma::privacy::core::data::PersonalDatum
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        premise_origin : $consequence_only
+    }
+
+    relation CascadeDatumHasRetentionException {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    // Net obligation & DPIA status relations (all consequence_only)
+    relation ErasureObligationEstablished {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation RetentionObligationEstablished {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        premise_origin : $consequence_only
+    }
+
+    relation DownstreamNotificationObligationEstablished {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentRiskTriggerDetected {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role factor: ImpactRiskFactor
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentRecommended {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentLegallyRequired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentRequestedByAuthority {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role authority: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentCompletedClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedImpactAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentExpiredAtOpTime {
+        role assessment: std::world::observation::Assessment
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentHasInconclusiveOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentCompleted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentStatutoryMandateUnmet {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation StatutoryGovernanceMandateViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ImpactAssessmentMandateForRegime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role regime: GovernanceMandateRegime
+        premise_origin : $consequence_only
+    }
+
+    relation RegimeStatutoryMandateViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role regime: GovernanceMandateRegime
+        premise_origin : $consequence_only
+    }
+
+    relation ExplicitImpactAssessmentStatutoryMandateUnmet {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation RegimeTagIsEuGdpr {
+        role regime: GovernanceMandateRegime
+    }
+
+    relation RegimeTagIsUkGdpr {
+        role regime: GovernanceMandateRegime
+    }
+
+    relation RegimeTagIsInDpdp {
+        role regime: GovernanceMandateRegime
+    }
+
+    relation RegimeTagIsCaQcLaw25 {
+        role regime: GovernanceMandateRegime
+    }
+
+    relation RegimeTagIsBrEcaDigital {
+        role regime: GovernanceMandateRegime
+    }
+
+    relation RegimeTagIsCnPipl {
+        role regime: GovernanceMandateRegime
+    }
+
+    relation RegimeTagIsUsCaCcpa {
+        role regime: GovernanceMandateRegime
+    }
+
+    assert claim regime_tag_eu_gdpr : RegimeTagIsEuGdpr(regime: $RegimeEuGdpr) { by : $PrivacyCoreRegistry }
+    assert claim regime_tag_uk_gdpr : RegimeTagIsUkGdpr(regime: $RegimeUkGdpr) { by : $PrivacyCoreRegistry }
+    assert claim regime_tag_in_dpdp : RegimeTagIsInDpdp(regime: $RegimeInDpdp) { by : $PrivacyCoreRegistry }
+    assert claim regime_tag_ca_qc_law25 : RegimeTagIsCaQcLaw25(regime: $RegimeCaQcLaw25) { by : $PrivacyCoreRegistry }
+    assert claim regime_tag_br_eca_digital : RegimeTagIsBrEcaDigital(regime: $RegimeBrEcaDigital) { by : $PrivacyCoreRegistry }
+    assert claim regime_tag_cn_pipl : RegimeTagIsCnPipl(regime: $RegimeCnPipl) { by : $PrivacyCoreRegistry }
+    assert claim regime_tag_us_ca_ccpa : RegimeTagIsUsCaCcpa(regime: $RegimeUsCaCcpa) { by : $PrivacyCoreRegistry }
+
+    // 1. FP-R01 guards on DownstreamNotificationExcuseClaimed
+    rule DetectReusedExcuseAcrossRequests using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(request: ?req1, datum: ?d1, recipient: ?r1, excuse_kind: ?k1, assessment: ?ass)
+        when DownstreamNotificationExcuseClaimed(request: ?req2, datum: ?d2, recipient: ?r2, excuse_kind: ?k2, assessment: ?ass)
+        where ?req1 != ?req2
+        derive positive AmbiguousReusedNotificationExcuseAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedExcuseAcrossData using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(request: ?req1, datum: ?d1, recipient: ?r1, excuse_kind: ?k1, assessment: ?ass)
+        when DownstreamNotificationExcuseClaimed(request: ?req2, datum: ?d2, recipient: ?r2, excuse_kind: ?k2, assessment: ?ass)
+        where ?d1 != ?d2
+        derive positive AmbiguousReusedNotificationExcuseAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedExcuseAcrossRecipients using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(request: ?req1, datum: ?d1, recipient: ?r1, excuse_kind: ?k1, assessment: ?ass)
+        when DownstreamNotificationExcuseClaimed(request: ?req2, datum: ?d2, recipient: ?r2, excuse_kind: ?k2, assessment: ?ass)
+        where ?r1 != ?r2
+        derive positive AmbiguousReusedNotificationExcuseAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundExcuseAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when DownstreamNotificationExcuseClaimed(request: ?req, datum: ?d, recipient: ?r, excuse_kind: ?k, assessment: ?ass)
+        where ?req != ?t_bound
+        derive positive AmbiguousReusedNotificationExcuseAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnauthorizedCrossPartyExcuse using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(request: ?req, datum: ?d, recipient: ?r, excuse_kind: ?k, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?req, governed_party: ?ctrl)
+        naf forma::privacy::core::foundation::AuthorityCompetentForParty(authority: ?auth, governed_party: ?ctrl, scope: ?sc)
+        derive positive UnauthorizedCrossPartyNotificationExcuse(authority: ?auth, request: ?req, scope: ?sc)
+    }
+
+    rule DeriveAuthorityCompetentForExcuseViaSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(request: ?req, datum: ?d, recipient: ?r, excuse_kind: ?k, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        naf forma::privacy::core::foundation::AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+    }
+
+    rule DetectUnfavorableNotificationExcuseContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(request: ?req, datum: ?d, recipient: ?r, excuse_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf UnauthorizedCrossPartyNotificationExcuse(authority: ?auth, request: ?req, scope: ?sc)
+        derive positive DownstreamNotificationExcuseContradicted(request: ?req, datum: ?d, recipient: ?r)
+    }
+
+    rule DetectInconclusiveNotificationExcuseContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(request: ?req, datum: ?d, recipient: ?r, excuse_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf UnauthorizedCrossPartyNotificationExcuse(authority: ?auth, request: ?req, scope: ?sc)
+        derive positive DownstreamNotificationExcuseContradicted(request: ?req, datum: ?d, recipient: ?r)
+    }
+
+    rule DeriveAdmittedNotificationExcuse using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(request: ?req, datum: ?d, recipient: ?r, excuse_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf AmbiguousReusedNotificationExcuseAssessment(assessment: ?ass)
+        naf UnauthorizedCrossPartyNotificationExcuse(authority: ?auth, request: ?req, scope: ?sc)
+        naf DownstreamNotificationExcuseContradicted(request: ?req, datum: ?d, recipient: ?r)
+        derive positive DownstreamNotificationExcuseAdmitted(request: ?req, datum: ?d, recipient: ?r, excuse_kind: ?k)
+    }
+
+    rule ProjectHasAdmittedNotificationExcuse using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseAdmitted(request: ?req, datum: ?d, recipient: ?r, excuse_kind: ?k)
+        derive positive DownstreamNotificationHasAdmittedExcuse(request: ?req, datum: ?d, recipient: ?r)
+    }
+
+    // 2. FP-R01 guards on ThirdPartyRightBlockingErasure
+    rule DetectReusedThirdPartyAcrossRequests using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ThirdPartyRightBlockingErasure(request: ?req1, datum: ?d1, assessment: ?ass)
+        when ThirdPartyRightBlockingErasure(request: ?req2, datum: ?d2, assessment: ?ass)
+        where ?req1 != ?req2
+        derive positive AmbiguousReusedThirdPartyRightAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedThirdPartyAcrossData using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ThirdPartyRightBlockingErasure(request: ?req1, datum: ?d1, assessment: ?ass)
+        when ThirdPartyRightBlockingErasure(request: ?req2, datum: ?d2, assessment: ?ass)
+        where ?d1 != ?d2
+        derive positive AmbiguousReusedThirdPartyRightAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundThirdParty using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when ThirdPartyRightBlockingErasure(request: ?req, datum: ?d, assessment: ?ass)
+        where ?req != ?t_bound
+        derive positive AmbiguousReusedThirdPartyRightAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnauthorizedCrossPartyThirdParty using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ThirdPartyRightBlockingErasure(request: ?req, datum: ?d, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?req, governed_party: ?ctrl)
+        naf forma::privacy::core::foundation::AuthorityCompetentForParty(authority: ?auth, governed_party: ?ctrl, scope: ?sc)
+        derive positive UnauthorizedCrossPartyThirdPartyAssessment(authority: ?auth, request: ?req, scope: ?sc)
+    }
+
+    rule DeriveAuthorityCompetentForThirdPartyViaSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ThirdPartyRightBlockingErasure(request: ?req, datum: ?d, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        naf forma::privacy::core::foundation::AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+    }
+
+    rule DetectUnfavorableThirdPartyContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ThirdPartyRightBlockingErasure(request: ?req, datum: ?d, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf UnauthorizedCrossPartyThirdPartyAssessment(authority: ?auth, request: ?req, scope: ?sc)
+        derive positive ThirdPartyRightContradicted(request: ?req, datum: ?d)
+    }
+
+    rule DetectInconclusiveThirdPartyContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ThirdPartyRightBlockingErasure(request: ?req, datum: ?d, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf UnauthorizedCrossPartyThirdPartyAssessment(authority: ?auth, request: ?req, scope: ?sc)
+        derive positive ThirdPartyRightContradicted(request: ?req, datum: ?d)
+    }
+
+    rule DeriveAdmittedThirdPartyRightBlock using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ThirdPartyRightBlockingErasure(request: ?req, datum: ?d, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf AmbiguousReusedThirdPartyRightAssessment(assessment: ?ass)
+        naf UnauthorizedCrossPartyThirdPartyAssessment(authority: ?auth, request: ?req, scope: ?sc)
+        naf ThirdPartyRightContradicted(request: ?req, datum: ?d)
+        derive positive ThirdPartyRightBlockingErasureAdmitted(request: ?req, datum: ?d)
+    }
+
+    // 3. Cascade retention exceptions & net erasure vs. retention obligations
+    rule DeriveCascadeTemporallyActiveRetention using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::impact::erasure::ErasureCascadeDatum(request: ?req, datum: ?d)
+        when forma::privacy::rules::lifecycle_governance::RetentionExceptionBoundToRule(exception: ?exc, rule: ?rule)
+        when forma::privacy::core::lifecycle::RetentionDurationForDatum(rule: ?rule, datum: ?d, duration: ?dur)
+        when forma::privacy::core::lifecycle::RetentionValidityIntervalForDatum(rule: ?rule, datum: ?d, validity_interval: ?vi)
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        when std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive CascadeRetentionExceptionActiveAtRequest(exception: ?exc, datum: ?d, request: ?req)
+    }
+
+    rule ProjectCascadeDirectActiveRetention using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::impact::erasure::ErasureCascadeDatum(request: ?req, datum: ?d)
+        when forma::privacy::core::lifecycle::RetentionExceptionActiveForDatum(exception: ?exc, datum: ?d)
+        derive positive CascadeRetentionExceptionActiveAtRequest(exception: ?exc, datum: ?d, request: ?req)
+    }
+
+    rule DeriveRetentionObligation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CascadeRetentionExceptionActiveAtRequest(exception: ?exc, datum: ?d, request: ?req)
+        derive positive RetentionObligationEstablished(request: ?req, datum: ?d, exception: ?exc)
+    }
+
+    rule ProjectCascadeHasRetention using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when RetentionObligationEstablished(request: ?req, datum: ?d, exception: ?exc)
+        derive positive CascadeDatumHasRetentionException(request: ?req, datum: ?d)
+    }
+
+    rule DeriveRootErasureObligation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::ErasureAdmissibleForDatum(request: ?req, datum: ?d)
+        naf CascadeDatumHasRetentionException(request: ?req, datum: ?d)
+        naf ThirdPartyRightBlockingErasureAdmitted(request: ?req, datum: ?d)
+        derive positive ErasureObligationEstablished(request: ?req, datum: ?d)
+    }
+
+    rule DeriveDescendantErasureObligation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::impact::erasure::ErasureImpactCandidate(request: ?req, root_datum: ?root, impacted_datum: ?d)
+        when ErasureObligationEstablished(request: ?req, datum: ?root)
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsRetentionExceptions(universe: ?ur)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?d, universe: ?ur)
+        when forma::privacy::core::foundation::UniverseIsDatumOperations(universe: ?udo)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?d, universe: ?udo)
+        naf forma::privacy::rules::lineage_continuity::DatumAnonymized(datum: ?d)
+        naf forma::privacy::rules::lifecycle_governance::DatumCurrentlyNeededByActiveNonConsentOperation(datum: ?d)
+        naf forma::privacy::rules::lifecycle_governance::DatumCurrentlyNeededByActiveConsentOperationAtTime(datum: ?d, evaluated_at: ?et)
+        naf CascadeDatumHasRetentionException(request: ?req, datum: ?d)
+        naf ThirdPartyRightBlockingErasureAdmitted(request: ?req, datum: ?d)
+        derive positive ErasureObligationEstablished(request: ?req, datum: ?d)
+    }
+
+    // 4. Net downstream notification obligation
+    rule DeriveDownstreamNotificationObligation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ErasureObligationEstablished(request: ?req, datum: ?d)
+        when forma::privacy::impact::erasure::DownstreamRecipientNotificationCandidate(
+            request: ?req, datum: ?d, recipient: ?rec, transfer: ?tr
+        )
+        naf DownstreamNotificationHasAdmittedExcuse(request: ?req, datum: ?d, recipient: ?rec)
+        derive positive DownstreamNotificationObligationEstablished(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    // 5. Four strictly separated DPIA/PIA statuses (risk trigger & recommendation NEVER auto-derive legal mandate)
+    rule ProjectImpactRiskTrigger using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentRiskFactorPresent(operation: ?op, factor: ?f)
+        derive positive ImpactAssessmentRiskTriggerDetected(operation: ?op, factor: ?f)
+    }
+
+    rule ProjectImpactRecommended using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentRiskTriggerDetected(operation: ?op, factor: ?f)
+        derive positive ImpactAssessmentRecommended(operation: ?op)
+    }
+
+    rule ProjectImpactLegallyRequired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentStatutoryMandate(operation: ?op, basis_source: ?src)
+        derive positive ImpactAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule ProjectImpactRequestedByAuthority using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentAuthorityRequest(operation: ?op, authority: ?auth, scope_note: ?note)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        derive positive ImpactAssessmentRequestedByAuthority(operation: ?op, authority: ?auth)
+    }
+
+    // 6. Statutory Impact Assessment completion & enforceable mandate compliance (RT-29)
+    rule DetectReusedImpactAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentCompletedClaimed(operation: ?op1, assessment: ?ass)
+        when ImpactAssessmentCompletedClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedImpactAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundImpactAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedImpactAssessment(assessment: ?ass)
+    }
+
+    rule DetectImpactAssessmentMissingEvalTimeValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        naf forma::privacy::rules::basis_evaluation::OperationHasEvalTime(operation: ?op)
+        derive positive ImpactAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectImpactAssessmentMissingEvalTimeAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::rules::basis_evaluation::OperationHasEvalTime(operation: ?op)
+        derive positive ImpactAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectImpactAssessmentValidityExpiredAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive ImpactAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectImpactAssessmentAuthTermExpiredAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive ImpactAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule MarkImpactAssessmentFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedImpactAssessment(assessment: ?ass)
+        naf ImpactAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+        derive positive ImpactAssessmentHasFavorableOutcome(operation: ?op)
+    }
+
+    rule MarkImpactAssessmentUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive ImpactAssessmentHasUnfavorableOutcome(operation: ?op)
+    }
+
+    rule MarkImpactAssessmentInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive ImpactAssessmentHasInconclusiveOutcome(operation: ?op)
+    }
+
+    rule ProjectImpactAssessmentContradictedUnf using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentHasUnfavorableOutcome(operation: ?op)
+        derive positive ImpactAssessmentContradicted(operation: ?op)
+    }
+
+    rule ProjectImpactAssessmentContradictedInc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentHasInconclusiveOutcome(operation: ?op)
+        derive positive ImpactAssessmentContradicted(operation: ?op)
+    }
+
+    rule DeriveImpactAssessmentCompleted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentHasFavorableOutcome(operation: ?op)
+        naf ImpactAssessmentContradicted(operation: ?op)
+        derive positive ImpactAssessmentCompleted(operation: ?op)
+    }
+
+    rule DetectImpactAssessmentStatutoryMandateUnmet using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentLegallyRequired(operation: ?op)
+        naf ImpactAssessmentCompleted(operation: ?op)
+        derive positive ImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+    }
+
+    rule DeriveStatutoryGovernanceMandateViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive StatutoryGovernanceMandateViolation(operation: ?op)
+    }
+
+    rule DetectRegimeImpactAssessmentMandateUnmet using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentMandateForRegime(operation: ?op, regime: ?reg)
+        naf ImpactAssessmentCompleted(operation: ?op)
+        derive positive RegimeStatutoryMandateViolation(operation: ?op, regime: ?reg)
+    }
+
+    rule DetectExplicitImpactAssessmentMandateUnmet using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentStatutoryMandate(operation: ?op, basis_source: ?src)
+        naf ImpactAssessmentCompleted(operation: ?op)
+        derive positive ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+    }
+
+    relation GateTagIsImpactAssessment {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_impact_assessment : GateTagIsImpactAssessment(
+        gate_tag: $GateImpactAssessment
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkImpactAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ImpactAssessmentCompletedClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsImpactAssessment(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    relation GateTagIsNotificationExcuse {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsThirdPartyErasureBlock {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_notification_excuse : GateTagIsNotificationExcuse(
+        gate_tag: $GateNotificationExcuse
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_tp_erasure_block : GateTagIsThirdPartyErasureBlock(
+        gate_tag: $GateThirdPartyErasureBlock
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkNotificationExcuseAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DownstreamNotificationExcuseClaimed(
+            request: ?req,
+            datum: ?d,
+            recipient: ?rec,
+            excuse_kind: ?ek,
+            assessment: ?ass
+        )
+        when GateTagIsNotificationExcuse(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkThirdPartyErasureBlockAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ThirdPartyRightBlockingErasure(
+            request: ?req,
+            datum: ?d,
+            assessment: ?ass
+        )
+        when GateTagIsThirdPartyErasureBlock(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 parameterized policies & gates
+    policy ErasureObligationPolicy using PrivacyObligationsContext {
+        clause allow {
+            where $erasure_obligation
+            note: "net erasure obligation established for target request and datum after checking grounds, closures, retention exceptions, and third-party rights"
+        }
+    }
+
+    policy DownstreamNotificationObligationPolicy using PrivacyObligationsContext {
+        clause allow {
+            where $notification_obligation
+            note: "downstream recipient notification duty established with no admitted impossibility or disproportionate-effort excuse"
+        }
+    }
+
+    infer CheckErasureObligation($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal ErasureObligationEstablished(request: $request, datum: $datum)
+    }
+
+    infer CheckRetentionObligation($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal RetentionObligationEstablished(request: $request, datum: $datum, exception: ?exc)
+    }
+
+    infer CheckDownstreamNotificationObligation($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal DownstreamNotificationObligationEstablished(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    infer CheckImpactAssessmentLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal ImpactAssessmentLegallyRequired(operation: $op)
+    }
+
+    authorize AuthorizeErasureObligation($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum) using ErasureObligationPolicy {
+        authority : PrivacyObligationsContext
+        erasure_obligation : CheckErasureObligation(request: $request, datum: $datum)
+    }
+
+    authorize AuthorizeDownstreamNotificationObligation($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using DownstreamNotificationObligationPolicy {
+        authority : PrivacyObligationsContext
+        notification_obligation : CheckDownstreamNotificationObligation(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    export {
+        PrivacyObligationsContext,
+        NotificationExcuseKind,
+        ImpactRiskFactor,
+        ImpactScopeNote,
+        ImpactStatutoryBasis,
+        GovernanceMandateRegime,
+        DownstreamNotificationExcuseClaimed,
+        ThirdPartyRightBlockingErasure,
+        ImpactAssessmentRiskFactorPresent,
+        ImpactAssessmentAuthorityRequest,
+        ImpactAssessmentStatutoryMandate,
+        AmbiguousReusedNotificationExcuseAssessment,
+        UnauthorizedCrossPartyNotificationExcuse,
+        DownstreamNotificationExcuseContradicted,
+        DownstreamNotificationExcuseAdmitted,
+        DownstreamNotificationHasAdmittedExcuse,
+        AmbiguousReusedThirdPartyRightAssessment,
+        UnauthorizedCrossPartyThirdPartyAssessment,
+        ThirdPartyRightContradicted,
+        ThirdPartyRightBlockingErasureAdmitted,
+        CascadeRetentionExceptionActiveAtRequest,
+        CascadeDatumHasRetentionException,
+        ErasureObligationEstablished,
+        RetentionObligationEstablished,
+        DownstreamNotificationObligationEstablished,
+        ImpactAssessmentRiskTriggerDetected,
+        ImpactAssessmentRecommended,
+        ImpactAssessmentLegallyRequired,
+        ImpactAssessmentRequestedByAuthority,
+        ImpactAssessmentCompletedClaimed,
+        AmbiguousReusedImpactAssessment,
+        ImpactAssessmentContradicted,
+        ImpactAssessmentExpiredAtOpTime,
+        ImpactAssessmentHasFavorableOutcome,
+        ImpactAssessmentHasUnfavorableOutcome,
+        ImpactAssessmentHasInconclusiveOutcome,
+        ImpactAssessmentCompleted,
+        ImpactAssessmentStatutoryMandateUnmet,
+        StatutoryGovernanceMandateViolation,
+        ImpactAssessmentMandateForRegime,
+        RegimeStatutoryMandateViolation,
+        ExplicitImpactAssessmentStatutoryMandateUnmet,
+        RegimeTagIsEuGdpr,
+        RegimeTagIsUkGdpr,
+        RegimeTagIsInDpdp,
+        RegimeTagIsCaQcLaw25,
+        RegimeTagIsBrEcaDigital,
+        RegimeTagIsCnPipl,
+        RegimeTagIsUsCaCcpa,
+        DetectReusedExcuseAcrossRequests,
+        DetectReusedExcuseAcrossData,
+        DetectReusedExcuseAcrossRecipients,
+        DetectMismatchedBoundExcuseAssessment,
+        DetectUnauthorizedCrossPartyExcuse,
+        DeriveAuthorityCompetentForExcuseViaSupervisory,
+        DetectUnfavorableNotificationExcuseContradiction,
+        DetectInconclusiveNotificationExcuseContradiction,
+        DeriveAdmittedNotificationExcuse,
+        ProjectHasAdmittedNotificationExcuse,
+        DetectReusedThirdPartyAcrossRequests,
+        DetectReusedThirdPartyAcrossData,
+        DetectMismatchedBoundThirdParty,
+        DetectUnauthorizedCrossPartyThirdParty,
+        DeriveAuthorityCompetentForThirdPartyViaSupervisory,
+        DetectUnfavorableThirdPartyContradiction,
+        DetectInconclusiveThirdPartyContradiction,
+        DeriveAdmittedThirdPartyRightBlock,
+        DeriveCascadeTemporallyActiveRetention,
+        ProjectCascadeDirectActiveRetention,
+        DeriveRetentionObligation,
+        ProjectCascadeHasRetention,
+        DeriveRootErasureObligation,
+        DeriveDescendantErasureObligation,
+        DeriveDownstreamNotificationObligation,
+        ProjectImpactRiskTrigger,
+        ProjectImpactRecommended,
+        ProjectImpactLegallyRequired,
+        ProjectImpactRequestedByAuthority,
+        DetectReusedImpactAssessment,
+        DetectMismatchedBoundImpactAssessment,
+        DetectImpactAssessmentMissingEvalTimeValidity,
+        DetectImpactAssessmentMissingEvalTimeAuthTerm,
+        DetectImpactAssessmentValidityExpiredAtOpTime,
+        DetectImpactAssessmentAuthTermExpiredAtOpTime,
+        MarkImpactAssessmentFavorable,
+        MarkImpactAssessmentUnfavorable,
+        MarkImpactAssessmentInconclusive,
+        ProjectImpactAssessmentContradictedUnf,
+        ProjectImpactAssessmentContradictedInc,
+        DeriveImpactAssessmentCompleted,
+        DetectImpactAssessmentStatutoryMandateUnmet,
+        DeriveStatutoryGovernanceMandateViolation,
+        DetectRegimeImpactAssessmentMandateUnmet,
+        DetectExplicitImpactAssessmentMandateUnmet,
+        GateTagIsImpactAssessment,
+        MarkImpactAssessmentGate,
+        GateTagIsNotificationExcuse,
+        GateTagIsThirdPartyErasureBlock,
+        MarkNotificationExcuseAssessmentGate,
+        MarkThirdPartyErasureBlockAssessmentGate,
+        ErasureObligationPolicy,
+        DownstreamNotificationObligationPolicy,
+        CheckErasureObligation,
+        CheckRetentionObligation,
+        CheckDownstreamNotificationObligation,
+        CheckImpactAssessmentLegallyRequired,
+        AuthorizeErasureObligation,
+        AuthorizeDownstreamNotificationObligation
+    }
+}

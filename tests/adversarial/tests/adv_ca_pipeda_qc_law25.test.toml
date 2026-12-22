@@ -1,0 +1,527 @@
+format = 1
+name = "adv_ca_pipeda_qc_law25"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_ca_pipeda_qc_law25"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "all_18_declared_ca_ops"
+operation = "run"
+application = "AllDeclaredCaOps"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllDeclaredCaOps"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DeclaredProcessingOperation"
+exact = 18
+
+[[case]]
+name = "zero_overlap_zero_orphan_both_ca_tripartitions"
+operation = "run"
+application = "CheckBothCaTripartitionsClean"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckBothCaTripartitionsClean"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PipedaTripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "PipedaTripartitionOrphan"
+exact = 0
+[[case.expect.goal]]
+name = "QcLaw25TripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "QcLaw25TripartitionOrphan"
+exact = 0
+
+# === PIPEDA CASES ===
+[[case]]
+name = "pipeda_ordinary_implied_consent_granted"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$ca_pip_implied_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipeda_implied_fragility_flag"
+operation = "run"
+application = "forma::privacy::ca::pipeda::resilience::CheckPipedaSolelyImpliedConsent"
+gas = 2000000
+args = { op = "$ca_pip_implied_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::resilience::CheckPipedaSolelyImpliedConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PipedaOperationDependsSolelyOnImpliedConsent"
+exact = 1
+
+[[case]]
+name = "pipeda_sensitive_implied_denied"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$ca_pip_sens_implied_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipeda_sensitive_implied_impeded"
+operation = "run"
+application = "forma::privacy::ca::pipeda::diagnostics::CheckPipedaOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$ca_pip_sens_implied_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::diagnostics::CheckPipedaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PipedaOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "pipeda_sensitive_express_granted"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$ca_pip_sens_express_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipeda_sec5_3_inappropriate_blocks_express_consent"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$ca_pip_inappropriate_sec5_3" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipeda_sec5_3_inappropriate_impeded"
+operation = "run"
+application = "forma::privacy::ca::pipeda::diagnostics::CheckPipedaOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$ca_pip_inappropriate_sec5_3" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::diagnostics::CheckPipedaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PipedaOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "pipeda_sec5_3_pending_indeterminate"
+operation = "run"
+application = "forma::privacy::ca::pipeda::diagnostics::CheckPipedaOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$ca_pip_sec5_3_pending" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::diagnostics::CheckPipedaOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PipedaOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "pipeda_sec7_business_transaction_granted"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$ca_pip_sec7_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipeda_multi_subject_partial_express_denied"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$ca_pip_multi_partial_express_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipeda_transfer_comparable_closed_granted"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_pip_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipeda_transfer_unclosed_denied"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_pip_unclosed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipeda_sec10_1_rrosh_breach_notify_granted"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaRroshBreachNotification"
+gas = 2000000
+args = { incident = "$inc_pip_rrosh" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaRroshBreachNotification"
+status = "GRANTED"
+
+# === QUEBEC LAW 25 CASES ===
+[[case]]
+name = "qc_separate_manifest_granted"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_manifest_sep_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "GRANTED"
+
+[[case]]
+name = "qc_solely_consent_flag"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::resilience::CheckQcLaw25SolelyConsent"
+gas = 2000000
+args = { op = "$ca_qc_manifest_sep_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::resilience::CheckQcLaw25SolelyConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "QcLaw25OperationDependsSolelyOnConsent"
+exact = 1
+
+[[case]]
+name = "qc_bundled_tc_consent_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_bundled_tc_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "DENIED"
+
+[[case]]
+name = "qc_bundled_tc_consent_impeded"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::diagnostics::CheckQcLaw25OperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$ca_qc_bundled_tc_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::diagnostics::CheckQcLaw25OperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "QcLaw25OperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "qc_sensitive_manifest_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_sens_manifest_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "DENIED"
+
+[[case]]
+name = "qc_sensitive_express_granted"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_sens_express_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "GRANTED"
+
+[[case]]
+name = "qc_minor_under14_self_consent_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_minor13_self_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "DENIED"
+
+[[case]]
+name = "qc_minor_under14_parental_consent_granted"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_minor13_parent_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "GRANTED"
+
+[[case]]
+name = "qc_privacy_by_default_missing_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_pbd_missing_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "DENIED"
+
+[[case]]
+name = "qc_tracking_optin_missing_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_trk_missing_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "DENIED"
+
+[[case]]
+name = "qc_tracking_and_privacy_by_default_granted"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_trk_pbd_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "GRANTED"
+
+[[case]]
+name = "qc_tracking_withdrawal_resilience_flag"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::resilience::CheckQcLaw25TrackingWithdrawalRisk"
+gas = 2000000
+args = { op = "$ca_qc_trk_pbd_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::resilience::CheckQcLaw25TrackingWithdrawalRisk"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "QcLaw25TrackingExposedToOptInWithdrawal"
+exact = 1
+
+[[case]]
+name = "qc_adm_sec12_1_pending_indeterminate"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::diagnostics::CheckQcLaw25OperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$ca_qc_adm_pending" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::diagnostics::CheckQcLaw25OperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "QcLaw25OperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "qc_adm_sec12_1_with_pia_granted"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$ca_qc_adm_pia_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "GRANTED"
+
+[[case]]
+name = "qc_pia_legally_required_flag"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::transfers_pia::CheckQcLaw25PiaLegallyRequired"
+gas = 2000000
+args = { op = "$ca_qc_adm_pia_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::transfers_pia::CheckQcLaw25PiaLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "QcLaw25PiaLegallyRequired"
+exact = 1
+
+[[case]]
+name = "qc_pia_feeds_universal_impact_assessment"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 2000000
+args = { op = "$ca_qc_adm_pia_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+[[case]]
+name = "qc_sec17_out_of_quebec_ontario_transfer_granted"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+gas = 2000000
+args = { transfer = "$tr_qc_ontario_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "qc_sec17_single_pia_resilience_flag"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::resilience::CheckQcLaw25TransferSinglePia"
+gas = 2000000
+args = { transfer = "$tr_qc_ontario_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::resilience::CheckQcLaw25TransferSinglePia"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "QcLaw25TransferReliesOnSingleSec17Pia"
+exact = 1
+
+[[case]]
+name = "qc_sec17_no_written_agreement_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+gas = 2000000
+args = { transfer = "$tr_qc_ontario_no_contract_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "qc_sec17_no_pia_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+gas = 2000000
+args = { transfer = "$tr_qc_ontario_no_pia_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "qc_sec3_5_serious_injury_breach_notify_granted"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25IncidentNotification"
+gas = 2000000
+args = { incident = "$inc_qc_serious" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25IncidentNotification"
+status = "GRANTED"

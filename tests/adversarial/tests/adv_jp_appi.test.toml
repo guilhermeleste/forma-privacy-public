@@ -1,0 +1,441 @@
+format = 1
+name = "adv_jp_appi"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_jp_appi"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "all_16_declared_jp_ops"
+operation = "run"
+application = "AllDeclaredJpOps"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllDeclaredJpOps"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DeclaredProcessingOperation"
+exact = 16
+
+[[case]]
+name = "zero_overlap_zero_orphan_jp_tripartition"
+operation = "run"
+application = "CheckJpTripartitionClean"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckJpTripartitionClean"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiTripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "JpAppiTripartitionOrphan"
+exact = 0
+
+# 1. Notice-and-Purpose without European legal bases
+[[case]]
+name = "appi_clean_notice_without_euro_basis_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_clean_notice" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "GRANTED"
+
+[[case]]
+name = "appi_notice_missing_impeded"
+operation = "run"
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$jp_op_notice_missing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "appi_notice_pending_indeterminate"
+operation = "run"
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$jp_op_notice_pending" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "appi_notice_expired_indeterminate"
+operation = "run"
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$jp_op_notice_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "appi_notice_unfavorable_impeded"
+operation = "run"
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$jp_op_notice_unfavorable" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiOperationSubstantivelyImpeded"
+exact = 1
+
+# 2. Special Care-Required Personal Information (Art. 20(2))
+[[case]]
+name = "appi_special_care_missing_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_sc_missing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "DENIED"
+
+[[case]]
+name = "appi_special_care_partial_consent_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_sc_partial_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "DENIED"
+
+[[case]]
+name = "appi_special_care_universal_consent_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_sc_universal_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "GRANTED"
+
+[[case]]
+name = "appi_special_care_solely_consent_flag"
+operation = "run"
+application = "forma::privacy::jp::appi::resilience::CheckJpAppiSpecialCareSolelyOnConsent"
+gas = 2000000
+args = { op = "$jp_op_sc_universal_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::resilience::CheckJpAppiSpecialCareSolelyOnConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiSpecialCareDependsSolelyOnConsent"
+exact = 1
+
+[[case]]
+name = "appi_special_care_statutory_exception_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_sc_statutory_ex" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "GRANTED"
+
+[[case]]
+name = "appi_special_care_statutory_exception_not_consent_only"
+operation = "run"
+application = "forma::privacy::jp::appi::resilience::CheckJpAppiSpecialCareSolelyOnConsent"
+gas = 2000000
+args = { op = "$jp_op_sc_statutory_ex" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::resilience::CheckJpAppiSpecialCareSolelyOnConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiSpecialCareDependsSolelyOnConsent"
+exact = 0
+
+# 3. Third-Party Provision & Art. 27(2) Opt-Out Ban on Special Care
+[[case]]
+name = "appi_optout_general_pi_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_tp_optout_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "GRANTED"
+
+[[case]]
+name = "appi_optout_general_pi_solely_optout_flag"
+operation = "run"
+application = "forma::privacy::jp::appi::resilience::CheckJpAppiDependsSolelyOnOptOut"
+gas = 2000000
+args = { op = "$jp_op_tp_optout_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::resilience::CheckJpAppiDependsSolelyOnOptOut"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiOperationDependsSolelyOnOptOut"
+exact = 1
+
+[[case]]
+name = "appi_optout_objection_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_tp_optout_objected" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "DENIED"
+
+[[case]]
+name = "appi_optout_forbidden_on_special_care_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_tp_optout_special_care" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "DENIED"
+
+[[case]]
+name = "appi_optout_forbidden_on_special_care_impeded"
+operation = "run"
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$jp_op_tp_optout_special_care" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiOperationSubstantivelyImpeded"
+exact = 1
+
+# 4. Art. 41 Pseudonymized Personal Information
+[[case]]
+name = "appi_art41_internal_safeguards_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_a41_internal_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "GRANTED"
+
+[[case]]
+name = "appi_art41_third_party_consent_blocked_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_a41_tp_blocked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "DENIED"
+
+[[case]]
+name = "appi_art41_third_party_statutory_exception_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$jp_op_a41_tp_stat_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "GRANTED"
+
+# 5. Art. 28 Cross-Border Transfers
+[[case]]
+name = "appi_transfer_ppc_adequacy_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_jp_adeq" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "appi_transfer_solely_adequacy_flag"
+operation = "run"
+application = "forma::privacy::jp::appi::resilience::CheckJpAppiTransferSolelyOnAdequacy"
+gas = 2000000
+args = { transfer = "$tr_jp_adeq" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::resilience::CheckJpAppiTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiTransferDependsSolelyOnAdequacy"
+exact = 1
+
+[[case]]
+name = "appi_transfer_equiv_with_monitoring_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_jp_equiv_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "appi_transfer_equiv_no_monitoring_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_jp_equiv_no_mon" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "appi_transfer_consent_without_foreign_info_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_jp_consent_no_info" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "appi_transfer_partial_consent_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_jp_consent_partial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "appi_transfer_universal_consent_with_foreign_info_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_jp_consent_univ_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "appi_transfer_unclosed_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_jp_unclosed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiTransferOperation"
+status = "DENIED"
+
+# 6. Art. 26 Mandatory Breach Notification
+[[case]]
+name = "appi_breach_special_care_trigger_required"
+operation = "run"
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiBreachNotification"
+gas = 2000000
+args = { incident = "$inc_jp_sc_leak" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::transfers_breach::AuthorizeJpAppiBreachNotification"
+status = "GRANTED"

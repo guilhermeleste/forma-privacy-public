@@ -1,0 +1,8 @@
+/target/
+/.forma/
+/tests/out/
+*.receipt.json
+**/.venv/
+**/__pycache__/
+benchmarks/synthetic/.env
+benchmarks/synthetic/out/

@@ -1,0 +1,69 @@
+format = 1
+name = "p00_p01"
+
+[world]
+roots = [
+    "forma::privacy::examples::p00_scoped_roles_and_data",
+    "forma::privacy::examples::p01_processing_purpose_consent",
+]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "p00_acme_scoped_roles"
+operation = "run"
+application = "AcmeScopedRoles"
+gas = 1000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AcmeScopedRoles"
+status = "QUERY_COMPLETE"
+
+[[case]]
+name = "p00_acme_controller_only"
+operation = "run"
+application = "AcmeControllerOperations"
+gas = 1000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AcmeControllerOperations"
+status = "QUERY_COMPLETE"
+
+[[case]]
+name = "p01_consents_current"
+operation = "run"
+application = "ConsentsForBruno"
+gas = 1000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "ConsentsForBruno"
+status = "QUERY_COMPLETE"
+
+[[case]]
+name = "p01_consents_and_revocations"
+operation = "run"
+application = "RevocationsForBruno"
+gas = 1000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "RevocationsForBruno"
+status = "QUERY_COMPLETE"
+
+[[case]]
+name = "p01_claims_history_preserved"
+operation = "inspect"
+view = "claims"
+[case.expect]
+subject = "accepted"

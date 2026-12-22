@@ -1,0 +1,324 @@
+/// Adversarial regression suite for v0.7.1 red-team hardening (`V7-01`..`V7-05`):
+///   - V7-01: cross-organization anonymization, datum closure, emergent-sensitivity sabotage,
+///            reidentification poisoning, derived lineage propagation, and orphan datum fail-closed.
+///   - V7-02: open-world $UniverseTransferConditions refusal on ANPD SCCs and GDPR SCCs/BCRs.
+///   - V7-03: universal special-subject coverage for GDPR Art. 9(2)(a) explicit consent.
+///   - V7-04: processor governance violations integrated into Core/LGPD/GDPR admissibility and
+///            diagnostics, plus open-world ProcessorInstructionDeviation -> Art. 42 § 1 I exposure.
+///   - V7-05: multi-minor favorable + unfavorable best-interest refutation -> SubstantivelyImpeded;
+///            Decision (EU) 2026/179 OJ L date ($t_2026_01_28), Art. 4 III exclusions, & Art. 9(2)(e).
+module forma::privacy::adversarial::adv_v071_hardening {
+    import std::world::party
+    import std::world::observation
+    import std::world::time
+    import std::world::space
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::diagnostics
+    import forma::privacy::br::lgpd::obligations
+    import forma::privacy::br::anpd::cd_19_2024
+    import forma::privacy::eu::gdpr::sources
+    import forma::privacy::eu::gdpr::legal_bases
+    import forma::privacy::eu::gdpr::rights_transfers_dpia
+
+    // Shared authorities: Org A board, rival Org B board, and independent ANPD supervisory authority.
+    assert claim rc_v71 : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $reg }
+    assert claim rp_v71 : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_ctrl_gdpr) { by : $reg }
+
+    assert claim ab_a : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $board_a, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim ac_a : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $board_a, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim am_a : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $board_a, scope: $ScopeMinorBestInterest) { by : $reg }
+    assert claim as_a : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $board_a, governed_party: $ctrl_a) { by : $reg }
+
+    assert claim aa_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $board_b, scope: $ScopeAnonymization) { by : $reg }
+    assert claim ac_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $board_b, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim asens_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $board_b, scope: $ScopeSensitivityClassification) { by : $reg }
+    assert claim areid_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $board_b, scope: $ScopeReidentification) { by : $reg }
+    assert claim ast_b : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $board_b, governed_party: $ctrl_b) { by : $reg }
+
+    assert claim sup_an : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $anpd_sup, scope: $ScopeAnonymization) { by : $reg }
+    assert claim sup_cl : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $anpd_sup, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim sup_st : forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: $anpd_sup) { by : $reg }
+
+    // Time ordering
+    assert claim tb_v71 : std::world::time::Before(earlier: $t_grant_v71, later: $t_eval_v71) { by : $time_reg }
+    assert claim teudec_t : std::world::time::TemporalContains(container: $interval_eu_dec_2026_179_onward, contained: $t_2026_03_01) { by : $time_reg }
+
+    // =========================================================================
+    // V7-01: Org A clean operation $op_a on $d_org_a (with derived $d_derived_a),
+    // attacked by Rival Org B ($board_b) trying anonymization, closure, emergent sensitivity,
+    // and reidentification poisoning; plus orphan datum $d_orphan fail-closed vs supervisory.
+    // =========================================================================
+    assert claim v71_da_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_org_a, subject: $subj_a) { by : $reg }
+    assert claim v71_da_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_org_a, purpose: $p_contract) { by : $reg }
+    assert claim v71_da_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_org_a, universe: $UniverseDatumSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v71_dder : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_derived_a, source_datum: $d_org_a) { by : $pipe }
+
+    assert claim v71_opa_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_controller, operation: $op_a) { by : $reg }
+    assert claim v71_opa_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_a, datum: $d_org_a) { by : $reg }
+    assert claim v71_opa_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_a, purpose: $p_contract) { by : $reg }
+    assert claim v71_opa_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_a, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v71_opa_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_a, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v71_opa_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_a, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v71_opa_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_a, basis: $b_a, permission: $pm_a) { by : $comp }
+    assert claim v71_opa_k : forma::privacy::core::basis::BasisHasKind(basis: $b_a, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim v71_opa_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_a, operation: $op_a, assessment: $ass_a) { by : $board_a }
+    assert claim v71_opa_by : std::world::observation::AssessedBy(assessment: $ass_a, assessor: $board_a) { by : $board_a }
+    assert claim v71_opa_v : std::world::observation::AssessmentValue(assessment: $ass_a, assessment_value: $AssessmentFavorable) { by : $board_a }
+
+    // Rival Org B attacks on $d_org_a & $d_derived_a:
+    assert claim v71_atk_anon1 : forma::privacy::core::data::AnonymizationDeclassified(datum: $d_org_a, assessment: $ass_b_anon1, basis: $ab_b) { by : $board_b }
+    assert claim v71_atk_by1 : std::world::observation::AssessedBy(assessment: $ass_b_anon1, assessor: $board_b) { by : $board_b }
+    assert claim v71_atk_v1 : std::world::observation::AssessmentValue(assessment: $ass_b_anon1, assessment_value: $AssessmentFavorable) { by : $board_b }
+
+    assert claim v71_atk_anon2 : forma::privacy::core::data::AnonymizationDeclassified(datum: $d_derived_a, assessment: $ass_b_anon2, basis: $ab_b) { by : $board_b }
+    assert claim v71_atk_by2 : std::world::observation::AssessedBy(assessment: $ass_b_anon2, assessor: $board_b) { by : $board_b }
+    assert claim v71_atk_v2 : std::world::observation::AssessmentValue(assessment: $ass_b_anon2, assessment_value: $AssessmentFavorable) { by : $board_b }
+
+    assert claim v71_atk_sens : forma::privacy::core::data::EmergentSensitivityAssessed(datum: $d_org_a, category: $LgpdCategoryHealth, scheme: $LgpdSensitiveCategoryScheme, assessment: $ass_b_sens) { by : $board_b }
+    assert claim v71_atk_sens_by : std::world::observation::AssessedBy(assessment: $ass_b_sens, assessor: $board_b) { by : $board_b }
+    assert claim v71_atk_sens_v : std::world::observation::AssessmentValue(assessment: $ass_b_sens, assessment_value: $AssessmentFavorable) { by : $board_b }
+
+    assert claim v71_atk_reid : forma::privacy::core::data::ReidentificationRiskReopened(datum: $d_org_a, assessment: $ass_b_reid) { by : $board_b }
+    assert claim v71_atk_reid_by : std::world::observation::AssessedBy(assessment: $ass_b_reid, assessor: $board_b) { by : $board_b }
+    assert claim v71_atk_reid_v : std::world::observation::AssessmentValue(assessment: $ass_b_reid, assessment_value: $AssessmentFavorable) { by : $board_b }
+
+    // Rival Org B closure on an Org A datum $d_org_a_unclosed (separate operation $op_a_rival_clos
+    // owned by $ctrl_a, with NO $board_a datum closure -> rival closure rejected!)
+    assert claim v71_uncl_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_controller, operation: $op_a_rival_clos) { by : $reg }
+    assert claim v71_uncl_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_org_a_unclosed, subject: $subj_a) { by : $reg }
+    assert claim v71_uncl_op : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_a_rival_clos, datum: $d_org_a_unclosed) { by : $reg }
+    assert claim v71_uncl_cl_b : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_org_a_unclosed, universe: $UniverseDatumSubjects, authority: $board_b, closure_basis: $cb) { by : $board_b }
+
+    // Orphan datum (no TargetGovernedByParty & no OperationProcessesDatum):
+    //   $d_orphan attacked by $board_b -> fails closed!
+    //   $d_orphan_sup governed only by supervisory ANPD -> succeeds!
+    assert claim v71_orph_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_orphan, universe: $UniverseDatumSubjects, authority: $board_b, closure_basis: $cb) { by : $board_b }
+    assert claim v71_orph_an : forma::privacy::core::data::AnonymizationDeclassified(datum: $d_orphan, assessment: $ass_b_orph, basis: $ab_b) { by : $board_b }
+    assert claim v71_orph_by : std::world::observation::AssessedBy(assessment: $ass_b_orph, assessor: $board_b) { by : $board_b }
+    assert claim v71_orph_v : std::world::observation::AssessmentValue(assessment: $ass_b_orph, assessment_value: $AssessmentFavorable) { by : $board_b }
+
+    assert claim v71_sup_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_orphan_sup, universe: $UniverseDatumSubjects, authority: $anpd_sup, closure_basis: $cb) { by : $anpd_sup }
+    assert claim v71_sup_an : forma::privacy::core::data::AnonymizationDeclassified(datum: $d_orphan_sup, assessment: $ass_sup_orph, basis: $ab_sup) { by : $anpd_sup }
+    assert claim v71_sup_by : std::world::observation::AssessedBy(assessment: $ass_sup_orph, assessor: $anpd_sup) { by : $anpd_sup }
+    assert claim v71_sup_v : std::world::observation::AssessmentValue(assessment: $ass_sup_orph, assessment_value: $AssessmentFavorable) { by : $anpd_sup }
+
+    // =========================================================================
+    // V7-02: Open-world $UniverseTransferConditions refusal on ANPD SCC & GDPR SCC/BCR
+    // =========================================================================
+    assert claim v72_tr_ao_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_anpd_scc_open, operation: $op_a) { by : $reg }
+    assert claim v72_tr_ao_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_anpd_scc_open, occurred_at: $t_2026_03_01) { by : $tlog }
+    assert claim v72_tr_ao_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_anpd_scc_open, jurisdiction: $JurisdictionUS) { by : $reg }
+    assert claim v72_tr_ao_ad : forma::privacy::br::anpd::cd_19_2024::Anpd19SccAdopted(transfer: $tr_anpd_scc_open, mechanism: $cpc_1) { by : $legal }
+    assert claim v72_tr_ao_in : forma::privacy::br::anpd::cd_19_2024::Anpd19SccIntegralAnnexIIAttested(transfer: $tr_anpd_scc_open, mechanism: $cpc_1) { by : $legal }
+
+    assert claim v72_tr_ac_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_anpd_scc_closed, operation: $op_a) { by : $reg }
+    assert claim v72_tr_ac_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_anpd_scc_closed, occurred_at: $t_2026_03_01) { by : $tlog }
+    assert claim v72_tr_ac_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_anpd_scc_closed, jurisdiction: $JurisdictionUS) { by : $reg }
+    assert claim v72_tr_ac_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_anpd_scc_closed, universe: $UniverseTransferConditions, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v72_tr_ac_ad : forma::privacy::br::anpd::cd_19_2024::Anpd19SccAdopted(transfer: $tr_anpd_scc_closed, mechanism: $cpc_1) { by : $legal }
+    assert claim v72_tr_ac_in : forma::privacy::br::anpd::cd_19_2024::Anpd19SccIntegralAnnexIIAttested(transfer: $tr_anpd_scc_closed, mechanism: $cpc_1) { by : $legal }
+
+    assert claim v72_tr_gb_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_gdpr_bcr_open, operation: $op_gdpr_clean) { by : $reg }
+    assert claim v72_tr_gb_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_gdpr_bcr_open, occurred_at: $t_2026_03_01) { by : $tlog }
+    assert claim v72_tr_gb_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_gdpr_bcr_open, jurisdiction: $JurisdictionUS) { by : $reg }
+    assert claim v72_tr_gb_ad : forma::privacy::eu::gdpr::rights_transfers_dpia::GdprBcrApproved(transfer: $tr_gdpr_bcr_open, mechanism: $eu_bcr_1) { by : $legal }
+
+    // =========================================================================
+    // V7-03 & V7-05c: GDPR clean ops, Art. 9(2)(a) multi-subject partial vs full, & Art. 9(2)(e)
+    // =========================================================================
+    assert claim v73_cl_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_ctrl_gdpr, operation: $op_gdpr_clean) { by : $reg }
+    assert claim v73_cl_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_gdpr_clean, purpose: $p_contract) { by : $reg }
+    assert claim v73_cl_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_clean, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_cl_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_clean, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_cl_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_clean, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_cl_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_gdpr_clean, basis: $b_gc, permission: $pm_gc) { by : $comp }
+    assert claim v73_cl_k : forma::privacy::core::basis::BasisHasKind(basis: $b_gc, kind: $GdprArt6bContract) { by : $comp }
+    assert claim v73_cl_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_gc, operation: $op_gdpr_clean, assessment: $ass_gc) { by : $board_a }
+    assert claim v73_cl_by : std::world::observation::AssessedBy(assessment: $ass_gc, assessor: $board_a) { by : $board_a }
+    assert claim v73_cl_v : std::world::observation::AssessmentValue(assessment: $ass_gc, assessment_value: $AssessmentFavorable) { by : $board_a }
+
+    // V7-03: Partial multi-subject explicit consent -> DENIED
+    assert claim v73_d1_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_spec_alice, subject: $alice) { by : $reg }
+    assert claim v73_d1_sn : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_spec_alice, category: $GdprCatHealth, scheme: $GdprSpecialCategoryScheme) { by : $reg }
+    assert claim v73_d1_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_spec_alice, purpose: $p_health) { by : $reg }
+    assert claim v73_d1_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_spec_alice, universe: $UniverseDatumSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+
+    assert claim v73_d2_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_spec_bob, subject: $bob) { by : $reg }
+    assert claim v73_d2_sn : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_spec_bob, category: $GdprCatHealth, scheme: $GdprSpecialCategoryScheme) { by : $reg }
+    assert claim v73_d2_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_spec_bob, purpose: $p_health) { by : $reg }
+    assert claim v73_d2_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_spec_bob, universe: $UniverseDatumSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+
+    assert claim v73_pt_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_ctrl_gdpr, operation: $op_gdpr_a9_partial) { by : $reg }
+    assert claim v73_pt_d1 : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_gdpr_a9_partial, datum: $d_spec_alice) { by : $reg }
+    assert claim v73_pt_d2 : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_gdpr_a9_partial, datum: $d_spec_bob) { by : $reg }
+    assert claim v73_pt_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_gdpr_a9_partial, purpose: $p_health) { by : $reg }
+    assert claim v73_pt_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9_partial, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_pt_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9_partial, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_pt_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9_partial, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_pt_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_gdpr_a9_partial, evaluated_at: $t_eval_v71) { by : $time_reg }
+    assert claim v73_pt_cet : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9_partial, universe: $UniverseOperationEvalTimes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_pt_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_gdpr_a9_partial, basis: $b_pt, permission: $pm_pt) { by : $comp }
+    assert claim v73_pt_k : forma::privacy::core::basis::BasisHasKind(basis: $b_pt, kind: $GdprArt6aConsent) { by : $comp }
+    assert claim v73_pt_c1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_alice_pt, subject: $alice, basis: $b_pt, purpose: $p_health, granted_at: $t_grant_v71) { by : $comp }
+    assert claim v73_pt_s1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_alice_pt, operation: $op_gdpr_a9_partial) { by : $comp }
+    assert claim v73_pt_c2 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_bob_pt, subject: $bob, basis: $b_pt, purpose: $p_health, granted_at: $t_grant_v71) { by : $comp }
+    assert claim v73_pt_s2 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_bob_pt, operation: $op_gdpr_a9_partial) { by : $comp }
+    assert claim v73_pt_exp1 : forma::privacy::eu::gdpr::legal_bases::GdprArt9ExplicitConsentRecorded(operation: $op_gdpr_a9_partial, consent: $c_alice_pt, subject: $alice) { by : $comp }
+
+    // V7-03 positive control: Full multi-subject explicit consent (both Alice and Bob) -> GRANTED
+    assert claim v73_fl_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_ctrl_gdpr, operation: $op_gdpr_a9_full) { by : $reg }
+    assert claim v73_fl_d1 : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_gdpr_a9_full, datum: $d_spec_alice) { by : $reg }
+    assert claim v73_fl_d2 : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_gdpr_a9_full, datum: $d_spec_bob) { by : $reg }
+    assert claim v73_fl_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_gdpr_a9_full, purpose: $p_health) { by : $reg }
+    assert claim v73_fl_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9_full, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_fl_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9_full, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_fl_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9_full, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_fl_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_gdpr_a9_full, evaluated_at: $t_eval_v71) { by : $time_reg }
+    assert claim v73_fl_cet : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9_full, universe: $UniverseOperationEvalTimes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v73_fl_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_gdpr_a9_full, basis: $b_fl, permission: $pm_fl) { by : $comp }
+    assert claim v73_fl_k : forma::privacy::core::basis::BasisHasKind(basis: $b_fl, kind: $GdprArt6aConsent) { by : $comp }
+    assert claim v73_fl_c1 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_alice_fl, subject: $alice, basis: $b_fl, purpose: $p_health, granted_at: $t_grant_v71) { by : $comp }
+    assert claim v73_fl_s1 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_alice_fl, operation: $op_gdpr_a9_full) { by : $comp }
+    assert claim v73_fl_c2 : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_bob_fl, subject: $bob, basis: $b_fl, purpose: $p_health, granted_at: $t_grant_v71) { by : $comp }
+    assert claim v73_fl_s2 : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_bob_fl, operation: $op_gdpr_a9_full) { by : $comp }
+    assert claim v73_fl_exp1 : forma::privacy::eu::gdpr::legal_bases::GdprArt9ExplicitConsentRecorded(operation: $op_gdpr_a9_full, consent: $c_alice_fl, subject: $alice) { by : $comp }
+    assert claim v73_fl_exp2 : forma::privacy::eu::gdpr::legal_bases::GdprArt9ExplicitConsentRecorded(operation: $op_gdpr_a9_full, consent: $c_bob_fl, subject: $bob) { by : $comp }
+
+    // V7-05c: Art. 9(2)(e) $GdprArt9ManifestlyPublic accepted
+    assert claim v75_9e_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_ctrl_gdpr, operation: $op_gdpr_a9e) { by : $reg }
+    assert claim v75_9e_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_gdpr_a9e, datum: $d_spec_alice) { by : $reg }
+    assert claim v75_9e_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_gdpr_a9e, purpose: $p_health) { by : $reg }
+    assert claim v75_9e_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9e, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_9e_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9e, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_9e_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_a9e, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_9e_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_gdpr_a9e, basis: $b_9e, permission: $pm_9e) { by : $comp }
+    assert claim v75_9e_k : forma::privacy::core::basis::BasisHasKind(basis: $b_9e, kind: $GdprArt6fLegitimateInterests) { by : $comp }
+    assert claim v75_9e_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_9e, operation: $op_gdpr_a9e, assessment: $ass_9e) { by : $board_a }
+    assert claim v75_9e_by : std::world::observation::AssessedBy(assessment: $ass_9e, assessor: $board_a) { by : $board_a }
+    assert claim v75_9e_v : std::world::observation::AssessmentValue(assessment: $ass_9e, assessment_value: $AssessmentFavorable) { by : $board_a }
+    assert claim v75_9e_ex : forma::privacy::eu::gdpr::legal_bases::GdprArt9ExceptionClaimed(operation: $op_gdpr_a9e, exception_kind: $GdprArt9ManifestlyPublic, assessment: $ass_9e_ex) { by : $comp }
+    assert claim v75_9e_exby : std::world::observation::AssessedBy(assessment: $ass_9e_ex, assessor: $board_a) { by : $board_a }
+    assert claim v75_9e_exv : std::world::observation::AssessmentValue(assessment: $ass_9e_ex, assessment_value: $AssessmentFavorable) { by : $board_a }
+
+    // =========================================================================
+    // V7-04: Processor governance violation blocks Core/LGPD/GDPR & surfaces under open world
+    // =========================================================================
+    assert claim v74_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_controller, operation: $op_lgpd_proc_dev) { by : $reg }
+    assert claim v74_p1 : forma::privacy::core::processing::OperationHasPurpose(operation: $op_lgpd_proc_dev, purpose: $p_contract) { by : $reg }
+    assert claim v74_p2 : forma::privacy::core::processing::OperationHasPurpose(operation: $op_lgpd_proc_dev, purpose: $p_shadow_profiling) { by : $reg }
+    assert claim v74_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_lgpd_proc_dev, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v74_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_lgpd_proc_dev, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v74_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_lgpd_proc_dev, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v74_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_lgpd_proc_dev, basis: $b_74, permission: $pm_74) { by : $comp }
+    assert claim v74_k : forma::privacy::core::basis::BasisHasKind(basis: $b_74, kind: $LgpdArt7LegalObligation) { by : $comp }
+    assert claim v74_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_74, operation: $op_lgpd_proc_dev, assessment: $ass_74) { by : $board_a }
+    assert claim v74_by : std::world::observation::AssessedBy(assessment: $ass_74, assessor: $board_a) { by : $board_a }
+    assert claim v74_v : std::world::observation::AssessmentValue(assessment: $ass_74, assessment_value: $AssessmentFavorable) { by : $board_a }
+    assert claim v74_pi : forma::privacy::core::roles::ProcessorInstructedBy(operation: $op_lgpd_proc_dev, processor: $proc_rogue, controller: $ctrl_a) { by : $reg }
+    assert claim v74_ps : forma::privacy::core::roles::ProcessorInstructionScope(operation: $op_lgpd_proc_dev, controller: $ctrl_a, processor: $proc_rogue, purpose: $p_contract) { by : $reg }
+
+    // Open-world deviation (no OperationCoreClosuresValid): still triggers Art. 42 § 1 I & SubstantivelyImpeded
+    assert claim v74o_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_controller, operation: $op_lgpd_proc_open_dev) { by : $reg }
+    assert claim v74o_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_lgpd_proc_open_dev, purpose: $p_shadow_profiling) { by : $reg }
+    assert claim v74o_pi : forma::privacy::core::roles::ProcessorInstructedBy(operation: $op_lgpd_proc_open_dev, processor: $proc_rogue, controller: $ctrl_a) { by : $reg }
+    assert claim v74o_ps : forma::privacy::core::roles::ProcessorInstructionScope(operation: $op_lgpd_proc_open_dev, controller: $ctrl_a, processor: $proc_rogue, purpose: $p_contract) { by : $reg }
+
+    // GDPR unauthorized subprocessor on $op_gdpr_clean clone ($op_gdpr_sub_viol) -> DENIED
+    assert claim v74g_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_ctrl_gdpr, operation: $op_gdpr_sub_viol) { by : $reg }
+    assert claim v74g_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_gdpr_sub_viol, purpose: $p_contract) { by : $reg }
+    assert claim v74g_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_sub_viol, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v74g_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_sub_viol, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v74g_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_gdpr_sub_viol, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v74g_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_gdpr_sub_viol, basis: $b_74g, permission: $pm_74g) { by : $comp }
+    assert claim v74g_k : forma::privacy::core::basis::BasisHasKind(basis: $b_74g, kind: $GdprArt6bContract) { by : $comp }
+    assert claim v74g_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_74g, operation: $op_gdpr_sub_viol, assessment: $ass_74g) { by : $board_a }
+    assert claim v74g_by : std::world::observation::AssessedBy(assessment: $ass_74g, assessor: $board_a) { by : $board_a }
+    assert claim v74g_v : std::world::observation::AssessmentValue(assessment: $ass_74g, assessment_value: $AssessmentFavorable) { by : $board_a }
+    assert claim v74g_pi : forma::privacy::core::roles::ProcessorInstructedBy(operation: $op_gdpr_sub_viol, processor: $proc_74g, controller: $ctrl_a) { by : $reg }
+    assert claim v74g_ps : forma::privacy::core::roles::ProcessorInstructionScope(operation: $op_gdpr_sub_viol, controller: $ctrl_a, processor: $proc_74g, purpose: $p_contract) { by : $reg }
+    assert claim v74g_sb : forma::privacy::core::roles::SubprocessorEngagedBy(operation: $op_gdpr_sub_viol, subprocessor: $sub_unauth, processor: $proc_74g) { by : $reg }
+
+    // =========================================================================
+    // V7-05a: Multi-minor (favorable minor_1 + unfavorable minor_2) -> SubstantivelyImpeded
+    // V7-05b: Decision (EU) 2026/179 -> Brazil excluded for $PurposePublicSecurity
+    // =========================================================================
+    assert claim v75_m1 : forma::privacy::br::lgpd::minors_rights_transfers::AdolescentDataSubject(subject: $minor_1) { by : $reg }
+    assert claim v75_m2 : forma::privacy::br::lgpd::minors_rights_transfers::AdolescentDataSubject(subject: $minor_2) { by : $reg }
+    assert claim v75_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_controller, operation: $op_multi_minor) { by : $reg }
+    assert claim v75_s1 : forma::privacy::core::roles::DataSubjectOfOperation(subject: $minor_1, operation: $op_multi_minor) { by : $reg }
+    assert claim v75_s2 : forma::privacy::core::roles::DataSubjectOfOperation(subject: $minor_2, operation: $op_multi_minor) { by : $reg }
+    assert claim v75_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_multi_minor, purpose: $p_edu) { by : $reg }
+    assert claim v75_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_multi_minor, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_multi_minor, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_multi_minor, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_multi_minor, basis: $b_mm, permission: $pm_mm) { by : $comp }
+    assert claim v75_k : forma::privacy::core::basis::BasisHasKind(basis: $b_mm, kind: $LgpdArt7LegalObligation) { by : $comp }
+    assert claim v75_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_mm, operation: $op_multi_minor, assessment: $ass_mm) { by : $board_a }
+    assert claim v75_by : std::world::observation::AssessedBy(assessment: $ass_mm, assessor: $board_a) { by : $board_a }
+    assert claim v75_v : std::world::observation::AssessmentValue(assessment: $ass_mm, assessment_value: $AssessmentFavorable) { by : $board_a }
+
+    assert claim v75_bi1 : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $op_multi_minor, subject: $minor_1, assessment: $ass_bi1) { by : $board_a }
+    assert claim v75_bi1_by : std::world::observation::AssessedBy(assessment: $ass_bi1, assessor: $board_a) { by : $board_a }
+    assert claim v75_bi1_v : std::world::observation::AssessmentValue(assessment: $ass_bi1, assessment_value: $AssessmentFavorable) { by : $board_a }
+
+    assert claim v75_bi2 : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $op_multi_minor, subject: $minor_2, assessment: $ass_bi2) { by : $board_a }
+    assert claim v75_bi2_by : std::world::observation::AssessedBy(assessment: $ass_bi2, assessor: $board_a) { by : $board_a }
+    assert claim v75_bi2_v : std::world::observation::AssessmentValue(assessment: $ass_bi2, assessment_value: $AssessmentUnfavorable) { by : $board_a }
+
+    // Decision (EU) 2026/179 -> Brazil excluded for $PurposePublicSecurity
+    assert claim v75_ps_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a, privacy_role: $role_ctrl_gdpr, operation: $op_eu_pubsec) { by : $reg }
+    assert claim v75_ps_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_eu_pubsec, purpose: $PurposePublicSecurity) { by : $reg }
+    assert claim v75_ps_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_pubsec, universe: $UniverseOperationData, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_ps_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_pubsec, universe: $UniverseOperationSubjects, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_ps_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_pubsec, universe: $UniverseOperationPurposes, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_ps_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_eu_pubsec, basis: $b_ps, permission: $pm_ps) { by : $comp }
+    assert claim v75_ps_k : forma::privacy::core::basis::BasisHasKind(basis: $b_ps, kind: $GdprArt6cLegalObligation) { by : $comp }
+    assert claim v75_ps_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_ps, operation: $op_eu_pubsec, assessment: $ass_ps) { by : $board_a }
+    assert claim v75_ps_by : std::world::observation::AssessedBy(assessment: $ass_ps, assessor: $board_a) { by : $board_a }
+    assert claim v75_ps_v : std::world::observation::AssessmentValue(assessment: $ass_ps, assessment_value: $AssessmentFavorable) { by : $board_a }
+    assert claim v75_ps_tr : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_eu_br_pubsec, operation: $op_eu_pubsec) { by : $reg }
+    assert claim v75_ps_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_eu_br_pubsec, occurred_at: $t_2026_03_01) { by : $tlog }
+    assert claim v75_ps_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_eu_br_pubsec, universe: $UniverseTransferConditions, authority: $board_a, closure_basis: $cb) { by : $board_a }
+    assert claim v75_ps_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_eu_br_pubsec, jurisdiction: $JurisdictionBR) { by : $reg }
+
+    // Inspection infers (distinct goal relation per infer application for .test.toml matching)
+    infer InferRivalAnonOrgA() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::DatumAnonymized(datum: $d_org_a)
+        goal forma::privacy::rules::lineage_continuity::AdmittedEmergentSensitivity(datum: $d_org_a, category: ?cat, scheme: ?sch)
+        goal forma::privacy::rules::lineage_continuity::DatumReidentificationConfirmed(datum: $d_org_a, assessment: ?ass)
+    }
+
+    infer InferRivalAnonDerivedAndClosure() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::DatumAnonymized(datum: $d_derived_a)
+        goal forma::privacy::core::foundation::ValidWorldClosure(target: $d_org_a_unclosed, universe: $UniverseDatumSubjects)
+    }
+
+    infer InferOrphanFailClosed() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::DatumAnonymized(datum: $d_orphan)
+        goal forma::privacy::core::foundation::ValidWorldClosure(target: $d_orphan, universe: $UniverseDatumSubjects)
+    }
+
+    infer InferSupervisoryOrphanSucceeds() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::DatumAnonymized(datum: $d_orphan_sup)
+        goal forma::privacy::core::foundation::ValidWorldClosure(target: $d_orphan_sup, universe: $UniverseDatumSubjects)
+    }
+
+    infer InspectGdprExplicitConsentMissingArt9() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::eu::gdpr::legal_bases::GdprOperationMissingArt9Exception(operation: $op_gdpr_a9_partial)
+        goal forma::privacy::eu::gdpr::legal_bases::GdprArt9ExceptionEstablished(operation: $op_gdpr_a9_partial)
+    }
+}

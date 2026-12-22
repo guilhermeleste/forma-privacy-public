@@ -1,0 +1,487 @@
+format = 1
+name = "adv_uk_gdpr_duaa"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_uk_gdpr_duaa"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "all_15_declared_uk_ops"
+operation = "run"
+application = "AllDeclaredUkOps"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllDeclaredUkOps"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DeclaredProcessingOperation"
+exact = 15
+
+[[case]]
+name = "zero_overlap_zero_orphan_uk_tripartition"
+operation = "run"
+application = "CheckUkTripartitionClean"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckUkTripartitionClean"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprTripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "UkGdprTripartitionOrphan"
+exact = 0
+
+# 1. DUAA Art. 6(1)(ea) RLI without LIA -> GRANTED + SolelyOnRli
+[[case]]
+name = "duaa_rli_valid_no_lia_granted"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_rli_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "duaa_rli_solely_fragile_flag"
+operation = "run"
+application = "forma::privacy::uk::gdpr::resilience::CheckUkDuaaDependsSolelyOnRli"
+gas = 900000
+args = { op = "$uk_op_rli_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::resilience::CheckUkDuaaDependsSolelyOnRli"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkDuaaOperationDependsSolelyOnRli"
+exact = 1
+
+# 2. Non-Annex-1 RLI -> DENIED + SubstantivelyImpeded + Deficiency
+[[case]]
+name = "duaa_rli_non_annex1_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_rli_bad_kind" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "duaa_rli_non_annex1_impeded"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+gas = 900000
+args = { op = "$uk_op_rli_bad_kind" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "duaa_rli_non_annex1_deficiency"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprBasisCandidateDeficiency"
+gas = 900000
+args = { op = "$uk_op_rli_bad_kind", basis = "$b_uk_rli_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprBasisCandidateDeficiency"
+exact = 1
+
+# 3. Art. 6(1)(f) Legitimate Interests LIA checks
+[[case]]
+name = "art6f_missing_lia_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_li_no_lia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "art6f_missing_lia_impeded"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+gas = 900000
+args = { op = "$uk_op_li_no_lia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "art6f_missing_lia_deficiency"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprBasisCandidateDeficiency"
+gas = 900000
+args = { op = "$uk_op_li_no_lia", basis = "$b_uk_li_3a" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprBasisCandidateDeficiency"
+exact = 1
+
+[[case]]
+name = "art6f_pending_lia_indeterminate"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationEpistemicallyIndeterminate"
+gas = 900000
+args = { op = "$uk_op_li_pending_lia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "art6f_unfavorable_lia_impeded"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+gas = 900000
+args = { op = "$uk_op_li_unfavorable_lia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationSubstantivelyImpeded"
+exact = 1
+
+# 4. DUAA Arts. 22A-22D ADM
+[[case]]
+name = "adm_ordinary_lia_with_22c_granted"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_adm_ord_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "adm_missing_22c_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_adm_no_22c" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "adm_missing_22c_impeded"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+gas = 900000
+args = { op = "$uk_op_adm_no_22c" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "adm_pending_22c_indeterminate"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationEpistemicallyIndeterminate"
+gas = 900000
+args = { op = "$uk_op_adm_22c_pending" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "adm_with_rli_art22b4_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_adm_rli_forbidden" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "adm_with_rli_art22b4_deficiency"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprBasisCandidateDeficiency"
+gas = 900000
+args = { op = "$uk_op_adm_rli_forbidden", basis = "$b_uk_adm_4d" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprBasisCandidateDeficiency"
+exact = 1
+
+# 5. Art. 22B Special Category ADM + Art. 35(3) DPIA
+[[case]]
+name = "adm_special_category_art9h_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_adm_spec_9h" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "adm_special_category_art9g_with_law_granted"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_adm_spec_9g_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "art35_dpia_required_and_feeds_universal_mandate"
+operation = "run"
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::CheckUkGdprDpiaLegallyRequired"
+gas = 900000
+args = { op = "$uk_op_adm_spec_9g_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::CheckUkGdprDpiaLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprDpiaLegallyRequired"
+exact = 1
+
+[[case]]
+name = "art35_dpia_feeds_universal_impact_assessment"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 900000
+args = { op = "$uk_op_adm_spec_9g_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+# 6. Multi-subject Art. 9(2)(a) Explicit Consent + ADM
+[[case]]
+name = "multi_subject_art9_partial_explicit_consent_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_art9_partial_exp" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "multi_subject_art9_universal_explicit_consent_adm_granted"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_art9_univ_adm_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "multi_subject_art9_solely_explicit_consent_flag"
+operation = "run"
+application = "forma::privacy::uk::gdpr::resilience::CheckUkGdprArt9SolelyOnExplicitConsent"
+gas = 900000
+args = { op = "$uk_op_art9_univ_adm_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::resilience::CheckUkGdprArt9SolelyOnExplicitConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationArt9DependsSolelyOnExplicitConsent"
+exact = 1
+
+# 7. Art. 8 / DPA 2018 s. 9 Child (<13) Consent
+[[case]]
+name = "child_under13_without_parental_consent_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_child_no_parent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "child_under13_with_parental_consent_granted"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 900000
+args = { op = "$uk_op_child_parent_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "GRANTED"
+
+# 8. Chapter V & DUAA Sch. 7 International Transfers
+[[case]]
+name = "transfer_sch7_adequacy_granted"
+operation = "run"
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::AuthorizeUkGdprTransferOperation"
+gas = 900000
+args = { transfer = "$tr_uk_adeq_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::AuthorizeUkGdprTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "transfer_solely_adequacy_fragile"
+operation = "run"
+application = "forma::privacy::uk::gdpr::resilience::CheckUkGdprTransferSolelyOnAdequacy"
+gas = 900000
+args = { transfer = "$tr_uk_adeq_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::resilience::CheckUkGdprTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprTransferDependsSolelyOnAdequacyInstrument"
+exact = 1
+
+[[case]]
+name = "transfer_adequacy_plus_idta_tra_not_fragile"
+operation = "run"
+application = "forma::privacy::uk::gdpr::resilience::CheckUkGdprTransferSolelyOnAdequacy"
+gas = 900000
+args = { transfer = "$tr_uk_adeq_with_idta" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::resilience::CheckUkGdprTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprTransferDependsSolelyOnAdequacyInstrument"
+exact = 0
+
+[[case]]
+name = "transfer_idta_without_tra_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::AuthorizeUkGdprTransferOperation"
+gas = 900000
+args = { transfer = "$tr_uk_idta_no_tra" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::AuthorizeUkGdprTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "transfer_idta_tra_missing_universe_closure_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::AuthorizeUkGdprTransferOperation"
+gas = 900000
+args = { transfer = "$tr_uk_idta_unclosed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::AuthorizeUkGdprTransferOperation"
+status = "DENIED"

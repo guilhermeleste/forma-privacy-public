@@ -1,0 +1,543 @@
+/// FormaPrivacy India DPDP Act 2023 Operational Governance:
+///   - Sec. 5 itemized Notice prerequisite for Sec. 6 Consent (FP-R01 admission + temporal validity);
+///   - Sec. 6(7)-(9) & Rules 2025 Rule 4 Consent Manager registration check (unregistered managers rejected);
+///   - Sec. 7(a)-(i) Certain Legitimate Uses (respecting Sec. 7(a) Data Principal objection);
+///   - Sec. 9 Children (< 18) & Persons with Disability Verifiable Parental Consent (VPC), plus
+///     unconditional prohibition on tracking, behavioral monitoring, targeted advertising, and
+///     detrimental processing of children (unless Sec. 9(4) Central Govt exemption applies).
+module forma::privacy::ind::dpdp::governance {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::ind::dpdp::sources
+
+    content InDpdpGovernanceContext
+
+    type InDpdpConsentManager
+
+    // Sec. 5 Notice before Consent (FP-R01)
+    relation InDpdpSec5NoticeClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedInDpdpNoticeAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpNoticeHasTemporalBound {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationHasDeclaredEvalTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpNoticeAssessmentExpired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpNoticeAssessmentMissingEvalTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpNoticeHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpNoticeHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpNoticeHasInconclusiveOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpSec5NoticeEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpSec5NoticeMissingForBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Sec. 6(7)-(9) Consent Manager Registration
+    relation InDpdpConsentRoutedViaManager {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role manager: InDpdpConsentManager
+    }
+
+    relation InDpdpRegisteredConsentManager {
+        role manager: InDpdpConsentManager
+    }
+
+    relation InDpdpUnregisteredManagerViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Sec. 7(a) Voluntary Provision Objection
+    relation InDpdpSec7aSubjectObjected {
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation InDpdpSec7aObjectionViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Sec. 9 Children (< 18) & Protected Subjects
+    relation InDpdpProtectedChildSubject {
+        role subject: std::world::party::Party
+    }
+
+    relation InDpdpVpcRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        role guardian: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role recorded_at: std::world::time::Instant
+    }
+
+    relation InDpdpChildBehavioralTracking {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation InDpdpChildTargetedAdvertising {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation InDpdpChildDetrimentalProcessing {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation InDpdpSec9_4CentralGovtExemption {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation InDpdpChildVpcSatisfied {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role child_subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationHasChildSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationMissingVpcViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpSec9ProhibitedChildActivity {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Core lawful basis & admissibility verdicts ($consequence_only)
+    relation InDpdpLawfulBasisEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role fiduciary: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role fiduciary: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // 1. Sec. 5 Notice rules
+    rule ProjectInDpdpDeclaredEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        derive positive InDpdpOperationHasDeclaredEvalTime(operation: ?op)
+    }
+
+    rule DetectReusedInDpdpNotice using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSec5NoticeClaimed(operation: ?op1, assessment: ?ass)
+        when InDpdpSec5NoticeClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedInDpdpNoticeAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundInDpdpNotice using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedInDpdpNoticeAssessment(assessment: ?ass)
+    }
+
+    rule MarkInDpdpNoticeTemporalValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        derive positive InDpdpNoticeHasTemporalBound(operation: ?op, assessment: ?ass)
+    }
+
+    rule MarkInDpdpNoticeTemporalAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        derive positive InDpdpNoticeHasTemporalBound(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectInDpdpNoticeMissingEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpNoticeHasTemporalBound(operation: ?op, assessment: ?ass)
+        naf InDpdpOperationHasDeclaredEvalTime(operation: ?op)
+        derive positive InDpdpNoticeAssessmentMissingEvalTime(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectExpiredInDpdpNoticeValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive InDpdpNoticeAssessmentExpired(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectExpiredInDpdpNoticeAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive InDpdpNoticeAssessmentExpired(operation: ?op, assessment: ?ass)
+    }
+
+    rule MarkInDpdpNoticeFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedInDpdpNoticeAssessment(assessment: ?ass)
+        naf InDpdpNoticeAssessmentMissingEvalTime(operation: ?op, assessment: ?ass)
+        naf InDpdpNoticeAssessmentExpired(operation: ?op, assessment: ?ass)
+        derive positive InDpdpNoticeHasFavorableOutcome(operation: ?op)
+    }
+
+    rule MarkInDpdpNoticeUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive InDpdpNoticeHasUnfavorableOutcome(operation: ?op)
+    }
+
+    rule MarkInDpdpNoticeInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive InDpdpNoticeHasInconclusiveOutcome(operation: ?op)
+    }
+
+    rule DeriveInDpdpSec5NoticeEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpNoticeHasFavorableOutcome(operation: ?op)
+        naf InDpdpNoticeHasUnfavorableOutcome(operation: ?op)
+        naf InDpdpNoticeHasInconclusiveOutcome(operation: ?op)
+        derive positive InDpdpSec5NoticeEstablished(operation: ?op)
+    }
+
+    // 2. Consent Manager & Sec. 5 Notice violations per basis
+    relation InDpdpConsentUsesUnregisteredManager {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        premise_origin : $consequence_only
+    }
+
+    rule DetectInDpdpConsentUsesUnregisteredManager using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpConsentRoutedViaManager(consent: ?c, manager: ?mgr)
+        naf InDpdpRegisteredConsentManager(manager: ?mgr)
+        derive positive InDpdpConsentUsesUnregisteredManager(consent: ?c)
+    }
+
+    rule DetectInDpdpUnregisteredManager using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?s, basis: ?b, purpose: ?p, granted_at: ?gt
+        )
+        when InDpdpConsentRoutedViaManager(consent: ?c, manager: ?mgr)
+        naf InDpdpRegisteredConsentManager(manager: ?mgr)
+        derive positive InDpdpUnregisteredManagerViolation(operation: ?op, basis: ?b)
+    }
+
+    rule DetectInDpdpSec5NoticeMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b
+        )
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::ind::dpdp::sources::InDpdpConsentKindTag(kind: ?k)
+        naf InDpdpSec5NoticeEstablished(operation: ?op)
+        derive positive InDpdpSec5NoticeMissingForBasis(operation: ?op, basis: ?b)
+    }
+
+    // 3. Sec. 7(a) Voluntary Objection
+    rule DetectInDpdpSec7aObjection using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k
+        )
+        when forma::privacy::ind::dpdp::sources::InDpdpSec7aVoluntaryKindTag(kind: ?k)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when InDpdpSec7aSubjectObjected(subject: ?subj, operation: ?op)
+        derive positive InDpdpSec7aObjectionViolation(operation: ?op, basis: ?b)
+    }
+
+    // 4. Sec. 9 Children (< 18) VPC & Unconditional Prohibitions
+    rule MarkInDpdpHasChildSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?child)
+        when InDpdpProtectedChildSubject(subject: ?child)
+        derive positive InDpdpOperationHasChildSubject(operation: ?op)
+    }
+
+    rule SatisfyInDpdpChildVpc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpProtectedChildSubject(subject: ?child)
+        when InDpdpVpcRecorded(
+            operation: ?op, child_subject: ?child, guardian: ?g,
+            representation_authority: ?ra, consent: ?c, recorded_at: ?gt
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?child, representation_authority: ?ra
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?child, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf InDpdpConsentUsesUnregisteredManager(consent: ?c)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?child, operation: ?op, evaluated_at: ?et
+        )
+        derive positive InDpdpChildVpcSatisfied(operation: ?op, child_subject: ?child)
+    }
+
+    rule DetectInDpdpMissingVpc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?child)
+        when InDpdpProtectedChildSubject(subject: ?child)
+        naf InDpdpChildVpcSatisfied(operation: ?op, child_subject: ?child)
+        naf InDpdpSec9_4CentralGovtExemption(operation: ?op)
+        derive positive InDpdpOperationMissingVpcViolation(operation: ?op)
+    }
+
+    rule DetectInDpdpProhibitedChildTracking using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpOperationHasChildSubject(operation: ?op)
+        when InDpdpChildBehavioralTracking(operation: ?op)
+        naf InDpdpSec9_4CentralGovtExemption(operation: ?op)
+        derive positive InDpdpSec9ProhibitedChildActivity(operation: ?op)
+    }
+
+    rule DetectInDpdpProhibitedChildAds using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpOperationHasChildSubject(operation: ?op)
+        when InDpdpChildTargetedAdvertising(operation: ?op)
+        naf InDpdpSec9_4CentralGovtExemption(operation: ?op)
+        derive positive InDpdpSec9ProhibitedChildActivity(operation: ?op)
+    }
+
+    rule DetectInDpdpProhibitedChildDetrimental using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpOperationHasChildSubject(operation: ?op)
+        when InDpdpChildDetrimentalProcessing(operation: ?op)
+        naf InDpdpSec9_4CentralGovtExemption(operation: ?op)
+        derive positive InDpdpSec9ProhibitedChildActivity(operation: ?op)
+    }
+
+    // 5. Lawful Basis & Unified Admissibility
+    rule DeriveInDpdpSec6ConsentEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b
+        )
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::ind::dpdp::sources::InDpdpConsentKindTag(kind: ?k)
+        when InDpdpSec5NoticeEstablished(operation: ?op)
+        naf InDpdpUnregisteredManagerViolation(operation: ?op, basis: ?b)
+        naf InDpdpConsentUsesUnregisteredManager(consent: ?c)
+        derive positive InDpdpLawfulBasisEstablished(operation: ?op, fiduciary: ?ctrl, basis: ?b)
+    }
+
+    rule DeriveInDpdpSec7LegitimateUseEstablished using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k
+        )
+        when forma::privacy::ind::dpdp::sources::InDpdpAllowedBasisKind(kind: ?k)
+        naf forma::privacy::ind::dpdp::sources::InDpdpConsentKindTag(kind: ?k)
+        naf InDpdpSec7aObjectionViolation(operation: ?op, basis: ?b)
+        derive positive InDpdpLawfulBasisEstablished(operation: ?op, fiduciary: ?ctrl, basis: ?b)
+    }
+
+    rule DeriveInDpdpOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpLawfulBasisEstablished(operation: ?op, fiduciary: ?fid, basis: ?b)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsInDpdp(regime: ?mreg)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf InDpdpOperationMissingVpcViolation(operation: ?op)
+        naf InDpdpSec9ProhibitedChildActivity(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::NormativeProhibitionAppliesForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        naf forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        naf forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        naf forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive InDpdpOperationAdmissible(operation: ?op, fiduciary: ?fid, basis: ?b)
+    }
+
+    relation GateTagIsInDpdpNotice {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_in_dpdp_notice : GateTagIsInDpdpNotice(
+        gate_tag: $GateInDpdpNotice
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkInDpdpNoticeAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSec5NoticeClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsInDpdpNotice(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 Policies & Gates
+    policy InDpdpLawfulBasisPolicy using InDpdpGovernanceContext {
+        clause allow {
+            where $in_dpdp_basis
+            note: "DPDP Act requires Sec. 6 Consent (with Sec. 5 Notice and registered Consent Manager) or enumerated Sec. 7 Certain Legitimate Use"
+        }
+    }
+
+    policy InDpdpOperationAdmissiblePolicy using InDpdpGovernanceContext {
+        clause allow {
+            where $in_dpdp_admissible
+            note: "DPDP operation admissibility enforces Sec. 5/6/7 basis, Sec. 9 (<18) VPC and tracking/ads bans, closed world, and processor governance"
+        }
+    }
+
+    infer CheckInDpdpLawfulBasis($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpLawfulBasisEstablished(operation: $op, fiduciary: ?fid, basis: ?b)
+    }
+
+    infer CheckInDpdpOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpOperationAdmissible(operation: $op, fiduciary: ?fid, basis: ?b)
+    }
+
+    infer CheckInDpdpOperationWithBasis($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpOperationAdmissible(operation: $op, fiduciary: ?fid, basis: $basis)
+    }
+
+    authorize AuthorizeInDpdpLawfulBasis($op: forma::privacy::core::foundation::ProcessingOperation) using InDpdpLawfulBasisPolicy {
+        authority : InDpdpGovernanceContext
+        in_dpdp_basis : CheckInDpdpLawfulBasis(op: $op)
+    }
+
+    authorize AuthorizeInDpdpOperation($op: forma::privacy::core::foundation::ProcessingOperation) using InDpdpOperationAdmissiblePolicy {
+        authority : InDpdpGovernanceContext
+        in_dpdp_admissible : CheckInDpdpOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeInDpdpOperationWithBasis($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using InDpdpOperationAdmissiblePolicy {
+        authority : InDpdpGovernanceContext
+        in_dpdp_admissible : CheckInDpdpOperationWithBasis(op: $op, basis: $basis)
+    }
+
+    export {
+        InDpdpGovernanceContext,
+        InDpdpConsentManager,
+        InDpdpSec5NoticeClaimed,
+        AmbiguousReusedInDpdpNoticeAssessment,
+        InDpdpNoticeHasTemporalBound,
+        InDpdpOperationHasDeclaredEvalTime,
+        InDpdpNoticeAssessmentExpired,
+        InDpdpNoticeAssessmentMissingEvalTime,
+        InDpdpNoticeHasFavorableOutcome,
+        InDpdpNoticeHasUnfavorableOutcome,
+        InDpdpNoticeHasInconclusiveOutcome,
+        InDpdpSec5NoticeEstablished,
+        InDpdpSec5NoticeMissingForBasis,
+        InDpdpConsentRoutedViaManager,
+        InDpdpRegisteredConsentManager,
+        InDpdpConsentUsesUnregisteredManager,
+        InDpdpUnregisteredManagerViolation,
+        InDpdpSec7aSubjectObjected,
+        InDpdpSec7aObjectionViolation,
+        InDpdpProtectedChildSubject,
+        InDpdpVpcRecorded,
+        InDpdpChildBehavioralTracking,
+        InDpdpChildTargetedAdvertising,
+        InDpdpChildDetrimentalProcessing,
+        InDpdpSec9_4CentralGovtExemption,
+        InDpdpChildVpcSatisfied,
+        InDpdpOperationHasChildSubject,
+        InDpdpOperationMissingVpcViolation,
+        InDpdpSec9ProhibitedChildActivity,
+        InDpdpLawfulBasisEstablished,
+        InDpdpOperationAdmissible,
+        ProjectInDpdpDeclaredEvalTime,
+        DetectReusedInDpdpNotice,
+        DetectMismatchedBoundInDpdpNotice,
+        MarkInDpdpNoticeTemporalValidity,
+        MarkInDpdpNoticeTemporalAuthTerm,
+        DetectInDpdpNoticeMissingEvalTime,
+        DetectExpiredInDpdpNoticeValidity,
+        DetectExpiredInDpdpNoticeAuthTerm,
+        MarkInDpdpNoticeFavorable,
+        MarkInDpdpNoticeUnfavorable,
+        MarkInDpdpNoticeInconclusive,
+        DeriveInDpdpSec5NoticeEstablished,
+        DetectInDpdpConsentUsesUnregisteredManager,
+        DetectInDpdpUnregisteredManager,
+        DetectInDpdpSec5NoticeMissing,
+        DetectInDpdpSec7aObjection,
+        MarkInDpdpHasChildSubject,
+        SatisfyInDpdpChildVpc,
+        DetectInDpdpMissingVpc,
+        DetectInDpdpProhibitedChildTracking,
+        DetectInDpdpProhibitedChildAds,
+        DetectInDpdpProhibitedChildDetrimental,
+        DeriveInDpdpSec6ConsentEstablished,
+        DeriveInDpdpSec7LegitimateUseEstablished,
+        DeriveInDpdpOperationAdmissible,
+        GateTagIsInDpdpNotice,
+        MarkInDpdpNoticeAssessmentGate,
+        InDpdpLawfulBasisPolicy,
+        InDpdpOperationAdmissiblePolicy,
+        CheckInDpdpLawfulBasis,
+        CheckInDpdpOperationAdmissible,
+        CheckInDpdpOperationWithBasis,
+        AuthorizeInDpdpLawfulBasis,
+        AuthorizeInDpdpOperation,
+        AuthorizeInDpdpOperationWithBasis
+    }
+}

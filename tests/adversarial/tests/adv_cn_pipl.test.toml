@@ -1,0 +1,407 @@
+format = 1
+name = "adv_cn_pipl"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_cn_pipl"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# 1. Art. 13 lawful bases (no Legitimate Interest)
+[[case]]
+name = "pipl_legitimate_interest_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_art13_1_consent_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_consent_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_art13_2_contract_hr_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_contract_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+# 2. Arts. 28-30 SPI + Separate Consent + Emergent SPI
+[[case]]
+name = "pipl_spi_bundled_consent_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_spi_bundled" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_spi_partial_separate_consent_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_spi_partial_sep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_spi_full_separate_consent_with_safeguards_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_spi_consent_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_spi_contract_without_art28_safeguards_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_spi_no_safeguards" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_spi_contract_with_art28_safeguards_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_spi_contract_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_emergent_spi_without_safeguards_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_emergent_spi" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+# 3. Art. 31 Minors < 14
+[[case]]
+name = "pipl_minor_under14_self_consent_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_minor14_self" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_minor_under14_guardian_consent_and_rules_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_minor14_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+# 4. Art. 23 Third-Party Handler Sharing Separate Consent
+[[case]]
+name = "pipl_art23_sharing_without_separate_consent_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_art23_no_sep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_art23_sharing_with_separate_consent_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_art23_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "GRANTED"
+
+# 5. Art. 21 Entrusted Party Deviation
+[[case]]
+name = "pipl_art21_entrusted_party_deviation_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_entrusted_dev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+status = "DENIED"
+
+# 6. Cap. III + CAC 2022/2023/2024/2025/2026 Cross-Border Transfers
+[[case]]
+name = "pipl_cbdf_under100k_non_sensitive_exemption_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_ex100k_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_cbdf_under100k_exemption_on_spi_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_ex100k_spi_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_ciio_scc_downgrade_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_ciio_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_important_data_security_assessment_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_important_sec_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_mid_tier_intact_scc_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_scc_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_modified_scc_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_scc_mod" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_cert_without_transfer_closure_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_cert_open" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "pipl_cert_with_transfer_closure_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_cert_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_consent_transfer_missing_art39_separate_consent_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_consent_no_a39" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+status = "DENIED"
+
+# 7. Art. 55 PIPIA, CAC 2025 Audit, Art. 47 Storage-and-Security-Only
+[[case]]
+name = "pipl_art55_spi_feeds_universal_impact_assessment_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 1500000
+args = { op = "$op_cn_spi_contract_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+[[case]]
+name = "pipl_art55_transfer_feeds_universal_impact_assessment_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 1500000
+args = { op = "$op_cn_contract_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+[[case]]
+name = "pipl_cac_2025_audit_10m_handler_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplComplianceAuditRequired"
+gas = 1500000
+args = { handler = "$cn_handler_10m" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplComplianceAuditRequired"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_cac_2025_audit_authority_request_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplComplianceAuditRequired"
+gas = 1500000
+args = { handler = "$cn_handler_ordered" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplComplianceAuditRequired"
+status = "GRANTED"
+
+[[case]]
+name = "pipl_art47_statutory_retention_restricts_to_storage_security"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::CheckPiplArt47RestrictedToStorageAndSecurityOnly"
+gas = 1500000
+args = { request = "$req_cn_ret", datum = "$d_cn_ret" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::CheckPiplArt47RestrictedToStorageAndSecurityOnly"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplArt47RestrictedToStorageAndSecurityOnly"
+exact = 1
+
+[[case]]
+name = "pipl_art47_technical_incompat_restricts_to_storage_security"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::CheckPiplArt47RestrictedToStorageAndSecurityOnly"
+gas = 1500000
+args = { request = "$req_cn_incompat", datum = "$d_cn_immut" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::CheckPiplArt47RestrictedToStorageAndSecurityOnly"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplArt47RestrictedToStorageAndSecurityOnly"
+exact = 1

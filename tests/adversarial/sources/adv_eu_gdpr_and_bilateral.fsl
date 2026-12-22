@@ -1,0 +1,223 @@
+/// Adversarial EU GDPR & Bilateral BR-EU Adequacy Suite (v0.7.0):
+/// proves universal core reuse (0 lines changed in core/ relative to v0.6.0):
+/// 1. Dual-regime evaluation over a single declared operation ($op_shared_dual) under BOTH BR LGPD and EU GDPR;
+/// 2. Art. 6(1)(f) on special-category datum without Art. 9(2) exception -> DENIED; with Art. 9(2)(h) -> GRANTED;
+/// 3. Emergent special-category sensitivity blocks Art. 6-only processing -> DENIED;
+/// 4. Art. 8 child consent without parental consent -> DENIED vs. verified parental consent -> GRANTED;
+/// 5. Art. 35(3) statutory DPIA trigger -> GdprDpiaLegallyRequired + ImpactAssessmentLegallyRequired (GRANTED);
+/// 6. Bilateral adequacy corridor: BR->EU (Res. CD/ANPD 32/2026) and EU->BR (EU Decision 2026/179) both GRANTED,
+///    while bare EU->US is DENIED, unmodified Art. 46 SCCs EU->US is GRANTED, and revoked adequacy fails closed.
+module forma::privacy::adversarial::adv_eu_gdpr_and_bilateral {
+    import std::world::party
+    import std::world::classification
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::anpd::cd_19_2024
+    import forma::privacy::br::anpd::cd_32_2026
+    import forma::privacy::eu::gdpr::sources
+    import forma::privacy::eu::gdpr::legal_bases
+    import forma::privacy::eu::gdpr::rights_transfers_dpia
+
+    assert claim eu_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim eu_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $eu_board, scope: $ScopeBasisAssessment
+    ) { by : $registry }
+    assert claim eu_auth_clos : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $eu_board, scope: $ScopeWorldClosure
+    ) { by : $registry }
+    assert claim eu_auth_sens : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $eu_board, scope: $ScopeSensitivityClassification
+    ) { by : $registry }
+    assert claim eu_auth_rep : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $eu_board, scope: $ScopeRepresentationVerification
+    ) { by : $registry }
+    assert claim eu_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $eu_board, governed_party: $eu_ctrl
+    ) { by : $registry }
+
+    assert claim eu_t0_ev : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+    assert claim eu_win_res32 : std::world::time::TemporalContains(
+        container: $interval_2026_01_27_onward, contained: $t_2026_03_01
+    ) { by : $clock }
+    assert claim eu_win_dec179 : std::world::time::TemporalContains(
+        container: $interval_eu_dec_2026_179_onward, contained: $t_2026_03_01
+    ) { by : $clock }
+
+    // 1. Shared operation evaluated under BOTH BR LGPD and EU GDPR -> GRANTED in both!
+    assert claim sh_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_shared, subject: $subj_shared) { by : $reg }
+    assert claim sh_bp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_shared, purpose: $p_shared_ops) { by : $reg }
+    assert claim sh_dcl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_shared, universe: $UniverseDatumSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim sh_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $eu_ctrl, privacy_role: $role_controller, operation: $op_shared_dual) { by : $reg }
+    assert claim sh_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_shared_dual, datum: $d_shared) { by : $reg }
+    assert claim sh_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_shared_dual, purpose: $p_shared_ops) { by : $reg }
+    assert claim sh_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_shared_dual, universe: $UniverseOperationData, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim sh_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_shared_dual, universe: $UniverseOperationSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim sh_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_shared_dual, universe: $UniverseOperationPurposes, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+
+    assert claim sh_b_br : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_shared_dual, basis: $b_shared_br, permission: $pm_sh_br) { by : $comp }
+    assert claim sh_k_br : forma::privacy::core::basis::BasisHasKind(basis: $b_shared_br, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim sh_s_br : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_shared_br, operation: $op_shared_dual, assessment: $ass_sh_br) { by : $eu_board }
+    assert claim sh_by_br : std::world::observation::AssessedBy(assessment: $ass_sh_br, assessor: $eu_board) { by : $eu_board }
+    assert claim sh_v_br : std::world::observation::AssessmentValue(assessment: $ass_sh_br, assessment_value: $AssessmentFavorable) { by : $eu_board }
+
+    assert claim sh_b_eu : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_shared_dual, basis: $b_shared_eu, permission: $pm_sh_eu) { by : $comp }
+    assert claim sh_k_eu : forma::privacy::core::basis::BasisHasKind(basis: $b_shared_eu, kind: $GdprArt6bContract) { by : $comp }
+    assert claim sh_s_eu : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_shared_eu, operation: $op_shared_dual, assessment: $ass_sh_eu) { by : $eu_board }
+    assert claim sh_by_eu : std::world::observation::AssessedBy(assessment: $ass_sh_eu, assessor: $eu_board) { by : $eu_board }
+    assert claim sh_v_eu : std::world::observation::AssessmentValue(assessment: $ass_sh_eu, assessment_value: $AssessmentFavorable) { by : $eu_board }
+
+    // 2. Special-category datum under GDPR: Art. 6(1)(f) without Art. 9(2) -> DENIED vs. Art. 6(1)(c) + Art. 9(2)(h) -> GRANTED
+    assert claim sp_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_eu_health, subject: $subj_eu_1) { by : $reg }
+    assert claim sp_bp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_eu_health, purpose: $p_eu_health) { by : $reg }
+    assert claim sp_sen : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_eu_health, category: $GdprCatHealth, scheme: $GdprSpecialCategoryScheme) { by : $reg }
+    assert claim sp_dcl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_eu_health, universe: $UniverseDatumSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+
+    // 2a. Art. 6(1)(f) without Art. 9(2)
+    assert claim a9_no_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $eu_ctrl, privacy_role: $role_controller, operation: $op_eu_no_art9) { by : $reg }
+    assert claim a9_no_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_eu_no_art9, datum: $d_eu_health) { by : $reg }
+    assert claim a9_no_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_eu_no_art9, purpose: $p_eu_health) { by : $reg }
+    assert claim a9_no_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_no_art9, universe: $UniverseOperationData, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim a9_no_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_no_art9, universe: $UniverseOperationSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim a9_no_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_no_art9, universe: $UniverseOperationPurposes, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim a9_no_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_eu_no_art9, basis: $b_a6f_no9, permission: $pm_9a) { by : $comp }
+    assert claim a9_no_k : forma::privacy::core::basis::BasisHasKind(basis: $b_a6f_no9, kind: $GdprArt6fLegitimateInterests) { by : $comp }
+    assert claim a9_no_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_a6f_no9, operation: $op_eu_no_art9, assessment: $ass_9a) { by : $eu_board }
+    assert claim a9_no_by : std::world::observation::AssessedBy(assessment: $ass_9a, assessor: $eu_board) { by : $eu_board }
+    assert claim a9_no_v : std::world::observation::AssessmentValue(assessment: $ass_9a, assessment_value: $AssessmentFavorable) { by : $eu_board }
+
+    // 2b. Art. 6(1)(c) + Art. 9(2)(h) PublicHealth -> GRANTED
+    assert claim a9_ok_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $eu_ctrl, privacy_role: $role_controller, operation: $op_eu_with_art9) { by : $reg }
+    assert claim a9_ok_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_eu_with_art9, datum: $d_eu_health) { by : $reg }
+    assert claim a9_ok_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_eu_with_art9, purpose: $p_eu_health) { by : $reg }
+    assert claim a9_ok_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_with_art9, universe: $UniverseOperationData, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim a9_ok_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_with_art9, universe: $UniverseOperationSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim a9_ok_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_with_art9, universe: $UniverseOperationPurposes, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim a9_ok_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_eu_with_art9, basis: $b_a6c_9h, permission: $pm_9b) { by : $comp }
+    assert claim a9_ok_k : forma::privacy::core::basis::BasisHasKind(basis: $b_a6c_9h, kind: $GdprArt6cLegalObligation) { by : $comp }
+    assert claim a9_ok_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_a6c_9h, operation: $op_eu_with_art9, assessment: $ass_9b) { by : $eu_board }
+    assert claim a9_ok_by : std::world::observation::AssessedBy(assessment: $ass_9b, assessor: $eu_board) { by : $eu_board }
+    assert claim a9_ok_v : std::world::observation::AssessmentValue(assessment: $ass_9b, assessment_value: $AssessmentFavorable) { by : $eu_board }
+    assert claim a9_ok_ex : forma::privacy::eu::gdpr::legal_bases::GdprArt9ExceptionClaimed(
+        operation: $op_eu_with_art9, exception_kind: $GdprArt9PublicHealth, assessment: $ass_a9_h
+    ) { by : $comp }
+    assert claim a9_ok_ex_by : std::world::observation::AssessedBy(assessment: $ass_a9_h, assessor: $eu_board) { by : $eu_board }
+    assert claim a9_ok_ex_v : std::world::observation::AssessmentValue(assessment: $ass_a9_h, assessment_value: $AssessmentFavorable) { by : $eu_board }
+
+    // 3. Emergent special-category sensitivity blocks Art. 6-only processing under GDPR
+    assert claim em_gdpr_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_eu_em_base, subject: $subj_eu_1) { by : $reg }
+    assert claim em_gdpr_bp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_eu_em_base, purpose: $p_eu_health) { by : $reg }
+    assert claim em_gdpr_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_eu_em_base, universe: $UniverseDatumSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim em_gdpr_der : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_eu_em_inf, source_datum: $d_eu_em_base) { by : $pipe }
+    assert claim em_gdpr_sen : forma::privacy::core::data::EmergentSensitivityAssessed(
+        datum: $d_eu_em_inf, category: $GdprCatGenetic, scheme: $GdprSpecialCategoryScheme, assessment: $ass_eu_em
+    ) { by : $eu_board }
+    assert claim em_gdpr_by : std::world::observation::AssessedBy(assessment: $ass_eu_em, assessor: $eu_board) { by : $eu_board }
+    assert claim em_gdpr_v : std::world::observation::AssessmentValue(assessment: $ass_eu_em, assessment_value: $AssessmentFavorable) { by : $eu_board }
+
+    assert claim em_op_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $eu_ctrl, privacy_role: $role_controller, operation: $op_eu_emergent_no9) { by : $reg }
+    assert claim em_op_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_eu_emergent_no9, datum: $d_eu_em_inf) { by : $reg }
+    assert claim em_op_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_eu_emergent_no9, purpose: $p_eu_health) { by : $reg }
+    assert claim em_op_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_emergent_no9, universe: $UniverseOperationData, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim em_op_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_emergent_no9, universe: $UniverseOperationSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim em_op_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_emergent_no9, universe: $UniverseOperationPurposes, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim em_op_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_eu_emergent_no9, basis: $b_eu_em_no9, permission: $pm_em_no9) { by : $comp }
+    assert claim em_op_k : forma::privacy::core::basis::BasisHasKind(basis: $b_eu_em_no9, kind: $GdprArt6fLegitimateInterests) { by : $comp }
+    assert claim em_op_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_eu_em_no9, operation: $op_eu_emergent_no9, assessment: $ass_em_no9) { by : $eu_board }
+    assert claim em_op_by : std::world::observation::AssessedBy(assessment: $ass_em_no9, assessor: $eu_board) { by : $eu_board }
+    assert claim em_op_v : std::world::observation::AssessmentValue(assessment: $ass_em_no9, assessment_value: $AssessmentFavorable) { by : $eu_board }
+
+    // 4. Art. 8 child consent: self-consent -> DENIED vs. verified parental consent -> GRANTED
+    assert claim ch_tag : forma::privacy::eu::gdpr::legal_bases::GdprChildDataSubject(subject: $child_eu) { by : $reg }
+    assert claim ch1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $eu_ctrl, privacy_role: $role_controller, operation: $op_eu_child_self) { by : $reg }
+    assert claim ch1_s : forma::privacy::core::roles::DataSubjectOfOperation(subject: $child_eu, operation: $op_eu_child_self) { by : $reg }
+    assert claim ch1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_eu_child_self, purpose: $p_eu_app) { by : $reg }
+    assert claim ch1_e : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_eu_child_self, evaluated_at: $t_eval) { by : $clock }
+    assert claim ch1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_child_self, universe: $UniverseOperationData, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim ch1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_child_self, universe: $UniverseOperationSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim ch1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_child_self, universe: $UniverseOperationPurposes, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim ch1_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_child_self, universe: $UniverseOperationEvalTimes, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim ch1_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_ch_self, subject: $child_eu, basis: $b_ch_self, purpose: $p_eu_app, granted_at: $t0) { by : $clog }
+    assert claim ch1_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_ch_self, operation: $op_eu_child_self) { by : $clog }
+    assert claim ch1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_ch_self, kind: $GdprArt6aConsent) { by : $clog }
+
+    assert claim ch2_rep : forma::privacy::core::roles::LegalRepresentativeOfSubject(representative: $parent_eu, subject: $child_eu, representation_authority: $ra_eu) { by : $reg }
+    assert claim ch2_rver : forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: $ra_eu, assessment: $ass_rep_eu) { by : $eu_board }
+    assert claim ch2_rby : std::world::observation::AssessedBy(assessment: $ass_rep_eu, assessor: $eu_board) { by : $eu_board }
+    assert claim ch2_rv : std::world::observation::AssessmentValue(assessment: $ass_rep_eu, assessment_value: $AssessmentFavorable) { by : $eu_board }
+    assert claim ch2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $eu_ctrl, privacy_role: $role_controller, operation: $op_eu_child_parent) { by : $reg }
+    assert claim ch2_s : forma::privacy::core::roles::DataSubjectOfOperation(subject: $child_eu, operation: $op_eu_child_parent) { by : $reg }
+    assert claim ch2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_eu_child_parent, purpose: $p_eu_app) { by : $reg }
+    assert claim ch2_e : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_eu_child_parent, evaluated_at: $t_eval) { by : $clock }
+    assert claim ch2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_child_parent, universe: $UniverseOperationData, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim ch2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_child_parent, universe: $UniverseOperationSubjects, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim ch2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_child_parent, universe: $UniverseOperationPurposes, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim ch2_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_eu_child_parent, universe: $UniverseOperationEvalTimes, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim ch2_g : forma::privacy::core::basis::ConsentGrantedByRepresentative(
+        consent: $c_ch_par, grantor: $parent_eu, subject: $child_eu, representation_authority: $ra_eu, basis: $b_ch_par, purpose: $p_eu_app, granted_at: $t0
+    ) { by : $clog }
+    assert claim ch2_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_ch_par, operation: $op_eu_child_parent) { by : $clog }
+    assert claim ch2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_ch_par, kind: $GdprArt6aConsent) { by : $clog }
+    assert claim ch2_pr : forma::privacy::eu::gdpr::legal_bases::GdprParentalConsentRecorded(
+        operation: $op_eu_child_parent, child_subject: $child_eu, guardian: $parent_eu, representation_authority: $ra_eu, consent: $c_ch_par, recorded_at: $t0
+    ) { by : $clog }
+
+    // 5. Art. 35(3) mandatory DPIA -> GdprDpiaLegallyRequired + ImpactAssessmentLegallyRequired
+    assert claim dpia_trig : forma::privacy::eu::gdpr::rights_transfers_dpia::GdprArt35StatutoryTriggerPresent(
+        operation: $op_shared_dual, factor: $GdprArt35_3a_SystematicProfiling
+    ) { by : $comp }
+    assert claim dpia_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $op_shared_dual, assessment: $ass_dpia_ia) { by : $comp }
+    assert claim dpia_iaby : std::world::observation::AssessedBy(assessment: $ass_dpia_ia, assessor: $eu_board) { by : $eu_board }
+    assert claim dpia_iav : std::world::observation::AssessmentValue(assessment: $ass_dpia_ia, assessment_value: $AssessmentFavorable) { by : $eu_board }
+
+    // 6. Bilateral adequacy corridor:
+    //    6a. BR -> EU under Res. CD/ANPD 32/2026 -> GRANTED
+    assert claim tr_br_eu_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_br_to_eu, operation: $op_shared_dual) { by : $reg }
+    assert claim tr_br_eu_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_br_to_eu, occurred_at: $t_2026_03_01) { by : $reg }
+    assert claim tr_br_eu_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_br_to_eu, universe: $UniverseTransferConditions, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim tr_br_eu_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_br_to_eu, jurisdiction: $JurisdictionEU) { by : $reg }
+
+    //    6b. EU -> BR under Commission Implementing Decision (EU) 2026/179 -> GRANTED
+    assert claim tr_eu_br_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_eu_to_br, operation: $op_shared_dual) { by : $reg }
+    assert claim tr_eu_br_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_eu_to_br, occurred_at: $t_2026_03_01) { by : $reg }
+    assert claim tr_eu_br_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_eu_to_br, universe: $UniverseTransferConditions, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim tr_eu_br_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_eu_to_br, jurisdiction: $JurisdictionBR) { by : $reg }
+
+    //    6c. EU -> US bare -> DENIED; EU -> US with Art. 46 SCCs -> GRANTED
+    assert claim tr_eu_us_bare_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_eu_to_us_bare, operation: $op_shared_dual) { by : $reg }
+    assert claim tr_eu_us_bare_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_eu_to_us_bare, occurred_at: $t_2026_03_01) { by : $reg }
+    assert claim tr_eu_us_bare_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_eu_to_us_bare, universe: $UniverseTransferConditions, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim tr_eu_us_bare_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_eu_to_us_bare, jurisdiction: $JurisdictionUS) { by : $reg }
+
+    assert claim tr_eu_us_scc_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_eu_to_us_scc, operation: $op_shared_dual) { by : $reg }
+    assert claim tr_eu_us_scc_tm : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_eu_to_us_scc, occurred_at: $t_2026_03_01) { by : $reg }
+    assert claim tr_eu_us_scc_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_eu_to_us_scc, universe: $UniverseTransferConditions, authority: $eu_board, closure_basis: $cb) { by : $eu_board }
+    assert claim tr_eu_us_scc_jr : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_eu_to_us_scc, jurisdiction: $JurisdictionUS) { by : $reg }
+    assert claim tr_eu_us_scc_m : forma::privacy::eu::gdpr::rights_transfers_dpia::GdprSccAdopted(transfer: $tr_eu_to_us_scc, mechanism: $eu_scc_1) { by : $comp }
+
+    // Counterfactual suspension of EU Decision 2026/179 -> DENIED inside scenario while baseline stays GRANTED
+    scenario SimulateEuDecision2026_179Suspension($base: forma::privacy::core::disclosure::AdequacyInstrument) using forma::privacy::eu::gdpr::sources::GdprNormativeRegistry from $base {
+        mask $EuDecision2026_179Instrument under forma::privacy::eu::gdpr::sources::GdprNormativeRegistry
+        let $sim_eu_br = forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation(transfer: $tr_eu_to_br)
+        case $sim_eu_br {
+            denied => let $checked = forma::privacy::eu::gdpr::rights_transfers_dpia::CheckGdprTransferOperationAdmissible(transfer: $tr_eu_to_us_scc)
+        }
+    }
+}

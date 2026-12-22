@@ -1,0 +1,362 @@
+/// Adversarial Test 1 — 3-hop transitive taint & purpose creep under irrelevant
+/// noise facts (unrelated operation + unrelated purpose compatibility),
+/// contrasted with explicit AnonymizationDeclassified cutting taint at hop 3.
+module forma::privacy::adversarial::adv_purpose_creep_3hop {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+
+    assert claim ctrl_kind : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim adv_3hop_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim adv_3hop_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeWorldClosure
+    ) { by : $registry }
+
+    assert claim adv_3hop_auth_anon : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeAnonymization
+    ) { by : $registry }
+
+    assert claim adv_3hop_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $privacy_board,
+        governed_party: $corp_a
+    ) { by : $registry }
+
+    // Source sensitive health datum bound to $purp_billing.
+    assert claim d0_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $d0,
+        subject: $subj_ana
+    ) { by : $ehr }
+    assert claim d0_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $d0,
+        universe: $UniverseDatumSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $privacy_board }
+    assert claim d0_sens : forma::privacy::core::data::DatumSensitivityInScheme(
+        datum: $d0,
+        category: $cat_health,
+        scheme: $LgpdSensitiveCategoryScheme
+    ) { by : $ehr }
+    assert claim d0_purp : forma::privacy::core::processing::DatumBoundToPurpose(
+        datum: $d0,
+        purpose: $purp_billing
+    ) { by : $ehr }
+
+    // 3-hop un-declassified lineage: d0 -> d1 -> d2 -> d3.
+    assert claim hop1 : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $d1,
+        source_datum: $d0
+    ) { by : $etl }
+    assert claim hop2 : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $d2,
+        source_datum: $d1
+    ) { by : $etl }
+    assert claim hop3 : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $d3,
+        source_datum: $d2
+    ) { by : $etl }
+
+    assert claim ads_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $corp_a,
+        privacy_role: $role_controller,
+        operation: $op_ads_3hop
+    ) { by : $registry }
+    assert claim ads_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_ads_3hop,
+        purpose: $purp_ads
+    ) { by : $registry }
+    assert claim ads_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_ads_3hop,
+        datum: $d3
+    ) { by : $registry }
+    assert claim ads_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_ads_3hop,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_data
+    ) { by : $privacy_board }
+    assert claim ads_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_ads_3hop,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_subj
+    ) { by : $privacy_board }
+    assert claim ads_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_ads_3hop,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_purp
+    ) { by : $privacy_board }
+    assert claim ads_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_ads_3hop,
+        basis: $basis_ads_li,
+        permission: $perm_ads_li
+    ) { by : $compliance }
+    assert claim ads_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_ads_li,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim ads_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_ads_li,
+        operation: $op_ads_3hop,
+        assessment: $ass_ads_li
+    ) { by : $privacy_board }
+    assert claim ads_by : std::world::observation::AssessedBy(
+        assessment: $ass_ads_li,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim ads_val : std::world::observation::AssessmentValue(
+        assessment: $ass_ads_li,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    // 3-hop sibling explicitly declassified at hop 3 with admitted favorable assessment: d0 -> d1_b -> d2_b -> d3_anon.
+    assert claim hop1b : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $d1_b,
+        source_datum: $d0
+    ) { by : $etl }
+    assert claim hop2b : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $d2_b,
+        source_datum: $d1_b
+    ) { by : $etl }
+    assert claim hop3b : forma::privacy::core::data::DerivedFromDatum(
+        derived_datum: $d3_anon,
+        source_datum: $d2_b
+    ) { by : $etl }
+    assert claim declass3 : forma::privacy::core::data::AnonymizationDeclassified(
+        datum: $d3_anon,
+        assessment: $anon_eval_3hop,
+        basis: $anon_basis_k10
+    ) { by : $privacy_board }
+    assert claim declass3_by : std::world::observation::AssessedBy(
+        assessment: $anon_eval_3hop,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim declass3_val : std::world::observation::AssessmentValue(
+        assessment: $anon_eval_3hop,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    assert claim anon_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $corp_a,
+        privacy_role: $role_controller,
+        operation: $op_metrics_anon
+    ) { by : $registry }
+    assert claim anon_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_metrics_anon,
+        purpose: $purp_metrics
+    ) { by : $registry }
+    assert claim anon_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_metrics_anon,
+        datum: $d3_anon
+    ) { by : $registry }
+    assert claim anon_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_metrics_anon,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_data
+    ) { by : $privacy_board }
+    assert claim anon_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_metrics_anon,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_subj
+    ) { by : $privacy_board }
+    assert claim anon_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_metrics_anon,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_purp
+    ) { by : $privacy_board }
+    assert claim anon_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_metrics_anon,
+        basis: $basis_anon_li,
+        permission: $perm_anon_li
+    ) { by : $compliance }
+    assert claim anon_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_anon_li,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim anon_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_anon_li,
+        operation: $op_metrics_anon,
+        assessment: $ass_anon_li
+    ) { by : $privacy_board }
+    assert claim anon_by : std::world::observation::AssessedBy(
+        assessment: $ass_anon_li,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim anon_val : std::world::observation::AssessmentValue(
+        assessment: $ass_anon_li,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    // Irrelevant noise facts (testing irrelevant-fact invariance):
+    assert claim decoy_compat : forma::privacy::core::processing::PurposeCompatibleWith(
+        target_purpose: $purp_audit,
+        original_purpose: $purp_billing,
+        assessment: $compat_audit_ok
+    ) { by : $compliance }
+    assert claim noise_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_noise_email,
+        subject: $subj_noise
+    ) { by : $registry }
+    assert claim noise_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_noise_email,
+        universe: $UniverseDatumSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $privacy_board }
+    assert claim noise_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $corp_a,
+        privacy_role: $role_controller,
+        operation: $op_noise
+    ) { by : $registry }
+    assert claim noise_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_noise,
+        purpose: $purp_billing
+    ) { by : $registry }
+    assert claim noise_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_noise,
+        datum: $datum_noise_email
+    ) { by : $registry }
+    assert claim noise_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_noise,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_data
+    ) { by : $privacy_board }
+    assert claim noise_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_noise,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_subj
+    ) { by : $privacy_board }
+    assert claim noise_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_noise,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_3hop_purp
+    ) { by : $privacy_board }
+    assert claim noise_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_noise,
+        basis: $basis_noise_li,
+        permission: $perm_noise_li
+    ) { by : $compliance }
+    assert claim noise_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_noise_li,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim noise_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_noise_li,
+        operation: $op_noise,
+        assessment: $ass_noise_li
+    ) { by : $privacy_board }
+    assert claim noise_by : std::world::observation::AssessedBy(
+        assessment: $ass_noise_li,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim noise_val : std::world::observation::AssessmentValue(
+        assessment: $ass_noise_li,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    // Goals: op_ads_3hop
+    infer Creep3HopLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_ads_3hop",
+            controller: "corp_a",
+            basis: ?b
+        )
+    }
+    infer Creep3HopSensViolation() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationHasSensitiveViolation(
+            operation: "op_ads_3hop"
+        )
+    }
+    infer Creep3HopViolation() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::PurposeCreepViolation(
+            operation: "op_ads_3hop",
+            datum: ?d,
+            bound_purpose: ?bp
+        )
+    }
+    infer Creep3HopAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_ads_3hop",
+            controller: "corp_a",
+            basis: ?b
+        )
+    }
+
+    // Goals: op_metrics_anon
+    infer Anon3HopLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_metrics_anon",
+            controller: "corp_a",
+            basis: ?b
+        )
+    }
+    infer Anon3HopCreep() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::PurposeCreepViolation(
+            operation: "op_metrics_anon",
+            datum: ?d,
+            bound_purpose: ?bp
+        )
+    }
+    infer Anon3HopAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_metrics_anon",
+            controller: "corp_a",
+            basis: ?b
+        )
+    }
+
+    // Noise op goals
+    infer NoiseOpLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_noise",
+            controller: "corp_a",
+            basis: ?b
+        )
+    }
+    infer NoiseOpAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_noise",
+            controller: "corp_a",
+            basis: ?b
+        )
+    }
+    authorize AuthorizeCreep3Hop($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeDeclassified3Hop($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeNoiseOp($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+}

@@ -1,0 +1,690 @@
+/// Adversarial Audit-Closure Suite — Live regression witnesses for independent audit
+/// findings FP-BLOCKER-1 (multi-purpose operation bundling in creep and consent scope),
+/// FP-BLOCKER-2 (open-world $UniverseOperationData closure on Core and Art. 11 admissibility),
+/// FP-MAJOR-2 (BasisClaimSubstantiated bridge), and FP-MAJOR-4 (datum-linked and
+/// universal multi-minor best-interest coverage under Art. 14 + Enunciado CD/ANPD 01/2023).
+module forma::privacy::adversarial::adv_audit_closure {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::anpd::enunciado_01_2023
+
+    assert claim ac_ctrl_k : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim ac_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $audit_board, scope: $ScopeBasisAssessment
+    ) { by : $registry }
+    assert claim ac_auth_clos : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $audit_board, scope: $ScopeWorldClosure
+    ) { by : $registry }
+    assert claim ac_auth_compat : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $audit_board, scope: $ScopePurposeCompatibility
+    ) { by : $registry }
+    assert claim ac_auth_minor : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $audit_board, scope: $ScopeMinorBestInterest
+    ) { by : $registry }
+    assert claim ac_auth_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $audit_board, governed_party: $ctrl_ac
+    ) { by : $registry }
+
+    assert claim ac_ass_by : std::world::observation::AssessedBy(
+        assessment: $ass_audit_ok,
+        assessor: $audit_board
+    ) { by : $audit_board }
+
+    assert claim ac_ass_val : std::world::observation::AssessmentValue(
+        assessment: $ass_audit_ok,
+        assessment_value: $AssessmentFavorable
+    ) { by : $audit_board }
+
+    assert claim ac_t_ok : std::world::time::Before(
+        earlier: $t_grant,
+        later: $t_eval
+    ) { by : $clock }
+
+    // Common non-sensitive datum bound strictly to $p_care.
+    assert claim d_care_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $d_care,
+        subject: $subj_1
+    ) { by : $sys }
+    assert claim d_care_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $d_care, universe: $UniverseDatumSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim d_care_purp : forma::privacy::core::processing::DatumBoundToPurpose(
+        datum: $d_care,
+        purpose: $p_care
+    ) { by : $sys }
+
+    // =========================================================================
+    // FP-BLOCKER-1a: Multi-purpose operation bundling in purpose creep
+    // =========================================================================
+
+    // Bundling $p_care + $p_ads_extra on op_bundle_creep MUST trigger PurposeCreepViolation -> DENIED
+    assert claim b1a_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_bundle_creep
+    ) { by : $registry }
+    assert claim b1a_p1 : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_bundle_creep, purpose: $p_care
+    ) { by : $registry }
+    assert claim b1a_p2 : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_bundle_creep, purpose: $p_ads_extra
+    ) { by : $registry }
+    assert claim b1a_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_bundle_creep, datum: $d_care
+    ) { by : $registry }
+    assert claim b1a_cl : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_bundle_creep, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1a_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_bundle_creep, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1a_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_bundle_creep, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1a_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_bundle_creep, basis: $b_b1a, permission: $p_b1a
+    ) { by : $comp }
+    assert claim b1a_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_b1a, kind: $LgpdArt7LegitimateInterest
+    ) { by : $comp }
+    assert claim b1a_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_b1a, operation: $op_bundle_creep, assessment: $ass_audit_ok_u3
+    ) { by : $audit_board }
+
+    // Control: bundling ONLY $p_care and explicitly compatible $p_audit -> GRANTED
+    assert claim compat_audit_care : forma::privacy::core::processing::PurposeCompatibleWith(
+        target_purpose: $p_audit, original_purpose: $p_care, assessment: $ass_audit_ok_u4
+    ) { by : $audit_board }
+    assert claim b1c_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_compat_clean
+    ) { by : $registry }
+    assert claim b1c_p1 : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_compat_clean, purpose: $p_care
+    ) { by : $registry }
+    assert claim b1c_p2 : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_compat_clean, purpose: $p_audit
+    ) { by : $registry }
+    assert claim b1c_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_compat_clean, datum: $d_care
+    ) { by : $registry }
+    assert claim b1c_cl : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_compat_clean, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1c_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_compat_clean, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1c_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_compat_clean, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1c_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_compat_clean, basis: $b_b1c, permission: $p_b1c
+    ) { by : $comp }
+    assert claim b1c_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_b1c, kind: $LgpdArt7LegitimateInterest
+    ) { by : $comp }
+    assert claim b1c_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_b1c, operation: $op_compat_clean, assessment: $ass_audit_ok_u5
+    ) { by : $audit_board }
+
+    // Unpurposed processing (S-02 / FP-BLOCKER-1a) -> DENIED
+    assert claim b1u_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_unpurposed
+    ) { by : $registry }
+    assert claim b1u_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_unpurposed, datum: $d_care
+    ) { by : $registry }
+    assert claim b1u_cl : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_unpurposed, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1u_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_unpurposed, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1u_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_unpurposed, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim b1u_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_unpurposed, basis: $b_b1u, permission: $p_b1u
+    ) { by : $comp }
+    assert claim b1u_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_b1u, kind: $LgpdArt7LegitimateInterest
+    ) { by : $comp }
+    assert claim b1u_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_b1u, operation: $op_unpurposed, assessment: $ass_audit_ok_u6
+    ) { by : $audit_board }
+
+    // =========================================================================
+    // FP-BLOCKER-1b: Multi-purpose bundling on consent scope
+    // =========================================================================
+
+    // op_consent_bundle declares $p_care + $p_ads_extra, but subject consented ONLY to $p_care -> DENIED
+    assert claim cb1_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_consent_bundle
+    ) { by : $registry }
+    assert claim cb1_sa : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $subj_1, operation: $op_consent_bundle
+    ) { by : $registry }
+    assert claim cb1_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_consent_bundle, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim cb1_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_consent_bundle, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim cb1_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_consent_bundle, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim cb1_ce : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_consent_bundle, universe: $UniverseOperationEvalTimes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim cb1_ev : forma::privacy::core::processing::OperationEvaluationTime(
+        operation: $op_consent_bundle, evaluated_at: $t_eval
+    ) { by : $clock }
+    assert claim cb1_p1 : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_consent_bundle, purpose: $p_care
+    ) { by : $registry }
+    assert claim cb1_p2 : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_consent_bundle, purpose: $p_ads_extra
+    ) { by : $registry }
+    assert claim cb1_g : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $cons_cb1, subject: $subj_1, basis: $b_cb1, purpose: $p_care, granted_at: $t_grant
+    ) { by : $consent_log }
+    assert claim cb1_sc : forma::privacy::core::basis::ConsentScopedToOperation(
+        consent: $cons_cb1, operation: $op_consent_bundle
+    ) { by : $consent_log }
+    assert claim cb1_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_cb1, kind: $LgpdArt7Consent
+    ) { by : $consent_log }
+
+    // Control: both $p_care and $p_ads_extra covered under shared consent basis $b_cb2 -> GRANTED
+    assert claim cb2_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_consent_all_purp
+    ) { by : $registry }
+    assert claim cb2_sa : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $subj_1, operation: $op_consent_all_purp
+    ) { by : $registry }
+    assert claim cb2_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_consent_all_purp, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim cb2_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_consent_all_purp, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim cb2_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_consent_all_purp, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim cb2_ce : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_consent_all_purp, universe: $UniverseOperationEvalTimes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim cb2_ev : forma::privacy::core::processing::OperationEvaluationTime(
+        operation: $op_consent_all_purp, evaluated_at: $t_eval
+    ) { by : $clock }
+    assert claim cb2_p1 : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_consent_all_purp, purpose: $p_care
+    ) { by : $registry }
+    assert claim cb2_p2 : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_consent_all_purp, purpose: $p_ads_extra
+    ) { by : $registry }
+    assert claim cb2_g1 : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $cons_cb2_a, subject: $subj_1, basis: $b_cb2, purpose: $p_care, granted_at: $t_grant
+    ) { by : $consent_log }
+    assert claim cb2_g2 : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $cons_cb2_b, subject: $subj_1, basis: $b_cb2, purpose: $p_ads_extra, granted_at: $t_grant
+    ) { by : $consent_log }
+    assert claim cb2_sc1 : forma::privacy::core::basis::ConsentScopedToOperation(
+        consent: $cons_cb2_a, operation: $op_consent_all_purp
+    ) { by : $consent_log }
+    assert claim cb2_sc2 : forma::privacy::core::basis::ConsentScopedToOperation(
+        consent: $cons_cb2_b, operation: $op_consent_all_purp
+    ) { by : $consent_log }
+    assert claim cb2_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_cb2, kind: $LgpdArt7Consent
+    ) { by : $consent_log }
+
+    // =========================================================================
+    // FP-BLOCKER-2: Open-world refusal on CoreOperationAdmissible and Art. 11
+    // =========================================================================
+
+    // FP-BLOCKER-2a: CoreOperationAdmissible without $UniverseOperationData -> DENIED vs closed -> GRANTED
+    assert claim c2a_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_core_open
+    ) { by : $registry }
+    assert claim c2a_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_core_open, purpose: $p_care
+    ) { by : $registry }
+    assert claim c2a_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_core_open, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim c2a_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_core_open, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim c2a_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_core_open, basis: $b_c2a, permission: $p_c2a
+    ) { by : $comp }
+    assert claim c2a_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_c2a, kind: $LgpdArt7LegitimateInterest
+    ) { by : $comp }
+    assert claim c2a_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_c2a, operation: $op_core_open, assessment: $ass_audit_ok_u7
+    ) { by : $audit_board }
+
+    assert claim c2c_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_core_closed
+    ) { by : $registry }
+    assert claim c2c_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_core_closed, purpose: $p_care
+    ) { by : $registry }
+    assert claim c2c_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_core_closed, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim c2c_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_core_closed, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim c2c_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_core_closed, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim c2c_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_core_closed, basis: $b_c2c, permission: $p_c2c
+    ) { by : $comp }
+    assert claim c2c_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_c2c, kind: $LgpdArt7LegitimateInterest
+    ) { by : $comp }
+    assert claim c2c_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_c2c, operation: $op_core_closed, assessment: $ass_audit_ok_u8
+    ) { by : $audit_board }
+
+    // FP-BLOCKER-2b: Art. 11 LgpdOperationAdmissible without $UniverseOperationData -> DENIED vs closed -> GRANTED
+    assert claim d_sens_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $d_sens_health, subject: $subj_1
+    ) { by : $sys }
+    assert claim d_sens_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $d_sens_health, universe: $UniverseDatumSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim d_sens_cat : forma::privacy::core::data::DatumSensitivityInScheme(
+        datum: $d_sens_health, category: $cat_health, scheme: $LgpdSensitiveCategoryScheme
+    ) { by : $sys }
+
+    assert claim a11o_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_art11_open
+    ) { by : $registry }
+    assert claim a11o_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_art11_open, purpose: $p_care
+    ) { by : $registry }
+    assert claim a11o_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_art11_open, datum: $d_sens_health
+    ) { by : $registry }
+    assert claim a11o_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_art11_open, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim a11o_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_art11_open, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim a11o_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_art11_open, basis: $b_a11o, permission: $p_a11o
+    ) { by : $comp }
+    assert claim a11o_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_a11o, kind: $LgpdArt11HealthProtection
+    ) { by : $comp }
+    assert claim a11o_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_a11o, operation: $op_art11_open, assessment: $ass_audit_ok_u9
+    ) { by : $audit_board }
+
+    assert claim a11c_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_art11_closed
+    ) { by : $registry }
+    assert claim a11c_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_art11_closed, purpose: $p_care
+    ) { by : $registry }
+    assert claim a11c_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_art11_closed, datum: $d_sens_health
+    ) { by : $registry }
+    assert claim a11c_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_art11_closed, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim a11c_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_art11_closed, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim a11c_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_art11_closed, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim a11c_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_art11_closed, basis: $b_a11c, permission: $p_a11c
+    ) { by : $comp }
+    assert claim a11c_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_a11c, kind: $LgpdArt11HealthProtection
+    ) { by : $comp }
+    assert claim a11c_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_a11c, operation: $op_art11_closed, assessment: $ass_audit_ok_u10
+    ) { by : $audit_board }
+
+    // =========================================================================
+    // FP-MAJOR-2: Bridge BasisClaimSubstantiated -> AdmittedBasisAssessment -> GRANTED
+    // =========================================================================
+    assert claim br_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_bridge
+    ) { by : $registry }
+    assert claim br_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_bridge, purpose: $p_care
+    ) { by : $registry }
+    assert claim br_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_bridge, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim br_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_bridge, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim br_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_bridge, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim br_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_bridge, basis: $b_bridge, permission: $p_bridge
+    ) { by : $comp }
+    assert claim br_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_bridge, kind: $LgpdArt7LegalObligation
+    ) { by : $comp }
+    assert claim br_subst : forma::privacy::core::foundation::BasisClaimSubstantiated(
+        operation: $op_bridge, basis: $b_bridge, assessment: $ass_audit_ok_u11
+    ) { by : $audit_board }
+
+    // =========================================================================
+    // FP-MAJOR-4: Datum-linked minors & Universal multi-minor best-interest coverage
+    // =========================================================================
+    assert claim min_eva : forma::privacy::br::lgpd::minors_rights_transfers::MinorDataSubject(
+        subject: $minor_eva
+    ) { by : $registry }
+    assert claim min_teo : forma::privacy::br::lgpd::minors_rights_transfers::MinorDataSubject(
+        subject: $minor_teo
+    ) { by : $registry }
+    assert claim d_eva_rel : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $d_eva, subject: $minor_eva
+    ) { by : $sys }
+    assert claim d_eva_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $d_eva, universe: $UniverseDatumSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+
+    // 4a: Datum-linked minor WITHOUT MinorBestInterestAssessed -> DENIED
+    assert claim m4a_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_datum_minor_nobi
+    ) { by : $registry }
+    assert claim m4a_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_datum_minor_nobi, purpose: $p_care
+    ) { by : $registry }
+    assert claim m4a_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_datum_minor_nobi, datum: $d_eva
+    ) { by : $registry }
+    assert claim m4a_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_datum_minor_nobi, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4a_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_datum_minor_nobi, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4a_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_datum_minor_nobi, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4a_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_datum_minor_nobi, basis: $b_m4a, permission: $p_m4a
+    ) { by : $comp }
+    assert claim m4a_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_m4a, kind: $LgpdArt7LegalObligation
+    ) { by : $comp }
+    assert claim m4a_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_m4a, operation: $op_datum_minor_nobi, assessment: $ass_audit_ok_u12
+    ) { by : $audit_board }
+
+    // 4a control: Datum-linked minor WITH admitted MinorBestInterestAssessed + closures -> GRANTED
+    assert claim m4b_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_datum_minor_ok
+    ) { by : $registry }
+    assert claim m4b_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_datum_minor_ok, purpose: $p_care
+    ) { by : $registry }
+    assert claim m4b_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_datum_minor_ok, datum: $d_eva
+    ) { by : $registry }
+    assert claim m4b_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_datum_minor_ok, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4b_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_datum_minor_ok, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4b_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_datum_minor_ok, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4b_bi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_datum_minor_ok, subject: $minor_eva, assessment: $ass_audit_ok_u13
+    ) { by : $audit_board }
+    assert claim m4b_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_datum_minor_ok, basis: $b_m4b, permission: $p_m4b
+    ) { by : $comp }
+    assert claim m4b_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_m4b, kind: $LgpdArt7LegalObligation
+    ) { by : $comp }
+    assert claim m4b_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_m4b, operation: $op_datum_minor_ok, assessment: $ass_audit_ok_u14
+    ) { by : $audit_board }
+
+    // 4b: Two minors ($minor_eva + $minor_teo), ONLY $minor_eva assessed -> DENIED
+    assert claim m4p_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_two_minors_partial
+    ) { by : $registry }
+    assert claim m4p_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_two_minors_partial, purpose: $p_care
+    ) { by : $registry }
+    assert claim m4p_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_two_minors_partial, datum: $d_eva
+    ) { by : $registry }
+    assert claim m4p_s2 : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $minor_teo, operation: $op_two_minors_partial
+    ) { by : $registry }
+    assert claim m4p_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_two_minors_partial, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4p_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_two_minors_partial, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4p_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_two_minors_partial, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4p_bi1 : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_two_minors_partial, subject: $minor_eva, assessment: $ass_audit_ok_u15
+    ) { by : $audit_board }
+    assert claim m4p_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_two_minors_partial, basis: $b_m4p, permission: $p_m4p
+    ) { by : $comp }
+    assert claim m4p_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_m4p, kind: $LgpdArt7LegalObligation
+    ) { by : $comp }
+    assert claim m4p_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_m4p, operation: $op_two_minors_partial, assessment: $ass_audit_ok_u16
+    ) { by : $audit_board }
+
+    // 4b control: Both $minor_eva and $minor_teo assessed + closures -> GRANTED
+    assert claim m4all_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $ctrl_ac, privacy_role: $role_controller, operation: $op_two_minors_both
+    ) { by : $registry }
+    assert claim m4all_pu : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_two_minors_both, purpose: $p_care
+    ) { by : $registry }
+    assert claim m4all_pr : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_two_minors_both, datum: $d_eva
+    ) { by : $registry }
+    assert claim m4all_s2 : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $minor_teo, operation: $op_two_minors_both
+    ) { by : $registry }
+    assert claim m4all_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_two_minors_both, universe: $UniverseOperationData, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4all_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_two_minors_both, universe: $UniverseOperationSubjects, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4all_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_two_minors_both, universe: $UniverseOperationPurposes, authority: $audit_board, closure_basis: $cb_ac
+    ) { by : $audit_board }
+    assert claim m4all_bi1 : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_two_minors_both, subject: $minor_eva, assessment: $ass_audit_ok_u17
+    ) { by : $audit_board }
+    assert claim m4all_bi2 : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_two_minors_both, subject: $minor_teo, assessment: $ass_audit_ok_u18
+    ) { by : $audit_board }
+    assert claim m4all_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_two_minors_both, basis: $b_m4all, permission: $p_m4all
+    ) { by : $comp }
+    assert claim m4all_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_m4all, kind: $LgpdArt7LegalObligation
+    ) { by : $comp }
+    assert claim m4all_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_m4all, operation: $op_two_minors_both, assessment: $ass_audit_ok_u19
+    ) { by : $audit_board }
+
+    // =========================================================================
+    // Goals & Policies
+    // =========================================================================
+
+    assert claim ass_audit_ok_u2_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u2, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u2_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u2, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u3_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u3, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u3_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u3, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u4_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u4, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u4_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u4, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u5_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u5, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u5_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u5, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u6_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u6, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u6_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u6, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u7_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u7, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u7_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u7, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u8_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u8, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u8_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u8, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u9_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u9, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u9_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u9, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u10_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u10, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u10_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u10, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u11_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u11, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u11_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u11, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u12_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u12, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u12_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u12, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u13_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u13, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u13_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u13, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u14_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u14, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u14_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u14, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u15_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u15, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u15_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u15, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u16_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u16, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u16_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u16, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u17_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u17, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u17_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u17, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u18_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u18, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u18_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u18, assessment_value: $AssessmentFavorable) { by : $audit_board }
+    assert claim ass_audit_ok_u19_by : std::world::observation::AssessedBy(assessment: $ass_audit_ok_u19, assessor: $audit_board) { by : $audit_board }
+    assert claim ass_audit_ok_u19_val : std::world::observation::AssessmentValue(assessment: $ass_audit_ok_u19, assessment_value: $AssessmentFavorable) { by : $audit_board }
+
+    infer BundleCreepViolation() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::lineage_continuity::PurposeCreepViolation(operation: "op_bundle_creep", datum: ?d, bound_purpose: ?bp)
+    }
+    infer BundleCreepAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_bundle_creep", controller: "ctrl_ac", basis: ?b)
+    }
+    infer CompatCleanAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_compat_clean", controller: "ctrl_ac", basis: ?b)
+    }
+    infer UnpurposedAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_unpurposed", controller: "ctrl_ac", basis: ?b)
+    }
+    infer ConsentBundleAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_consent_bundle", controller: "ctrl_ac", basis: ?b)
+    }
+    infer ConsentAllPurpAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_consent_all_purp", controller: "ctrl_ac", basis: ?b)
+    }
+    infer CoreOpenAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::basis_evaluation::CoreOperationAdmissible(operation: "op_core_open", controller: "ctrl_ac", basis: ?b)
+    }
+    infer CoreClosedAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::basis_evaluation::CoreOperationAdmissible(operation: "op_core_closed", controller: "ctrl_ac", basis: ?b)
+    }
+    infer Art11OpenAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_art11_open", controller: "ctrl_ac", basis: ?b)
+    }
+    infer Art11ClosedAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_art11_closed", controller: "ctrl_ac", basis: ?b)
+    }
+    infer BridgeAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(operation: "op_bridge", controller: "ctrl_ac", basis: ?b)
+    }
+    infer DatumMinorNoBiAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(operation: "op_datum_minor_nobi", minor_subject: "minor_eva", basis: ?b)
+    }
+    infer DatumMinorOkAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(operation: "op_datum_minor_ok", minor_subject: "minor_eva", basis: ?b)
+    }
+    infer TwoMinorsPartialAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(operation: "op_two_minors_partial", minor_subject: "minor_eva", basis: ?b)
+    }
+    infer TwoMinorsBothAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(operation: "op_two_minors_both", minor_subject: ?m, basis: ?b)
+    }
+    authorize AuthBundleCreep($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthCompatClean($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthUnpurposed($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthConsentBundle($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthConsentAllPurp($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthCoreOpen($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::rules::basis_evaluation::CoreOperationAdmissiblePolicy {
+        authority : forma::privacy::rules::basis_evaluation::PrivacyBasisRulesContext
+        core_operation_admissible : forma::privacy::rules::basis_evaluation::CheckCoreOperationAdmissible(op: $op)
+    }
+    authorize AuthCoreClosed($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::rules::basis_evaluation::CoreOperationAdmissiblePolicy {
+        authority : forma::privacy::rules::basis_evaluation::PrivacyBasisRulesContext
+        core_operation_admissible : forma::privacy::rules::basis_evaluation::CheckCoreOperationAdmissible(op: $op)
+    }
+    authorize AuthArt11Open($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthArt11Closed($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthBridge($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+    authorize AuthDatumMinorNoBi($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+    authorize AuthDatumMinorOk($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+    authorize AuthTwoMinorsPartial($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+    authorize AuthTwoMinorsBoth($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+}

@@ -1,0 +1,245 @@
+format = 1
+name = "adv_diagnostics_tripartition"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_diagnostics_tripartition"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "diag_all_8_declared_ops_present"
+operation = "run"
+application = "AllDeclaredOps"
+gas = 250000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllDeclaredOps"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DeclaredProcessingOperation"
+exact = 8
+
+[[case]]
+name = "diag_tripartition_admissible_count_2"
+operation = "run"
+application = "AllLgpdAdmissible"
+gas = 250000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllLgpdAdmissible"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationDiagnosedAdmissible"
+exact = 2
+
+[[case]]
+name = "diag_tripartition_impeded_count_3"
+operation = "run"
+application = "AllLgpdImpeded"
+gas = 250000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllLgpdImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationSubstantivelyImpeded"
+exact = 3
+
+[[case]]
+name = "diag_tripartition_indeterminate_count_3"
+operation = "run"
+application = "AllLgpdIndeterminate"
+gas = 250000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllLgpdIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationEpistemicallyIndeterminate"
+exact = 3
+
+[[case]]
+name = "diag_zero_overlaps_mutually_exclusive"
+operation = "run"
+application = "CheckTripartitionZeroOverlaps"
+gas = 250000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckTripartitionZeroOverlaps"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTripartitionOverlap"
+exact = 0
+
+[[case]]
+name = "diag_zero_orphans_exhaustive"
+operation = "run"
+application = "CheckTripartitionZeroOrphans"
+gas = 250000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckTripartitionZeroOrphans"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTripartitionOrphan"
+exact = 0
+
+[[case]]
+name = "diag_dual_salvage_admissible"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationAdmissibleDiag"
+gas = 250000
+args = { op = "$op_diag_dual_salvage" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationAdmissibleDiag"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationDiagnosedAdmissible"
+exact = 1
+
+[[case]]
+name = "diag_dual_salvage_bad_basis_deficiencies_surfaced"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdBasisCandidateDeficiency"
+gas = 250000
+args = { op = "$op_diag_dual_salvage", basis = "$b_bad_sec" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdBasisCandidateDeficiency"
+exact = 2
+
+[[case]]
+name = "diag_dual_salvage_good_basis_zero_deficiencies"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdBasisCandidateDeficiency"
+gas = 250000
+args = { op = "$op_diag_dual_salvage", basis = "$b_good_sec" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdBasisCandidateDeficiency"
+exact = 0
+
+[[case]]
+name = "diag_revoked_only_substantively_impeded"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationSubstantivelyImpeded"
+gas = 250000
+args = { op = "$op_diag_revoked_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "diag_refuted_lia_substantively_impeded"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationSubstantivelyImpeded"
+gas = 250000
+args = { op = "$op_diag_refuted_lia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "diag_unassessed_lia_indeterminate"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+gas = 250000
+args = { op = "$op_diag_unassessed_lia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "diag_conflicting_lia_indeterminate"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+gas = 250000
+args = { op = "$op_diag_conflicting_lia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "diag_smuggle_substantively_impeded"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationSubstantivelyImpeded"
+gas = 250000
+args = { op = "$op_diag_smuggle" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "diag_open_closure_indeterminate"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+gas = 250000
+args = { op = "$op_diag_open_closure" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationEpistemicallyIndeterminate"
+exact = 1

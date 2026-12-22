@@ -1,0 +1,432 @@
+format = 1
+name = "adv_br_eca_digital"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_br_eca_digital"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "all_11_declared_eca_ops"
+operation = "run"
+application = "AllDeclaredEcaOps"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllDeclaredEcaOps"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DeclaredProcessingOperation"
+exact = 11
+
+[[case]]
+name = "zero_overlap_zero_orphan_eca_tripartition"
+operation = "run"
+application = "CheckEcaTripartitionClean"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckEcaTripartitionClean"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "EcaTripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "EcaTripartitionOrphan"
+exact = 0
+
+# 1. Reliable doc verification + high-privacy defaults + LGPD Art. 14 -> GRANTED, resilience = 0
+[[case]]
+name = "eca_doc_ver_granted"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_age_doc_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "GRANTED"
+
+[[case]]
+name = "eca_doc_ver_not_solely_signal"
+operation = "run"
+application = "forma::privacy::br::eca_digital::resilience::CheckEcaSolelyAppStoreSignal"
+gas = 2000000
+args = { op = "$eca_op_age_doc_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalDependsSolelyOnAppStoreSignal"
+exact = 0
+
+# 2. App Store OS signal standard tier + LGPD consent -> GRANTED + both resilience warnings
+[[case]]
+name = "eca_signal_std_granted"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_signal_std_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "GRANTED"
+
+[[case]]
+name = "eca_signal_std_resilience_solely_signal"
+operation = "run"
+application = "forma::privacy::br::eca_digital::resilience::CheckEcaSolelyAppStoreSignal"
+gas = 2000000
+args = { op = "$eca_op_signal_std_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalDependsSolelyOnAppStoreSignal"
+exact = 1
+
+[[case]]
+name = "eca_signal_std_resilience_solely_lgpd_consent"
+operation = "run"
+application = "forma::privacy::br::eca_digital::resilience::CheckEcaMinorSolelyConsent"
+gas = 2000000
+args = { op = "$eca_op_signal_std_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalMinorServiceDependsSolelyOnLgpdConsent"
+exact = 1
+
+# 3. Simple self-declaration -> LGPD GRANTED, ECA DENIED + DeficiencySelfDeclKind
+[[case]]
+name = "eca_self_decl_lgpd_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$eca_op_self_decl_ban" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "eca_self_decl_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_self_decl_ban" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+[[case]]
+name = "eca_self_decl_impeded_with_deficiency"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eca_op_self_decl_ban" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "eca_self_decl_deficiency_exact"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationDeficiency"
+gas = 2000000
+args = { op = "$eca_op_self_decl_ban" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalOperationDeficiency"
+exact = 2
+
+# 4. Excessive DOB/identity exposure via App Store signal -> DENIED
+[[case]]
+name = "eca_excessive_signal_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_signal_excessive_id" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+[[case]]
+name = "eca_excessive_signal_impeded"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eca_op_signal_excessive_id" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalOperationSubstantivelyImpeded"
+exact = 1
+
+# 5. Strictly prohibited 18+ content with App Store signal ONLY -> DENIED
+[[case]]
+name = "eca_prohibited_signal_only_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_prohibited_signal_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+[[case]]
+name = "eca_prohibited_signal_only_impeded"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eca_op_prohibited_signal_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalOperationSubstantivelyImpeded"
+exact = 1
+
+# 6. Strictly prohibited 18+ content + App Store signal + Provider Own Verification -> GRANTED
+[[case]]
+name = "eca_prohibited_own_ver_granted"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_prohibited_with_own_ver" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "GRANTED"
+
+[[case]]
+name = "eca_prohibited_own_ver_not_solely_signal"
+operation = "run"
+application = "forma::privacy::br::eca_digital::resilience::CheckEcaSolelyAppStoreSignal"
+gas = 2000000
+args = { op = "$eca_op_prohibited_with_own_ver" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalDependsSolelyOnAppStoreSignal"
+exact = 0
+
+# 7. Minor-accessible service missing high-privacy defaults -> DENIED + SubstantivelyImpeded
+[[case]]
+name = "eca_missing_defaults_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_missing_defaults" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+[[case]]
+name = "eca_missing_defaults_impeded"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eca_op_missing_defaults" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalOperationSubstantivelyImpeded"
+exact = 1
+
+# 8. Pending ($AssessmentInconclusive) high-privacy defaults -> DENIED + EpistemicallyIndeterminate
+[[case]]
+name = "eca_defaults_pending_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_defaults_pending" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+[[case]]
+name = "eca_defaults_pending_indeterminate"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$eca_op_defaults_pending" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "eca_defaults_pending_not_impeded"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eca_op_defaults_pending" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalOperationSubstantivelyImpeded"
+exact = 0
+
+# 9. Profiling + targeted ads + dark patterns on minor -> LGPD GRANTED, ECA DENIED
+[[case]]
+name = "eca_exploitation_lgpd_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$eca_op_profiling_ads_ban" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "eca_exploitation_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_profiling_ads_ban" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+[[case]]
+name = "eca_exploitation_impeded"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$eca_op_profiling_ads_ban" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "EcaDigitalOperationSubstantivelyImpeded"
+exact = 1
+
+# 10. Algorithmic risk trigger -> ECA GRANTED + RiskAssessmentRequired + universal ImpactAssessmentLegallyRequired
+[[case]]
+name = "eca_algo_risk_op_granted"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_algo_risk_trigger" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "GRANTED"
+
+[[case]]
+name = "eca_algo_risk_required_granted"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalRiskAssessmentRequired"
+gas = 2000000
+args = { op = "$eca_op_algo_risk_trigger" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalRiskAssessmentRequired"
+status = "GRANTED"
+
+[[case]]
+name = "eca_algo_risk_feeds_universal_impact_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 2000000
+args = { op = "$eca_op_algo_risk_trigger" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+# 11. Adult-only passthrough -> ECA GRANTED, RiskAssessmentRequired DENIED
+[[case]]
+name = "eca_adult_passthrough_granted"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$eca_op_adult_only_passthrough" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "GRANTED"
+
+[[case]]
+name = "eca_adult_no_risk_required"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalRiskAssessmentRequired"
+gas = 2000000
+args = { op = "$eca_op_adult_only_passthrough" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalRiskAssessmentRequired"
+status = "DENIED"
+
+[[case]]
+name = "eca_adult_no_universal_impact_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 2000000
+args = { op = "$eca_op_adult_only_passthrough" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 0

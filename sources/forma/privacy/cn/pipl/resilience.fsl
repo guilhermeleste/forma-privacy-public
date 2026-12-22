@@ -1,0 +1,192 @@
+/// FormaPrivacy China PIPL static structural resilience analysis:
+/// detects single-basis Art. 13 fragility (via native ?b1 != ?b2), Art. 13(1) consent-only
+/// fragility (which cascades through Arts. 23/25/29/39 separate consent), outbound transfer
+/// dependence solely on a CAC 2024 exemption without an established Art. 38 mechanism, and
+/// single-mechanism outbound transfer fragility without a fallback path.
+module forma::privacy::cn::pipl::resilience {
+    import forma::privacy::core::foundation
+    import forma::privacy::core::disclosure
+    import forma::privacy::cn::pipl::sources
+    import forma::privacy::cn::pipl::legal_bases
+    import forma::privacy::cn::pipl::rights_transfers_pipia
+
+    content PiplResilienceContext
+
+    relation PiplOperationHasMultipleEstablishedBases {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplOperationHasEstablishedNonConsentBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplOperationHasSingleEstablishedBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation PiplOperationDependsSolelyOnConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferEstablishedArt38Mechanism {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferHasArt38Mechanism {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferHasMultipleMechanisms {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferDependsSolelyOnExemption {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role exemption_kind: forma::privacy::cn::pipl::sources::PiplCrossBorderExemptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation PiplTransferHasSingleMechanismOnly {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    rule DerivePiplMultipleEstablishedBases using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplArt13BasisEstablished(operation: ?op, handler: ?h1, basis: ?b1)
+        when forma::privacy::cn::pipl::legal_bases::PiplArt13BasisEstablished(operation: ?op, handler: ?h2, basis: ?b2)
+        where ?b1 != ?b2
+        derive positive PiplOperationHasMultipleEstablishedBases(operation: ?op)
+    }
+
+    rule DerivePiplSingleEstablishedBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplArt13BasisEstablished(operation: ?op, handler: ?h, basis: ?b)
+        naf PiplOperationHasMultipleEstablishedBases(operation: ?op)
+        derive positive PiplOperationHasSingleEstablishedBasis(operation: ?op, basis: ?b)
+    }
+
+    rule MarkPiplHasEstablishedNonConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplArt13NonConsentBasisEstablished(operation: ?op, handler: ?h, basis: ?b)
+        derive positive PiplOperationHasEstablishedNonConsentBasis(operation: ?op)
+    }
+
+    rule DerivePiplDependsSolelyOnConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::legal_bases::PiplArt13ConsentBasisEstablished(operation: ?op, handler: ?h, basis: ?b)
+        naf PiplOperationHasEstablishedNonConsentBasis(operation: ?op)
+        derive positive PiplOperationDependsSolelyOnConsent(operation: ?op)
+    }
+
+    rule CollectPiplArt38SecAssess using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::rights_transfers_pipia::PiplArt38SecurityAssessmentEstablished(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive PiplTransferEstablishedArt38Mechanism(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule CollectPiplArt38Scc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::rights_transfers_pipia::PiplArt38StandardContractEstablished(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive PiplTransferEstablishedArt38Mechanism(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule CollectPiplArt38Cert using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::rights_transfers_pipia::PiplArt38CertificationEstablished(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive PiplTransferEstablishedArt38Mechanism(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule MarkPiplTransferHasArt38 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplTransferEstablishedArt38Mechanism(transfer: ?tr, mechanism: ?mech)
+        derive positive PiplTransferHasArt38Mechanism(transfer: ?tr)
+    }
+
+    rule DerivePiplMultipleArt38Mechanisms using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplTransferEstablishedArt38Mechanism(transfer: ?tr, mechanism: ?m1)
+        when PiplTransferEstablishedArt38Mechanism(transfer: ?tr, mechanism: ?m2)
+        where ?m1 != ?m2
+        derive positive PiplTransferHasMultipleMechanisms(transfer: ?tr)
+    }
+
+    rule DerivePiplMultipleExemptions using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::rights_transfers_pipia::PiplCrossBorderExemptionEstablished(transfer: ?tr, exemption_kind: ?ek1)
+        when forma::privacy::cn::pipl::rights_transfers_pipia::PiplCrossBorderExemptionEstablished(transfer: ?tr, exemption_kind: ?ek2)
+        where ?ek1 != ?ek2
+        derive positive PiplTransferHasMultipleMechanisms(transfer: ?tr)
+    }
+
+    rule DerivePiplMixedArt38AndExemption using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PiplTransferHasArt38Mechanism(transfer: ?tr)
+        when forma::privacy::cn::pipl::rights_transfers_pipia::PiplCrossBorderExemptionEstablished(transfer: ?tr, exemption_kind: ?ek)
+        derive positive PiplTransferHasMultipleMechanisms(transfer: ?tr)
+    }
+
+    rule DerivePiplTransferSolelyOnExemption using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::rights_transfers_pipia::PiplCrossBorderExemptionEstablished(transfer: ?tr, exemption_kind: ?ek)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        naf PiplTransferHasArt38Mechanism(transfer: ?tr)
+        derive positive PiplTransferDependsSolelyOnExemption(transfer: ?tr, exemption_kind: ?ek)
+    }
+
+    rule DerivePiplTransferSingleMechanismOnly using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::cn::pipl::rights_transfers_pipia::PiplTransferMechanismEstablished(transfer: ?tr)
+        naf PiplTransferHasMultipleMechanisms(transfer: ?tr)
+        derive positive PiplTransferHasSingleMechanismOnly(transfer: ?tr)
+    }
+
+    infer CheckPiplSingleEstablishedBasis($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplOperationHasSingleEstablishedBasis(operation: $op, basis: ?b)
+    }
+
+    infer CheckPiplDependsSolelyOnConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplOperationDependsSolelyOnConsent(operation: $op)
+    }
+
+    infer CheckPiplTransferSolelyOnExemption($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplTransferDependsSolelyOnExemption(transfer: $transfer, exemption_kind: ?ek)
+    }
+
+    infer CheckPiplTransferSingleMechanismOnly($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PiplTransferHasSingleMechanismOnly(transfer: $transfer)
+    }
+
+    export {
+        PiplResilienceContext,
+        PiplOperationHasMultipleEstablishedBases,
+        PiplOperationHasEstablishedNonConsentBasis,
+        PiplOperationHasSingleEstablishedBasis,
+        PiplOperationDependsSolelyOnConsent,
+        PiplTransferEstablishedArt38Mechanism,
+        PiplTransferHasArt38Mechanism,
+        PiplTransferHasMultipleMechanisms,
+        PiplTransferDependsSolelyOnExemption,
+        PiplTransferHasSingleMechanismOnly,
+        DerivePiplMultipleEstablishedBases,
+        DerivePiplSingleEstablishedBasis,
+        MarkPiplHasEstablishedNonConsent,
+        DerivePiplDependsSolelyOnConsent,
+        CollectPiplArt38SecAssess,
+        CollectPiplArt38Scc,
+        CollectPiplArt38Cert,
+        MarkPiplTransferHasArt38,
+        DerivePiplMultipleArt38Mechanisms,
+        DerivePiplMultipleExemptions,
+        DerivePiplMixedArt38AndExemption,
+        DerivePiplTransferSolelyOnExemption,
+        DerivePiplTransferSingleMechanismOnly,
+        CheckPiplSingleEstablishedBasis,
+        CheckPiplDependsSolelyOnConsent,
+        CheckPiplTransferSolelyOnExemption,
+        CheckPiplTransferSingleMechanismOnly
+    }
+}

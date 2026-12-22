@@ -1,0 +1,669 @@
+/// FormaPrivacy Brazil ECA Digital Operational Governance (Lei nº 15.211/2025 & Decreto nº 12.880/2026):
+///   - Directly composes on top of br::lgpd::legal_bases::LgpdOperationAdmissible (Art. 7 + Art. 14);
+///   - Age assurance banning simple self-declaration (`EcaAgeMethodSimpleSelfDeclaration`) and enforcing
+///     the Decreto nº 12.880/2026 two-tier rule (OS/app-store signals must not expose exact DOB/identity;
+///     prohibited/high-risk content additionally requires provider's own reliable age verification);
+///   - High-privacy defaults & parental safeguards for minor-accessible digital services;
+///   - Unconditional ban on behavioral profiling, targeted advertising, and manipulative dark patterns /
+///     loot boxes directed at children/adolescents (< 18);
+///   - Algorithmic child-safety risk trigger feeding universal ImpactAssessmentLegallyRequired.
+module forma::privacy::br::eca_digital::governance {
+    import std::world::party
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::eca_digital::sources
+
+    content EcaDigitalGovernanceContext
+
+    // Minor & service scope inputs
+    relation EcaDigitalMinorUnder18 {
+        role subject: std::world::party::Party
+    }
+
+    relation EcaDigitalMinorAccessibleService {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation EcaDigitalAgeGatedServiceOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation EcaDigitalStrictlyProhibitedMinorContent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    // Age assurance inputs & violations
+    relation EcaDigitalAgeAssuranceClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role method_kind: forma::privacy::br::eca_digital::sources::EcaDigitalAgeAssuranceMethodKind
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation EcaDigitalAgeSignalExposesExcessiveIdentity {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation EcaDigitalProviderOwnVerificationCompleted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    // High-privacy defaults & exploitation prohibitions
+    relation EcaDigitalHighPrivacyDefaultsClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation EcaDigitalBehavioralProfilingOfMinor {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation EcaDigitalTargetedAdsToMinor {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation EcaDigitalManipulativeDarkPatternOrLootBox {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation EcaDigitalAlgorithmicRiskTriggerPresent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    // Internal FP-R01 & status helpers
+    relation EcaDigitalOperationInvolvesMinor {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalServiceCoversMinors {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedEcaDigitalAgeAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalAgeHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation EcaDigitalAgeHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation EcaDigitalAgeHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation EcaDigitalNonSignalAgeHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedEcaDigitalOwnVerAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalOwnVerHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation EcaDigitalOwnVerHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation EcaDigitalOwnVerHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedEcaDigitalDefAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalDefHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation EcaDigitalDefHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation EcaDigitalDefHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Derived verdict relations ($consequence_only)
+    relation EcaDigitalSelfDeclarationViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalAgeSignalExcessiveDataViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalProviderOwnVerificationAdmitted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalReliableAgeClaimAdmitted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalNonSignalReliableAdmitted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalAgeAssuranceEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalMissingAgeAssuranceViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalHighPrivacyDefaultsEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalMissingPrivacyDefaultsViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalMinorExploitationViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalRiskAssessmentLegallyRequired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation EcaDigitalOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // 1. Scope projection
+    rule MarkEcaDigitalInvolvesMinor using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when EcaDigitalMinorUnder18(subject: ?subj)
+        derive positive EcaDigitalOperationInvolvesMinor(operation: ?op)
+    }
+
+    rule MarkEcaDigitalInvolvesLgpdMinor using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::br::lgpd::minors_rights_transfers::MinorDataSubject(subject: ?subj)
+        derive positive EcaDigitalOperationInvolvesMinor(operation: ?op)
+    }
+
+    rule ProjectEcaServiceMinorsFromSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalOperationInvolvesMinor(operation: ?op)
+        derive positive EcaDigitalServiceCoversMinors(operation: ?op)
+    }
+
+    rule ProjectEcaServiceMinorsFromAccessible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalMinorAccessibleService(operation: ?op)
+        derive positive EcaDigitalServiceCoversMinors(operation: ?op)
+    }
+
+    // 2. Age assurance & Decreto 12.880/2026 rules
+    rule DetectEcaSelfDeclarationBan using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op, method_kind: ?mk, assessment: ?ass)
+        when forma::privacy::br::eca_digital::sources::EcaDigitalSelfDeclarationMethodTag(method_kind: ?mk)
+        derive positive EcaDigitalSelfDeclarationViolation(operation: ?op)
+    }
+
+    rule DetectEcaExcessiveIdentitySignal using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalAgeSignalExposesExcessiveIdentity(operation: ?op)
+        derive positive EcaDigitalAgeSignalExcessiveDataViolation(operation: ?op)
+    }
+
+    rule DetectReusedEcaAgeAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op1, method_kind: ?m1, assessment: ?ass)
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op2, method_kind: ?m2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedEcaDigitalAgeAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundEcaAgeAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op, method_kind: ?mk, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedEcaDigitalAgeAssessment(assessment: ?ass)
+    }
+
+    rule MarkEcaAgeFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op, method_kind: ?mk, assessment: ?ass)
+        when forma::privacy::br::eca_digital::sources::EcaDigitalReliableAgeMethodTag(method_kind: ?mk)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedEcaDigitalAgeAssessment(assessment: ?ass)
+        derive positive EcaDigitalAgeHasFavorable(operation: ?op)
+    }
+
+    rule MarkEcaNonSignalAgeFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op, method_kind: ?mk, assessment: ?ass)
+        when forma::privacy::br::eca_digital::sources::EcaDigitalReliableAgeMethodTag(method_kind: ?mk)
+        naf forma::privacy::br::eca_digital::sources::EcaDigitalAppStoreSignalMethodTag(method_kind: ?mk)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedEcaDigitalAgeAssessment(assessment: ?ass)
+        derive positive EcaDigitalNonSignalAgeHasFavorable(operation: ?op)
+    }
+
+    rule MarkEcaAgeUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op, method_kind: ?mk, assessment: ?ass)
+        when forma::privacy::br::eca_digital::sources::EcaDigitalReliableAgeMethodTag(method_kind: ?mk)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive EcaDigitalAgeHasUnfavorable(operation: ?op)
+    }
+
+    rule MarkEcaAgeInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op, method_kind: ?mk, assessment: ?ass)
+        when forma::privacy::br::eca_digital::sources::EcaDigitalReliableAgeMethodTag(method_kind: ?mk)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive EcaDigitalAgeHasInconclusive(operation: ?op)
+    }
+
+    rule AdmitEcaReliableAgeClaim using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalAgeHasFavorable(operation: ?op)
+        naf EcaDigitalAgeHasUnfavorable(operation: ?op)
+        naf EcaDigitalAgeHasInconclusive(operation: ?op)
+        derive positive EcaDigitalReliableAgeClaimAdmitted(operation: ?op)
+    }
+
+    rule AdmitEcaNonSignalReliable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalNonSignalAgeHasFavorable(operation: ?op)
+        naf EcaDigitalAgeHasUnfavorable(operation: ?op)
+        naf EcaDigitalAgeHasInconclusive(operation: ?op)
+        derive positive EcaDigitalNonSignalReliableAdmitted(operation: ?op)
+    }
+
+    rule DetectReusedEcaOwnVerAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalProviderOwnVerificationCompleted(operation: ?op1, assessment: ?ass)
+        when EcaDigitalProviderOwnVerificationCompleted(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedEcaDigitalOwnVerAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundEcaOwnVer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalProviderOwnVerificationCompleted(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedEcaDigitalOwnVerAssessment(assessment: ?ass)
+    }
+
+    rule MarkEcaOwnVerFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalProviderOwnVerificationCompleted(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedEcaDigitalOwnVerAssessment(assessment: ?ass)
+        derive positive EcaDigitalOwnVerHasFavorable(operation: ?op)
+    }
+
+    rule MarkEcaOwnVerUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalProviderOwnVerificationCompleted(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive EcaDigitalOwnVerHasUnfavorable(operation: ?op)
+    }
+
+    rule MarkEcaOwnVerInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalProviderOwnVerificationCompleted(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive EcaDigitalOwnVerHasInconclusive(operation: ?op)
+    }
+
+    rule AdmitEcaOwnVerification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalOwnVerHasFavorable(operation: ?op)
+        naf EcaDigitalOwnVerHasUnfavorable(operation: ?op)
+        naf EcaDigitalOwnVerHasInconclusive(operation: ?op)
+        derive positive EcaDigitalProviderOwnVerificationAdmitted(operation: ?op)
+    }
+
+    rule EstablishEcaAgeAssuranceStandard using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalReliableAgeClaimAdmitted(operation: ?op)
+        naf EcaDigitalStrictlyProhibitedMinorContent(operation: ?op)
+        naf EcaDigitalSelfDeclarationViolation(operation: ?op)
+        naf EcaDigitalAgeSignalExcessiveDataViolation(operation: ?op)
+        derive positive EcaDigitalAgeAssuranceEstablished(operation: ?op)
+    }
+
+    rule EstablishEcaAgeAssuranceOwnForStandard using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalProviderOwnVerificationAdmitted(operation: ?op)
+        naf EcaDigitalSelfDeclarationViolation(operation: ?op)
+        naf EcaDigitalAgeSignalExcessiveDataViolation(operation: ?op)
+        derive positive EcaDigitalAgeAssuranceEstablished(operation: ?op)
+    }
+
+    rule EstablishEcaAgeAssuranceHighRiskNonSignal using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalNonSignalReliableAdmitted(operation: ?op)
+        naf EcaDigitalSelfDeclarationViolation(operation: ?op)
+        naf EcaDigitalAgeSignalExcessiveDataViolation(operation: ?op)
+        derive positive EcaDigitalAgeAssuranceEstablished(operation: ?op)
+    }
+
+    rule DetectEcaMissingAgeAssurance using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalAgeGatedServiceOperation(operation: ?op)
+        naf EcaDigitalAgeAssuranceEstablished(operation: ?op)
+        derive positive EcaDigitalMissingAgeAssuranceViolation(operation: ?op)
+    }
+
+    // 3. High-privacy defaults
+    rule DetectReusedEcaDefAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalHighPrivacyDefaultsClaimed(operation: ?op1, assessment: ?ass)
+        when EcaDigitalHighPrivacyDefaultsClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedEcaDigitalDefAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundEcaDef using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalHighPrivacyDefaultsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedEcaDigitalDefAssessment(assessment: ?ass)
+    }
+
+    rule MarkEcaDefFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalHighPrivacyDefaultsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedEcaDigitalDefAssessment(assessment: ?ass)
+        derive positive EcaDigitalDefHasFavorable(operation: ?op)
+    }
+
+    rule MarkEcaDefUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalHighPrivacyDefaultsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive EcaDigitalDefHasUnfavorable(operation: ?op)
+    }
+
+    rule MarkEcaDefInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when EcaDigitalHighPrivacyDefaultsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive EcaDigitalDefHasInconclusive(operation: ?op)
+    }
+
+    rule EstablishEcaHighPrivacyDefaults using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalServiceCoversMinors(operation: ?op)
+        when EcaDigitalDefHasFavorable(operation: ?op)
+        naf EcaDigitalDefHasUnfavorable(operation: ?op)
+        naf EcaDigitalDefHasInconclusive(operation: ?op)
+        derive positive EcaDigitalHighPrivacyDefaultsEstablished(operation: ?op)
+    }
+
+    rule DetectEcaMissingPrivacyDefaults using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalServiceCoversMinors(operation: ?op)
+        naf EcaDigitalHighPrivacyDefaultsEstablished(operation: ?op)
+        derive positive EcaDigitalMissingPrivacyDefaultsViolation(operation: ?op)
+    }
+
+    // 4. Unconditional minor exploitation prohibitions & child-safety risk trigger
+    rule DetectEcaBehavioralProfilingBan using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalServiceCoversMinors(operation: ?op)
+        when EcaDigitalBehavioralProfilingOfMinor(operation: ?op)
+        derive positive EcaDigitalMinorExploitationViolation(operation: ?op)
+    }
+
+    rule DetectEcaTargetedAdsBan using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalServiceCoversMinors(operation: ?op)
+        when EcaDigitalTargetedAdsToMinor(operation: ?op)
+        derive positive EcaDigitalMinorExploitationViolation(operation: ?op)
+    }
+
+    rule DetectEcaDarkPatternLootBoxBan using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalServiceCoversMinors(operation: ?op)
+        when EcaDigitalManipulativeDarkPatternOrLootBox(operation: ?op)
+        derive positive EcaDigitalMinorExploitationViolation(operation: ?op)
+    }
+
+    rule DeriveEcaRiskAssessmentRequired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalAlgorithmicRiskTriggerPresent(operation: ?op)
+        derive positive EcaDigitalRiskAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedEcaRiskAssessmentToUniversalMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalRiskAssessmentLegallyRequired(operation: ?op)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedEcaRiskAssessmentToRegimeMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalRiskAssessmentLegallyRequired(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsBrEcaDigital(regime: ?reg)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentMandateForRegime(
+            operation: ?op,
+            regime: ?reg
+        )
+    }
+
+    // 5. Unified ECA Digital Admissibility (directly extends LgpdOperationAdmissible)
+    rule DeriveEcaDigitalOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: ?op, controller: ?ctrl, basis: ?b
+        )
+        when forma::privacy::obligations::lifecycle::RegimeTagIsBrEcaDigital(regime: ?mreg)
+        naf EcaDigitalSelfDeclarationViolation(operation: ?op)
+        naf EcaDigitalAgeSignalExcessiveDataViolation(operation: ?op)
+        naf EcaDigitalMissingAgeAssuranceViolation(operation: ?op)
+        naf EcaDigitalMissingPrivacyDefaultsViolation(operation: ?op)
+        naf EcaDigitalMinorExploitationViolation(operation: ?op)
+        naf forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        naf forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive EcaDigitalOperationAdmissible(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    relation GateTagIsEcaAgeAssurance {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsEcaOwnVerification {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsEcaHighDefaults {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_eca_age : GateTagIsEcaAgeAssurance(
+        gate_tag: $GateEcaAgeAssurance
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_eca_own_verif : GateTagIsEcaOwnVerification(
+        gate_tag: $GateEcaOwnVerification
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_eca_defaults : GateTagIsEcaHighDefaults(
+        gate_tag: $GateEcaHighDefaults
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkEcaAgeAssuranceAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalAgeAssuranceClaimed(operation: ?op, method_kind: ?mk, assessment: ?ass)
+        when GateTagIsEcaAgeAssurance(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkEcaOwnVerificationAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalProviderOwnVerificationCompleted(operation: ?op, assessment: ?ass)
+        when GateTagIsEcaOwnVerification(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkEcaHighDefaultsAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when EcaDigitalHighPrivacyDefaultsClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsEcaHighDefaults(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 Policies & Gates
+    policy EcaDigitalOperationPolicy using EcaDigitalGovernanceContext {
+        clause allow {
+            where $eca_digital_admissible
+            note: "ECA Digital composes LGPD Art. 7 + Art. 14 admissibility with reliable non-self-declaration age assurance, minimal signals, high-privacy defaults, and bans on minor profiling, targeted ads, and dark patterns"
+        }
+    }
+
+    policy EcaDigitalRiskAssessmentPolicy using EcaDigitalGovernanceContext {
+        clause allow {
+            where $eca_digital_risk_required
+            note: "ECA Digital mandates child-safety algorithmic risk assessment when minor-risk algorithmic triggers hold"
+        }
+    }
+
+    infer CheckEcaDigitalOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal EcaDigitalOperationAdmissible(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    infer CheckEcaDigitalRiskAssessmentRequired($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal EcaDigitalRiskAssessmentLegallyRequired(operation: $op)
+    }
+
+    authorize AuthorizeEcaDigitalOperation($op: forma::privacy::core::foundation::ProcessingOperation) using EcaDigitalOperationPolicy {
+        authority : EcaDigitalGovernanceContext
+        eca_digital_admissible : CheckEcaDigitalOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeEcaDigitalRiskAssessmentRequired($op: forma::privacy::core::foundation::ProcessingOperation) using EcaDigitalRiskAssessmentPolicy {
+        authority : EcaDigitalGovernanceContext
+        eca_digital_risk_required : CheckEcaDigitalRiskAssessmentRequired(op: $op)
+    }
+
+    export {
+        EcaDigitalGovernanceContext,
+        EcaDigitalMinorUnder18,
+        EcaDigitalMinorAccessibleService,
+        EcaDigitalAgeGatedServiceOperation,
+        EcaDigitalStrictlyProhibitedMinorContent,
+        EcaDigitalAgeAssuranceClaimed,
+        EcaDigitalAgeSignalExposesExcessiveIdentity,
+        EcaDigitalProviderOwnVerificationCompleted,
+        EcaDigitalHighPrivacyDefaultsClaimed,
+        EcaDigitalBehavioralProfilingOfMinor,
+        EcaDigitalTargetedAdsToMinor,
+        EcaDigitalManipulativeDarkPatternOrLootBox,
+        EcaDigitalAlgorithmicRiskTriggerPresent,
+        EcaDigitalOperationInvolvesMinor,
+        EcaDigitalServiceCoversMinors,
+        AmbiguousReusedEcaDigitalAgeAssessment,
+        EcaDigitalAgeHasFavorable,
+        EcaDigitalAgeHasUnfavorable,
+        EcaDigitalAgeHasInconclusive,
+        EcaDigitalNonSignalAgeHasFavorable,
+        AmbiguousReusedEcaDigitalOwnVerAssessment,
+        EcaDigitalOwnVerHasFavorable,
+        EcaDigitalOwnVerHasUnfavorable,
+        EcaDigitalOwnVerHasInconclusive,
+        AmbiguousReusedEcaDigitalDefAssessment,
+        EcaDigitalDefHasFavorable,
+        EcaDigitalDefHasUnfavorable,
+        EcaDigitalDefHasInconclusive,
+        EcaDigitalSelfDeclarationViolation,
+        EcaDigitalAgeSignalExcessiveDataViolation,
+        EcaDigitalProviderOwnVerificationAdmitted,
+        EcaDigitalReliableAgeClaimAdmitted,
+        EcaDigitalNonSignalReliableAdmitted,
+        EcaDigitalAgeAssuranceEstablished,
+        EcaDigitalMissingAgeAssuranceViolation,
+        EcaDigitalHighPrivacyDefaultsEstablished,
+        EcaDigitalMissingPrivacyDefaultsViolation,
+        EcaDigitalMinorExploitationViolation,
+        EcaDigitalRiskAssessmentLegallyRequired,
+        EcaDigitalOperationAdmissible,
+        MarkEcaDigitalInvolvesMinor,
+        MarkEcaDigitalInvolvesLgpdMinor,
+        ProjectEcaServiceMinorsFromSubject,
+        ProjectEcaServiceMinorsFromAccessible,
+        DetectEcaSelfDeclarationBan,
+        DetectEcaExcessiveIdentitySignal,
+        DetectReusedEcaAgeAssessment,
+        DetectMismatchedBoundEcaAgeAssessment,
+        MarkEcaAgeFavorable,
+        MarkEcaNonSignalAgeFavorable,
+        MarkEcaAgeUnfavorable,
+        MarkEcaAgeInconclusive,
+        AdmitEcaReliableAgeClaim,
+        AdmitEcaNonSignalReliable,
+        DetectReusedEcaOwnVerAssessment,
+        DetectMismatchedBoundEcaOwnVer,
+        MarkEcaOwnVerFavorable,
+        MarkEcaOwnVerUnfavorable,
+        MarkEcaOwnVerInconclusive,
+        AdmitEcaOwnVerification,
+        EstablishEcaAgeAssuranceStandard,
+        EstablishEcaAgeAssuranceOwnForStandard,
+        EstablishEcaAgeAssuranceHighRiskNonSignal,
+        DetectEcaMissingAgeAssurance,
+        DetectReusedEcaDefAssessment,
+        DetectMismatchedBoundEcaDef,
+        MarkEcaDefFavorable,
+        MarkEcaDefUnfavorable,
+        MarkEcaDefInconclusive,
+        EstablishEcaHighPrivacyDefaults,
+        DetectEcaMissingPrivacyDefaults,
+        DetectEcaBehavioralProfilingBan,
+        DetectEcaTargetedAdsBan,
+        DetectEcaDarkPatternLootBoxBan,
+        DeriveEcaRiskAssessmentRequired,
+        FeedEcaRiskAssessmentToUniversalMandate,
+        FeedEcaRiskAssessmentToRegimeMandate,
+        DeriveEcaDigitalOperationAdmissible,
+        GateTagIsEcaAgeAssurance,
+        GateTagIsEcaOwnVerification,
+        GateTagIsEcaHighDefaults,
+        MarkEcaAgeAssuranceAssessmentGate,
+        MarkEcaOwnVerificationAssessmentGate,
+        MarkEcaHighDefaultsAssessmentGate,
+        EcaDigitalOperationPolicy,
+        EcaDigitalRiskAssessmentPolicy,
+        CheckEcaDigitalOperationAdmissible,
+        CheckEcaDigitalRiskAssessmentRequired,
+        AuthorizeEcaDigitalOperation,
+        AuthorizeEcaDigitalRiskAssessmentRequired
+    }
+}

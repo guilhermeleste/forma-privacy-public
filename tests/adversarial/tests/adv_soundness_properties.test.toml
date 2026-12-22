@@ -1,0 +1,530 @@
+format = 1
+name = "adv_soundness_properties"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_soundness_properties"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# Property 1 (S-01): Revocation monotonicity & temporal unambiguity
+[[case]]
+name = "prop1_s01a_double_revocation_never_resurrects_denied"
+operation = "run"
+application = "AuthS01DoubleRev"
+gas = 900000
+args = { op = "$op_s01_double_rev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS01DoubleRev"
+status = "DENIED"
+
+[[case]]
+name = "prop1_s01b1_dual_ordered_eval_time_denied"
+operation = "run"
+application = "AuthS01DualOrdered"
+gas = 900000
+args = { op = "$op_s01_dual_ordered" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS01DualOrdered"
+status = "DENIED"
+
+[[case]]
+name = "prop1_s01b2_dual_unordered_eval_time_detected"
+operation = "run"
+application = "S01DualUnorderedAmbig"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "S01DualUnorderedAmbig"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "AmbiguousOperationEvaluationTime"
+exact = 1
+
+[[case]]
+name = "prop1_s01b2_dual_unordered_eval_time_denied"
+operation = "run"
+application = "AuthS01DualUnordered"
+gas = 900000
+args = { op = "$op_s01_dual_unordered" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS01DualUnordered"
+status = "DENIED"
+
+[[case]]
+name = "prop1_s01c_unknown_revocation_order_conservative_denied"
+operation = "run"
+application = "AuthS01UnknownOrder"
+gas = 900000
+args = { op = "$op_s01_unknown_order" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS01UnknownOrder"
+status = "DENIED"
+
+# Property 2 (S-02 + T-03): Mandatory declared purpose & purpose closure
+[[case]]
+name = "prop2_s02a_bare_unpurposed_operation_denied"
+operation = "run"
+application = "AuthS02BareUnpurposed"
+gas = 900000
+args = { op = "$op_s02_bare_unpurposed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS02BareUnpurposed"
+status = "DENIED"
+
+[[case]]
+name = "prop2_s02b_missing_purpose_closure_denied"
+operation = "run"
+application = "AuthS02OpenPurp"
+gas = 900000
+args = { op = "$op_s02_open_purp" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS02OpenPurp"
+status = "DENIED"
+
+[[case]]
+name = "prop2_s02c_unpurposed_eu_adequacy_transfer_rejected"
+operation = "run"
+application = "S02UnpurposedTransferMech"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "S02UnpurposedTransferMech"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferMechanismEstablished"
+exact = 0
+
+# Property 3 (S-06.1 + J-03): Datum-subject attribution & Art. 14 § 1 child consent
+[[case]]
+name = "prop3_s061a_unattributed_personal_datum_denied"
+operation = "run"
+application = "AuthS061Orphan"
+gas = 900000
+args = { op = "$op_s061_orphan" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS061Orphan"
+status = "DENIED"
+
+[[case]]
+name = "prop3_s061b_unclosed_datum_subjects_denied"
+operation = "run"
+application = "AuthS061UnclosedDsubj"
+gas = 900000
+args = { op = "$op_s061_unclosed_dsubj" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS061UnclosedDsubj"
+status = "DENIED"
+
+[[case]]
+name = "prop3_j03a_child_self_consent_without_parent_denied"
+operation = "run"
+application = "AuthJ03ChildSelf"
+gas = 900000
+args = { op = "$op_j03_child_self" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ03ChildSelf"
+status = "DENIED"
+
+[[case]]
+name = "prop3_j03b_child_verified_parental_consent_granted"
+operation = "run"
+application = "AuthJ03ChildParental"
+gas = 900000
+args = { op = "$op_j03_child_parental" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ03ChildParental"
+status = "GRANTED"
+
+[[case]]
+name = "prop3_j03c_child_art14_par3_emergency_exception_granted"
+operation = "run"
+application = "AuthJ03ChildEmerg"
+gas = 900000
+args = { op = "$op_j03_child_emerg" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ03ChildEmerg"
+status = "GRANTED"
+
+# Property 4 (S-03 + J-04): Non-bypassability of special regimes & mixed sensitivity
+[[case]]
+name = "prop4_s03_unassessed_minor_denied_under_general_lgpd_policy"
+operation = "run"
+application = "AuthS03BypassAttempt"
+gas = 900000
+args = { op = "$op_s03_bypass_attempt" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS03BypassAttempt"
+status = "DENIED"
+
+[[case]]
+name = "prop4_j04a_unassessed_heterogeneous_mixed_data_denied"
+operation = "run"
+application = "AuthJ04HeteroDenied"
+gas = 900000
+args = { op = "$op_j04_hetero_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ04HeteroDenied"
+status = "DENIED"
+
+[[case]]
+name = "prop4_j04b_admitted_homogeneous_mixed_data_granted"
+operation = "run"
+application = "AuthJ04HeteroAdmitted"
+gas = 900000
+args = { op = "$op_j04_hetero_admitted" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ04HeteroAdmitted"
+status = "GRANTED"
+
+# Property 5 (T-02, S-04, S-05, J-01, J-06, J-07, J-08): Scope isolation & statutes
+[[case]]
+name = "prop5_t02a_cross_scope_minor_authority_laundering_denied"
+operation = "run"
+application = "AuthT02WrongMinorScope"
+gas = 900000
+args = { op = "$op_t02_wrong_minor_scope" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthT02WrongMinorScope"
+status = "DENIED"
+
+[[case]]
+name = "prop5_t02b_cross_scope_closure_authority_laundering_denied"
+operation = "run"
+application = "AuthT02WrongClosureScope"
+gas = 900000
+args = { op = "$op_t02_wrong_closure_scope" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthT02WrongClosureScope"
+status = "DENIED"
+
+[[case]]
+name = "prop5_s04a_transfer_mechanism_only_granted_on_mechanism_policy"
+operation = "run"
+application = "AuthS04MechOnly"
+gas = 900000
+args = { transfer = "$tr_s04_mech_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS04MechOnly"
+status = "GRANTED"
+
+[[case]]
+name = "prop5_s04b_transfer_without_underlying_lawful_op_denied_on_full_policy"
+operation = "run"
+application = "AuthS04FullTransfer"
+gas = 900000
+args = { transfer = "$tr_s04_mech_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS04FullTransfer"
+status = "DENIED"
+
+[[case]]
+name = "prop5_j01a_res32_state_security_exclusively_inapplicable"
+operation = "run"
+application = "J01StateSecInapplicable"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "AdequacyExclusivelyInapplicable"
+exact = 1
+
+[[case]]
+name = "prop5_j01a_res32_state_security_transfer_denied"
+operation = "run"
+application = "AuthJ01StateSec"
+gas = 900000
+args = { transfer = "$tr_j01_state_sec" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ01StateSec"
+status = "DENIED"
+
+[[case]]
+name = "prop5_j01b_res32_mixed_excluded_purpose_conflict_detected"
+operation = "run"
+application = "J01MixedConflict"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "AdequacyMixedExcludedPurposeConflict"
+exact = 1
+
+[[case]]
+name = "prop5_j01c_res32_eu_institutions_reg2018_1725_granted"
+operation = "run"
+application = "AuthJ01EuInst"
+gas = 900000
+args = { transfer = "$tr_j01_eu_inst" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ01EuInst"
+status = "GRANTED"
+
+[[case]]
+name = "prop5_j07_modified_annex_ii_scc_denied"
+operation = "run"
+application = "AuthJ07ModifiedScc"
+gas = 900000
+args = { transfer = "$tr_j07_mod_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ07ModifiedScc"
+status = "DENIED"
+
+[[case]]
+name = "prop5_s05a_unfavorable_reid_assessment_refutes_claim"
+operation = "run"
+application = "S05RefutedClaim"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "ReidentificationClaimRefuted"
+exact = 1
+
+[[case]]
+name = "prop5_s05a_refuted_reid_preserves_datum_anonymized"
+operation = "run"
+application = "S05RefutedStillAnon"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "DatumAnonymized"
+exact = 1
+
+[[case]]
+name = "prop5_s05b_suspicion_triggers_precautionary_suspension"
+operation = "run"
+application = "S05SuspicionSuspended"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "AnonymizationPrecautionarySuspended"
+exact = 1
+
+[[case]]
+name = "prop5_s05b_suspicion_suspends_datum_anonymized"
+operation = "run"
+application = "S05SuspicionNotAnon"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "DatumAnonymized"
+exact = 0
+
+[[case]]
+name = "prop5_s05c_unfavorable_incident_risk_refuted_no_notice"
+operation = "run"
+application = "S05IncidentNoNotice"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "IncidentRequiresNotification"
+exact = 0
+
+[[case]]
+name = "prop5_j06a_expired_retention_interval_allows_erasure_granted"
+operation = "run"
+application = "AuthJ06ExpiredRetention"
+gas = 900000
+args = { request = "$req_j06_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ06ExpiredRetention"
+status = "GRANTED"
+
+[[case]]
+name = "prop5_j06b_art16_iv_without_anonymization_allows_erasure_granted"
+operation = "run"
+application = "AuthJ06IvNonAnon"
+gas = 900000
+args = { request = "$req_j06_iv_nonanon" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ06IvNonAnon"
+status = "GRANTED"
+
+[[case]]
+name = "prop5_j08a_small_scale_6bd_notice_to_authority"
+operation = "run"
+application = "J08SmallScale6BdAuthority"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "Anpd15NoticeToAuthorityRequired"
+exact = 1
+
+[[case]]
+name = "prop5_j08b_small_scale_6bd_notice_to_subjects"
+operation = "run"
+application = "J08SmallScale6BdSubjects"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "Anpd15NoticeToSubjectsRequired"
+exact = 1
+
+[[case]]
+name = "prop5_j08c_small_scale_alternative_channel_satisfies_cd18"
+operation = "run"
+application = "J08SmallScaleOfficerExemptOk"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "Anpd18OfficerGovernanceSatisfied"
+exact = 1
+
+[[case]]
+name = "prop5_j08d_standard_dpo_published_channel_satisfies_cd18"
+operation = "run"
+application = "J08StandardDpoValid"
+gas = 900000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.goal]]
+name = "Anpd18OfficerGovernanceSatisfied"
+exact = 1
+
+# Property 6 (T-01 / CL-05 + S-06.2): Target-bound witness swap & prohibition scope
+[[case]]
+name = "prop6_t01_cross_operation_witness_swap_denied_natively"
+operation = "run"
+application = "AuthProp6WitnessSwap"
+gas = 900000
+args = { op = "$op_s02_bare_unpurposed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthProp6WitnessSwap"
+status = "DENIED"
+
+[[case]]
+name = "prop6_s062a_basis_prohibited_allows_independent_lawful_basis_granted"
+operation = "run"
+application = "AuthS062BasisProh"
+gas = 900000
+args = { op = "$op_s062_basis_proh" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS062BasisProh"
+status = "GRANTED"
+
+[[case]]
+name = "prop6_s062b_operation_prohibited_blocks_all_bases_denied"
+operation = "run"
+application = "AuthS062OpProh"
+gas = 900000
+args = { op = "$op_s062_op_proh" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthS062OpProh"
+status = "DENIED"
+
+[[case]]
+name = "prop_soundness_low_gas_authorize_unresolved"
+operation = "run"
+application = "AuthJ03ChildParental"
+gas = 1
+args = { op = "$op_j03_child_parental" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthJ03ChildParental"
+status = "UNRESOLVED"

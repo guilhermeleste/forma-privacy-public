@@ -1,0 +1,479 @@
+format = 1
+name = "adv_v081_hardening"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_v081_hardening"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# V8-01: CCPA eval-time & $UniverseOperationEvalTimes closure bypass
+[[case]]
+name = "v801_ccpa_opted_out_missing_evaltime_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_oo_no_evaltime" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v801_ccpa_clean_missing_evaltime_closure_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_clean_no_eval_closure" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v801_ccpa_spi_limited_missing_evaltime_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_lim_no_evaltime" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+# V8-02: CCPA timestamp forgery, multi-purpose bypass, revocation & <13 self-opt-in
+[[case]]
+name = "v802_ccpa_forged_sale_optin_timestamp_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_forged_oi_ts" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_forged_spi_consent_timestamp_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_forged_spi_ts" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_multipurpose_sale_optin_partial_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_sub_optin_partial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_multipurpose_sale_optin_full_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_sub_optin_full" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "v802_ccpa_multipurpose_u13_parent_optin_partial_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_u13_partial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_multipurpose_u13_parent_optin_full_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_u13_full" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "v802_ccpa_multipurpose_13_15_self_optin_partial_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_13_15_partial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_spi_consent_covering_only_permitted_purpose_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_only_perm_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_spi_consent_partial_unpermitted_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_partial_unperm" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_spi_consent_full_unpermitted_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_full_unperm" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "v802_ccpa_revoked_subsequent_optin_restores_optout_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_optin_revoked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_revoked_subsequent_spi_consent_restores_limit_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_consent_revoked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_u13_self_optin_cannot_override_gpc_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_u13_gpc_self_override" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v802_ccpa_invalidated_basis_optin_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_optin_basis_inval" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+# V8-03: PIPL Art. 31 multi-purpose minor consent & Art. 26 public venue image
+[[case]]
+name = "v803_pipl_minor14_multipurpose_child_fillin_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_minor14_mixed_purp" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "v803_pipl_minor14_missing_purpose_parent_violation_verified"
+operation = "run"
+application = "InspectPiplMinorMissingPurposeViolation"
+gas = 1500000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InspectPiplMinorMissingPurposeViolation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PiplMinorMissingParentalConsentForPurpose"
+exact = 1
+[[case.expect.goal]]
+name = "PiplOperationHasMinorViolation"
+exact = 1
+
+[[case]]
+name = "v803_pipl_minor14_multipurpose_full_parent_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_minor14_full_par" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplOperation"
+status = "GRANTED"
+
+[[case]]
+name = "v803_pipl_art26_public_image_without_separate_consent_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_art26_no_sep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "v803_pipl_art26_public_image_with_separate_consent_granted"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_art26_with_sep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplOperation"
+status = "GRANTED"
+
+# V8-04: Temporal expiration of assessments at OperationEvaluationTime / TransferOccurredAt
+[[case]]
+name = "v804_ccpa_notice_validity_expired_at_eval_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_notice_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v804_ccpa_notice_authority_term_expired_at_eval_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_notice_auth_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v804_ccpa_admt_exception_expired_at_eval_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_admt_exc_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "v804_pipl_safeguard_assessment_expired_at_eval_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_safeguard_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "v804_pipl_minor_rules_assessment_expired_at_eval_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 1500000
+args = { op = "$op_cn_minor_rules_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "v804_pipl_exemption_assessment_expired_at_transfer_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_ex_expired" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplTransferOperation"
+status = "DENIED"
+
+# V8-05: Art. 55(3) PIPIA auto-triggers, minor <14 datum transfer block, & mechanism revocation
+[[case]]
+name = "v805_pipl_art55_entrusted_triggers_pipia_and_universal_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 1500000
+args = { op = "$op_cn_pipia_entrusted" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+[[case]]
+name = "v805_pipl_art55_third_party_sharing_triggers_pipia"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplPipiaRequired"
+gas = 1500000
+args = { op = "$op_cn_pipia_share" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplPipiaRequired"
+status = "GRANTED"
+
+[[case]]
+name = "v805_pipl_art55_public_disclosure_triggers_pipia"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplPipiaRequired"
+gas = 1500000
+args = { op = "$op_cn_pipia_pub" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplPipiaRequired"
+status = "GRANTED"
+
+[[case]]
+name = "v805_pipl_minor14_datum_blocks_under100k_nonsensitive_exemption"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_ex100k_minor_datum" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "v805_pipl_revoked_security_assessment_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_sec_revoked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "v805_pipl_revoked_scc_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_scc_revoked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "v805_pipl_revoked_certification_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::rights_transfers_pipia::AuthorizePiplTransferOperation"
+gas = 1500000
+args = { transfer = "$tr_cn_cert_revoked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplTransferOperation"
+status = "DENIED"

@@ -1,0 +1,550 @@
+/// FormaPrivacy Japan APPI Cross-Border Transfers (Art. 28) & Mandatory Breach Reporting (Art. 26):
+///   - Art. 28 requires ValidWorldClosure($UniverseTransferConditions) across ALL routes:
+///       1. PPC Adequacy Designation (e.g., EU/EEA & UK 2019 Notification 1);
+///       2. Equivalent Standard System (Art. 28(1)/(3)) + ongoing monitoring mechanism;
+///       3. Explicit Cross-Border Consent (Art. 28(1)) STRICTLY paired with Art. 28(2) mandatory
+///          disclosure of foreign country & personal data protection system (`JpAppiForeignSystemInfoProvided`);
+///   - Art. 26 mandatory PPC + subject breach notification when core IncidentRequiresNotification
+///     or statutory trigger (Special Care leak, property risk, unauthorized access, >=1000 subjects) holds.
+module forma::privacy::jp::appi::transfers_breach {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::jp::appi::sources
+    import forma::privacy::jp::appi::governance
+
+    content JpAppiTransfersBreachContext
+
+    // Art. 28 Equivalent System & Foreign-System Disclosure (Art. 28(2))
+    relation JpAppiEquivalentSystemClaimed {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation JpAppiOngoingMonitoringRecorded {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation AmbiguousReusedJpAppiEquivAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiEquivAssessmentContradicted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiForeignTransferConsentGranted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+    }
+
+    relation JpAppiForeignTransferConsentCoversSubjectPurpose {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiForeignTransferConsentCoversSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiUncoveredForeignTransferSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiForeignSystemInfoProvided {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedJpAppiForeignInfoAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiForeignInfoAssessmentContradicted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiForeignSystemDisclosureVerified {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt28Adequacy {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt28EquivalentSystem {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt28ConsentWithDisclosure {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiTransferMechanismEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiTransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role pihbo: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiTransferSpecialCareConsentCoversSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiTransferThirdPartyConsentCoversSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiTransferOperationConsentInvalid {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiTransferPseudonymizedBlocked {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    // Art. 26 Mandatory Breach Notification
+    relation JpAppiBreachStatutoryTrigger {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role trigger_kind: forma::privacy::jp::appi::sources::JpAppiBreachTriggerKind
+    }
+
+    relation JpAppiBreachReportingExempted {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+    }
+
+    relation JpAppiBreachNotificationRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    // --- Art. 28 Equivalent Standard rules ---
+    rule DetectReusedJpAppiEquivAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiEquivalentSystemClaimed(transfer: ?tr1, mechanism: ?m1, assessment: ?ass)
+        when JpAppiEquivalentSystemClaimed(transfer: ?tr2, mechanism: ?m2, assessment: ?ass)
+        where ?tr1 != ?tr2
+        derive positive AmbiguousReusedJpAppiEquivAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundJpAppiEquivAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiEquivalentSystemClaimed(transfer: ?tr, mechanism: ?m, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?tr
+        derive positive AmbiguousReusedJpAppiEquivAssessment(assessment: ?ass)
+    }
+
+    rule DetectContradictedJpAppiEquivUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiEquivalentSystemClaimed(transfer: ?tr, mechanism: ?m, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive JpAppiEquivAssessmentContradicted(transfer: ?tr)
+    }
+
+    rule DetectContradictedJpAppiEquivInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiEquivalentSystemClaimed(transfer: ?tr, mechanism: ?m, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive JpAppiEquivAssessmentContradicted(transfer: ?tr)
+    }
+
+    // --- Art. 28(2) Foreign System Disclosure rules ---
+    rule DetectReusedJpAppiForeignInfoAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiForeignSystemInfoProvided(transfer: ?tr1, assessment: ?ass)
+        when JpAppiForeignSystemInfoProvided(transfer: ?tr2, assessment: ?ass)
+        where ?tr1 != ?tr2
+        derive positive AmbiguousReusedJpAppiForeignInfoAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundJpAppiForeignInfoAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiForeignSystemInfoProvided(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?tr
+        derive positive AmbiguousReusedJpAppiForeignInfoAssessment(assessment: ?ass)
+    }
+
+    rule DetectContradictedJpAppiForeignInfoUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiForeignSystemInfoProvided(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive JpAppiForeignInfoAssessmentContradicted(transfer: ?tr)
+    }
+
+    rule DetectContradictedJpAppiForeignInfoInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiForeignSystemInfoProvided(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive JpAppiForeignInfoAssessmentContradicted(transfer: ?tr)
+    }
+
+    rule DeriveJpAppiForeignSystemDisclosureVerified using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiForeignSystemInfoProvided(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        naf AmbiguousReusedJpAppiForeignInfoAssessment(assessment: ?ass)
+        naf JpAppiForeignInfoAssessmentContradicted(transfer: ?tr)
+        derive positive JpAppiForeignSystemDisclosureVerified(transfer: ?tr)
+    }
+
+    // --- Art. 28 Transfer Routes (all requiring ValidWorldClosure $UniverseTransferConditions) ---
+    rule DeriveJpAppiArt28Adequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::TransferAdequacyValid(
+            transfer: ?tr, instrument: ?inst, jurisdiction: ?jur
+        )
+        when forma::privacy::jp::appi::sources::JpAppiPpcAdequacyInstrumentTag(instrument: ?inst)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        naf forma::privacy::core::disclosure::AdequacyRevoked(instrument: ?inst)
+        derive positive JpAppiArt28Adequacy(transfer: ?tr, instrument: ?inst)
+    }
+
+    rule DeriveJpAppiArt28EquivalentSystem using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiEquivalentSystemClaimed(transfer: ?tr, mechanism: ?mech, assessment: ?ass)
+        when forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+        when JpAppiOngoingMonitoringRecorded(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        naf AmbiguousReusedJpAppiEquivAssessment(assessment: ?ass)
+        naf JpAppiEquivAssessmentContradicted(transfer: ?tr)
+        derive positive JpAppiArt28EquivalentSystem(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DeriveJpAppiForeignTransferConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when JpAppiForeignTransferConsentGranted(transfer: ?tr, consent: ?c, subject: ?subj)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        when forma::privacy::rules::lifecycle_governance::TransferConsentGrantedByTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentInvalidAtTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj
+        )
+        derive positive JpAppiForeignTransferConsentCoversSubjectPurpose(transfer: ?tr, subject: ?subj, purpose: ?p)
+    }
+
+    rule ProjectJpAppiForeignTransferConsentCoversSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiForeignTransferConsentCoversSubjectPurpose(transfer: ?tr, subject: ?subj, purpose: ?p)
+        derive positive JpAppiForeignTransferConsentCoversSubject(transfer: ?tr, subject: ?subj)
+    }
+
+    rule DetectJpAppiUncoveredForeignTransferSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf JpAppiForeignTransferConsentCoversSubjectPurpose(transfer: ?tr, subject: ?subj, purpose: ?p)
+        derive positive JpAppiUncoveredForeignTransferSubject(transfer: ?tr)
+    }
+
+    rule DeriveJpAppiArt28ConsentWithDisclosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiForeignTransferConsentCoversSubject(transfer: ?tr, subject: ?subj)
+        naf JpAppiUncoveredForeignTransferSubject(transfer: ?tr)
+        when JpAppiForeignSystemDisclosureVerified(transfer: ?tr)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        derive positive JpAppiArt28ConsentWithDisclosure(transfer: ?tr)
+    }
+
+    rule EstablishJpAppiTransferFromAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt28Adequacy(transfer: ?tr, instrument: ?inst)
+        derive positive JpAppiTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule EstablishJpAppiTransferFromEquiv using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt28EquivalentSystem(transfer: ?tr, mechanism: ?mech)
+        derive positive JpAppiTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule EstablishJpAppiTransferFromConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt28ConsentWithDisclosure(transfer: ?tr)
+        derive positive JpAppiTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveJpAppiTransferSpecialCareConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareConsentRecorded(
+            operation: ?op, consent: ?c, subject: ?subj
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::rules::lifecycle_governance::TransferConsentGrantedByTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b
+        )
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentInvalidAtTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj
+        )
+        derive positive JpAppiTransferSpecialCareConsentCoversSubject(transfer: ?tr, subject: ?subj)
+    }
+
+    rule DetectJpAppiTransferSpecialCareConsentInvalid using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareConsentEstablished(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionEstablished(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        naf JpAppiTransferSpecialCareConsentCoversSubject(transfer: ?tr, subject: ?subj)
+        derive positive JpAppiTransferOperationConsentInvalid(transfer: ?tr, operation: ?op)
+    }
+
+    rule DeriveJpAppiTransferThirdPartyConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyConsentRecorded(
+            operation: ?op, consent: ?c, subject: ?subj
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::rules::lifecycle_governance::TransferConsentGrantedByTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b
+        )
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentInvalidAtTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj
+        )
+        derive positive JpAppiTransferThirdPartyConsentCoversSubject(transfer: ?tr, subject: ?subj)
+    }
+
+    rule DetectJpAppiTransferThirdPartyConsentInvalid using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyConsentEstablished(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiThirdPartyStatutoryExceptionEstablished(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiThirdPartyOptOutEstablished(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        naf JpAppiTransferThirdPartyConsentCoversSubject(transfer: ?tr, subject: ?subj)
+        derive positive JpAppiTransferOperationConsentInvalid(transfer: ?tr, operation: ?op)
+    }
+
+    rule DetectJpAppiTransferPseudonymizedBlocked using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::jp::appi::governance::JpAppiOperationUsesPseudonymizedInfo(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiThirdPartyStatutoryExceptionEstablished(operation: ?op)
+        derive positive JpAppiTransferPseudonymizedBlocked(transfer: ?tr)
+    }
+
+    rule DeriveJpAppiTransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::jp::appi::governance::JpAppiOperationAdmissible(operation: ?op, pihbo: ?pihbo)
+        when JpAppiTransferMechanismEstablished(transfer: ?tr)
+        naf JpAppiTransferOperationConsentInvalid(transfer: ?tr, operation: ?op)
+        naf JpAppiTransferPseudonymizedBlocked(transfer: ?tr)
+        derive positive JpAppiTransferOperationAdmissible(transfer: ?tr, operation: ?op, pihbo: ?pihbo)
+    }
+
+    // --- Art. 26 Mandatory Breach Notification rules ---
+    rule DeriveJpAppiBreachFromStatutoryTrigger using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiBreachStatutoryTrigger(incident: ?inc, trigger_kind: ?tk)
+        when forma::privacy::jp::appi::sources::JpAppiArt26TriggerMarker(trigger_kind: ?tk)
+        naf JpAppiBreachReportingExempted(incident: ?inc)
+        derive positive JpAppiBreachNotificationRequired(incident: ?inc)
+    }
+
+    rule DeriveJpAppiBreachFromCoreRisk using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::IncidentRequiresNotification(
+            incident: ?inc, knowledge_time: ?kt, assessment: ?ass
+        )
+        naf JpAppiBreachReportingExempted(incident: ?inc)
+        derive positive JpAppiBreachNotificationRequired(incident: ?inc)
+    }
+
+    relation GateTagIsJpAppiEquiv {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsJpAppiForeignInfo {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_jp_equiv : GateTagIsJpAppiEquiv(
+        gate_tag: $GateJpAppiEquiv
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_jp_foreign_info : GateTagIsJpAppiForeignInfo(
+        gate_tag: $GateJpAppiForeignInfo
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkJpAppiEquivAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiEquivalentSystemClaimed(transfer: ?tr, mechanism: ?mech, assessment: ?ass)
+        when GateTagIsJpAppiEquiv(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkJpAppiForeignInfoAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiForeignSystemInfoProvided(transfer: ?tr, assessment: ?ass)
+        when GateTagIsJpAppiForeignInfo(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 Policies, Check* & Authorize* Gates
+    policy JpAppiTransferMechanismPolicy using JpAppiTransfersBreachContext {
+        clause allow {
+            where $jp_appi_transfer_mechanism
+            note: "APPI Art. 28 foreign provision requires closed world + PPC Adequacy, Equivalent System+Monitoring, or Consent + Art. 28(2) foreign system disclosure"
+        }
+    }
+
+    policy JpAppiTransferOperationAdmissiblePolicy using JpAppiTransfersBreachContext {
+        clause allow {
+            where $jp_appi_transfer_admissible
+            note: "APPI cross-border transfer requires admissible underlying operation and established Art. 28 transfer mechanism"
+        }
+    }
+
+    policy JpAppiBreachNotificationPolicy using JpAppiTransfersBreachContext {
+        clause allow {
+            where $jp_appi_breach_notify
+            note: "APPI Art. 26 mandates PPC and subject notification when statutory threshold or relevant incident risk is reached"
+        }
+    }
+
+    infer CheckJpAppiTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiTransferMechanismEstablished(transfer: $transfer)
+    }
+
+    infer CheckJpAppiTransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiTransferOperationAdmissible(transfer: $transfer, operation: ?op, pihbo: ?pihbo)
+    }
+
+    infer CheckJpAppiBreachNotificationRequired($incident: forma::privacy::core::lifecycle::SecurityIncident) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiBreachNotificationRequired(incident: $incident)
+    }
+
+    authorize AuthorizeJpAppiTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using JpAppiTransferMechanismPolicy {
+        authority : JpAppiTransfersBreachContext
+        jp_appi_transfer_mechanism : CheckJpAppiTransferMechanism(transfer: $transfer)
+    }
+
+    authorize AuthorizeJpAppiTransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using JpAppiTransferOperationAdmissiblePolicy {
+        authority : JpAppiTransfersBreachContext
+        jp_appi_transfer_admissible : CheckJpAppiTransferOperationAdmissible(transfer: $transfer)
+    }
+
+    authorize AuthorizeJpAppiBreachNotification($incident: forma::privacy::core::lifecycle::SecurityIncident) using JpAppiBreachNotificationPolicy {
+        authority : JpAppiTransfersBreachContext
+        jp_appi_breach_notify : CheckJpAppiBreachNotificationRequired(incident: $incident)
+    }
+
+    export {
+        JpAppiTransfersBreachContext,
+        JpAppiEquivalentSystemClaimed,
+        JpAppiOngoingMonitoringRecorded,
+        AmbiguousReusedJpAppiEquivAssessment,
+        JpAppiEquivAssessmentContradicted,
+        JpAppiForeignTransferConsentGranted,
+        JpAppiForeignTransferConsentCoversSubjectPurpose,
+        JpAppiForeignTransferConsentCoversSubject,
+        JpAppiUncoveredForeignTransferSubject,
+        JpAppiForeignSystemInfoProvided,
+        AmbiguousReusedJpAppiForeignInfoAssessment,
+        JpAppiForeignInfoAssessmentContradicted,
+        JpAppiForeignSystemDisclosureVerified,
+        JpAppiArt28Adequacy,
+        JpAppiArt28EquivalentSystem,
+        JpAppiArt28ConsentWithDisclosure,
+        JpAppiTransferMechanismEstablished,
+        JpAppiTransferOperationAdmissible,
+        JpAppiTransferSpecialCareConsentCoversSubject,
+        JpAppiTransferThirdPartyConsentCoversSubject,
+        JpAppiTransferOperationConsentInvalid,
+        JpAppiTransferPseudonymizedBlocked,
+        JpAppiBreachStatutoryTrigger,
+        JpAppiBreachReportingExempted,
+        JpAppiBreachNotificationRequired,
+        DetectReusedJpAppiEquivAssessment,
+        DetectMismatchedBoundJpAppiEquivAssessment,
+        DetectContradictedJpAppiEquivUnfavorable,
+        DetectContradictedJpAppiEquivInconclusive,
+        DetectReusedJpAppiForeignInfoAssessment,
+        DetectMismatchedBoundJpAppiForeignInfoAssessment,
+        DetectContradictedJpAppiForeignInfoUnfavorable,
+        DetectContradictedJpAppiForeignInfoInconclusive,
+        DeriveJpAppiForeignSystemDisclosureVerified,
+        DeriveJpAppiArt28Adequacy,
+        DeriveJpAppiArt28EquivalentSystem,
+        DeriveJpAppiForeignTransferConsentCovers,
+        ProjectJpAppiForeignTransferConsentCoversSubject,
+        DetectJpAppiUncoveredForeignTransferSubject,
+        DeriveJpAppiArt28ConsentWithDisclosure,
+        EstablishJpAppiTransferFromAdequacy,
+        EstablishJpAppiTransferFromEquiv,
+        EstablishJpAppiTransferFromConsent,
+        DeriveJpAppiTransferSpecialCareConsentCovers,
+        DetectJpAppiTransferSpecialCareConsentInvalid,
+        DeriveJpAppiTransferThirdPartyConsentCovers,
+        DetectJpAppiTransferThirdPartyConsentInvalid,
+        DetectJpAppiTransferPseudonymizedBlocked,
+        DeriveJpAppiTransferOperationAdmissible,
+        DeriveJpAppiBreachFromStatutoryTrigger,
+        DeriveJpAppiBreachFromCoreRisk,
+        GateTagIsJpAppiEquiv,
+        GateTagIsJpAppiForeignInfo,
+        MarkJpAppiEquivAssessmentGate,
+        MarkJpAppiForeignInfoAssessmentGate,
+        JpAppiTransferMechanismPolicy,
+        JpAppiTransferOperationAdmissiblePolicy,
+        JpAppiBreachNotificationPolicy,
+        CheckJpAppiTransferMechanism,
+        CheckJpAppiTransferOperationAdmissible,
+        CheckJpAppiBreachNotificationRequired,
+        AuthorizeJpAppiTransferMechanism,
+        AuthorizeJpAppiTransferOperation,
+        AuthorizeJpAppiBreachNotification
+    }
+}

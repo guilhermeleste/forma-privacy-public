@@ -1,0 +1,15 @@
+format = 1
+
+[package]
+reference = "forma.privacy.e0-witness"
+version = "1.0.0"
+source-roots = ["sources"]
+test-source-roots = ["tests"]
+default-target = "witness"
+
+[targets.witness]
+roots = ["forma::privacy::witness::e0_modular_composition"]
+
+[dependencies.privacy]
+package = "forma.privacy"
+workspace = true

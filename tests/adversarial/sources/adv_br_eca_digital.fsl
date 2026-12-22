@@ -1,0 +1,364 @@
+/// Adversarial Brazil ECA Digital Suite (Lei n. 15.211/2025 & Decreto n. 12.880/2026):
+/// Covers:
+///   1. Reliable non-signal age assurance (document verification) + high-privacy defaults + LGPD Art. 14
+///      best interest -> GRANTED, SolelyAppStoreSignal = 0;
+///   2. OS/App Store age signal on standard minor-accessible age-gated service + LGPD consent ->
+///      GRANTED + BOTH EcaSolelyAppStoreSignal = 1 AND EcaMinorSolelyConsent = 1;
+///   3. Simple self-declaration banned even when LGPD baseline passes -> LGPD GRANTED, ECA DENIED
+///      (SubstantivelyImpeded + DeficiencySelfDeclarationProhibited);
+///   4. OS/App Store signal exposing exact DOB/identity banned -> DENIED (SubstantivelyImpeded +
+///      DeficiencyAgeAssuranceMissingOrExcessive);
+///   5. Strictly prohibited/18+ content with App Store signal ONLY (Decreto 12.880/2026 Tier 1 alone)
+///      -> DENIED (SubstantivelyImpeded + DeficiencyAgeAssuranceMissingOrExcessive);
+///   6. Same strictly prohibited/18+ content + App Store signal + Provider Own Verification -> GRANTED
+///      and EcaSolelyAppStoreSignal = 0;
+///   7. Minor-accessible service missing HighPrivacyDefaults -> DENIED (SubstantivelyImpeded +
+///      DeficiencyHighPrivacyDefaultsMissing);
+///   8. Minor-accessible service with pending ($AssessmentInconclusive) HighPrivacyDefaults -> DENIED
+///      (EpistemicallyIndeterminate = 1, SubstantivelyImpeded = 0, DeficiencyHighPrivacyDefaultsMissing);
+///   9. Minor behavioral profiling / targeted ads / dark patterns banned even when LGPD passes ->
+///      LGPD GRANTED, ECA DENIED (SubstantivelyImpeded + DeficiencyMinorExploitationProhibited);
+///  10. Minor algorithmic risk trigger -> EcaDigitalRiskAssessmentLegallyRequired = 1 + feeds
+///      universal obligations::lifecycle::ImpactAssessmentLegallyRequired = 1;
+///  11. Adult-only non-minor non-age-gated service passes through on LGPD -> ECA GRANTED, no risk trigger;
+///  12. Strict 0-overlap / 0-orphan tripartition audit across all 11 declared operations.
+module forma::privacy::adversarial::adv_br_eca_digital {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::diagnostics
+    import forma::privacy::br::lgpd::resilience
+    import forma::privacy::br::eca_digital::sources
+    import forma::privacy::br::eca_digital::governance
+    import forma::privacy::br::eca_digital::diagnostics
+    import forma::privacy::br::eca_digital::resilience
+
+    // Authorities, controller, clock
+    assert claim eca_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $reg }
+    assert claim eca_auth_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $br_board, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim eca_auth_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $br_board, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim eca_auth_m : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $br_board, scope: $ScopeMinorBestInterest) { by : $reg }
+    assert claim eca_stand : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $br_board, governed_party: $br_ctrl) { by : $reg }
+    assert claim eca_clk : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+
+    // Subjects: adolescent (<18) and adult (18+)
+    assert claim eca_teen_lgpd : forma::privacy::br::lgpd::minors_rights_transfers::AdolescentDataSubject(subject: $s_eca_teen) { by : $reg }
+    assert claim eca_teen_u18 : forma::privacy::br::eca_digital::governance::EcaDigitalMinorUnder18(subject: $s_eca_teen) { by : $reg }
+
+    // Datums (each bound strictly to its operation purpose to avoid unintended PurposeCreepViolation)
+    assert claim dt_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_eca_teen, subject: $s_eca_teen) { by : $reg }
+    assert claim dt_p1 : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_eca_teen, purpose: $p_eca_srv) { by : $reg }
+    assert claim dt_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_eca_teen, universe: $UniverseDatumSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+
+    assert claim dta_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_eca_teen_ads, subject: $s_eca_teen) { by : $reg }
+    assert claim dta_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_eca_teen_ads, purpose: $p_eca_ads) { by : $reg }
+    assert claim dta_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_eca_teen_ads, universe: $UniverseDatumSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+
+    assert claim da_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_eca_adult, subject: $s_eca_adult) { by : $reg }
+    assert claim da_p1 : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_eca_adult, purpose: $p_eca_srv) { by : $reg }
+    assert claim da_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_eca_adult, universe: $UniverseDatumSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+
+    assert claim dap_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_eca_adult_proh, subject: $s_eca_adult) { by : $reg }
+    assert claim dap_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_eca_adult_proh, purpose: $p_eca_proh) { by : $reg }
+    assert claim dap_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_eca_adult_proh, universe: $UniverseDatumSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+
+    // 1. $eca_op_age_doc_ok: Doc verification + high privacy defaults + LGPD contract + minor best interest -> GRANTED, not solely app store signal
+    assert claim e1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_age_doc_ok) { by : $reg }
+    assert claim e1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_age_doc_ok, datum: $d_eca_teen) { by : $reg }
+    assert claim e1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_age_doc_ok, purpose: $p_eca_srv) { by : $reg }
+    assert claim e1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_age_doc_ok, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_age_doc_ok, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_age_doc_ok, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e1_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_age_doc_ok, basis: $b_e1, permission: $pm_e1) { by : $comp }
+    assert claim e1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e1, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e1_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e1, operation: $eca_op_age_doc_ok, assessment: $ass_e1_b) { by : $br_board }
+    assert claim e1_by : std::world::observation::AssessedBy(assessment: $ass_e1_b, assessor: $br_board) { by : $br_board }
+    assert claim e1_v : std::world::observation::AssessmentValue(assessment: $ass_e1_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e1_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $eca_op_age_doc_ok, subject: $s_eca_teen, assessment: $ass_e1_mi) { by : $br_board }
+    assert claim e1_miby : std::world::observation::AssessedBy(assessment: $ass_e1_mi, assessor: $br_board) { by : $br_board }
+    assert claim e1_miv : std::world::observation::AssessmentValue(assessment: $ass_e1_mi, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e1_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $eca_op_age_doc_ok) { by : $reg }
+    assert claim e1_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_age_doc_ok) { by : $reg }
+    assert claim e1_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_age_doc_ok, method_kind: $EcaAgeMethodDocumentVerification, assessment: $ass_e1_age) { by : $br_board }
+    assert claim e1_aby : std::world::observation::AssessedBy(assessment: $ass_e1_age, assessor: $br_board) { by : $br_board }
+    assert claim e1_av : std::world::observation::AssessmentValue(assessment: $ass_e1_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e1_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $eca_op_age_doc_ok, assessment: $ass_e1_def) { by : $br_board }
+    assert claim e1_dby : std::world::observation::AssessedBy(assessment: $ass_e1_def, assessor: $br_board) { by : $br_board }
+    assert claim e1_dv : std::world::observation::AssessmentValue(assessment: $ass_e1_def, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // 2. $eca_op_signal_std_ok: App Store OS signal on standard minor service + LGPD Consent -> GRANTED + BOTH resilience warnings
+    assert claim e2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_signal_std_ok) { by : $reg }
+    assert claim e2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_signal_std_ok, datum: $d_eca_teen) { by : $reg }
+    assert claim e2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_signal_std_ok, purpose: $p_eca_srv) { by : $reg }
+    assert claim e2_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $eca_op_signal_std_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim e2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_signal_std_ok, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_signal_std_ok, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_signal_std_ok, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e2_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_signal_std_ok, universe: $UniverseOperationEvalTimes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e2_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_signal_std_ok, basis: $b_e2, permission: $pm_e2) { by : $clog }
+    assert claim e2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e2, kind: $LgpdArt7Consent) { by : $clog }
+    assert claim e2_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_e2, subject: $s_eca_teen, basis: $b_e2, purpose: $p_eca_srv, granted_at: $t0) { by : $clog }
+    assert claim e2_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_e2, operation: $eca_op_signal_std_ok) { by : $clog }
+    assert claim e2_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $eca_op_signal_std_ok, subject: $s_eca_teen, assessment: $ass_e2_mi) { by : $br_board }
+    assert claim e2_miby : std::world::observation::AssessedBy(assessment: $ass_e2_mi, assessor: $br_board) { by : $br_board }
+    assert claim e2_miv : std::world::observation::AssessmentValue(assessment: $ass_e2_mi, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e2_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $eca_op_signal_std_ok) { by : $reg }
+    assert claim e2_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_signal_std_ok) { by : $reg }
+    assert claim e2_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_signal_std_ok, method_kind: $EcaAgeMethodAppStoreOsAgeSignal, assessment: $ass_e2_age) { by : $br_board }
+    assert claim e2_aby : std::world::observation::AssessedBy(assessment: $ass_e2_age, assessor: $br_board) { by : $br_board }
+    assert claim e2_av : std::world::observation::AssessmentValue(assessment: $ass_e2_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e2_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $eca_op_signal_std_ok, assessment: $ass_e2_def) { by : $br_board }
+    assert claim e2_dby : std::world::observation::AssessedBy(assessment: $ass_e2_def, assessor: $br_board) { by : $br_board }
+    assert claim e2_dv : std::world::observation::AssessmentValue(assessment: $ass_e2_def, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // 3. $eca_op_self_decl_ban: Simple self-declaration banned even when LGPD baseline passes -> LGPD GRANTED, ECA DENIED
+    assert claim e3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_self_decl_ban) { by : $reg }
+    assert claim e3_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_self_decl_ban, datum: $d_eca_teen) { by : $reg }
+    assert claim e3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_self_decl_ban, purpose: $p_eca_srv) { by : $reg }
+    assert claim e3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_self_decl_ban, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_self_decl_ban, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_self_decl_ban, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e3_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_self_decl_ban, basis: $b_e3, permission: $pm_e3) { by : $comp }
+    assert claim e3_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e3, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e3_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e3, operation: $eca_op_self_decl_ban, assessment: $ass_e3_b) { by : $br_board }
+    assert claim e3_by : std::world::observation::AssessedBy(assessment: $ass_e3_b, assessor: $br_board) { by : $br_board }
+    assert claim e3_v : std::world::observation::AssessmentValue(assessment: $ass_e3_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e3_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $eca_op_self_decl_ban, subject: $s_eca_teen, assessment: $ass_e3_mi) { by : $br_board }
+    assert claim e3_miby : std::world::observation::AssessedBy(assessment: $ass_e3_mi, assessor: $br_board) { by : $br_board }
+    assert claim e3_miv : std::world::observation::AssessmentValue(assessment: $ass_e3_mi, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e3_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_self_decl_ban) { by : $reg }
+    assert claim e3_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_self_decl_ban, method_kind: $EcaAgeMethodSimpleSelfDeclaration, assessment: $ass_e3_age) { by : $br_board }
+    assert claim e3_aby : std::world::observation::AssessedBy(assessment: $ass_e3_age, assessor: $br_board) { by : $br_board }
+    assert claim e3_av : std::world::observation::AssessmentValue(assessment: $ass_e3_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e3_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $eca_op_self_decl_ban, assessment: $ass_e3_def) { by : $br_board }
+    assert claim e3_dby : std::world::observation::AssessedBy(assessment: $ass_e3_def, assessor: $br_board) { by : $br_board }
+    assert claim e3_dv : std::world::observation::AssessmentValue(assessment: $ass_e3_def, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // 4. $eca_op_signal_excessive_id: App Store signal exposes exact DOB/identity -> DENIED (SubstantivelyImpeded)
+    assert claim e4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_signal_excessive_id) { by : $reg }
+    assert claim e4_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_signal_excessive_id, datum: $d_eca_teen) { by : $reg }
+    assert claim e4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_signal_excessive_id, purpose: $p_eca_srv) { by : $reg }
+    assert claim e4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_signal_excessive_id, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_signal_excessive_id, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_signal_excessive_id, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e4_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_signal_excessive_id, basis: $b_e4, permission: $pm_e4) { by : $comp }
+    assert claim e4_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e4, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e4_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e4, operation: $eca_op_signal_excessive_id, assessment: $ass_e4_b) { by : $br_board }
+    assert claim e4_by : std::world::observation::AssessedBy(assessment: $ass_e4_b, assessor: $br_board) { by : $br_board }
+    assert claim e4_v : std::world::observation::AssessmentValue(assessment: $ass_e4_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e4_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $eca_op_signal_excessive_id, subject: $s_eca_teen, assessment: $ass_e4_mi) { by : $br_board }
+    assert claim e4_miby : std::world::observation::AssessedBy(assessment: $ass_e4_mi, assessor: $br_board) { by : $br_board }
+    assert claim e4_miv : std::world::observation::AssessmentValue(assessment: $ass_e4_mi, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e4_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_signal_excessive_id) { by : $reg }
+    assert claim e4_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_signal_excessive_id, method_kind: $EcaAgeMethodAppStoreOsAgeSignal, assessment: $ass_e4_age) { by : $br_board }
+    assert claim e4_aby : std::world::observation::AssessedBy(assessment: $ass_e4_age, assessor: $br_board) { by : $br_board }
+    assert claim e4_av : std::world::observation::AssessmentValue(assessment: $ass_e4_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e4_ex : forma::privacy::br::eca_digital::governance::EcaDigitalAgeSignalExposesExcessiveIdentity(operation: $eca_op_signal_excessive_id) { by : $comp }
+    assert claim e4_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $eca_op_signal_excessive_id, assessment: $ass_e4_def) { by : $br_board }
+    assert claim e4_dby : std::world::observation::AssessedBy(assessment: $ass_e4_def, assessor: $br_board) { by : $br_board }
+    assert claim e4_dv : std::world::observation::AssessmentValue(assessment: $ass_e4_def, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // 5. $eca_op_prohibited_signal_only: Strictly prohibited 18+ content with App Store signal ONLY -> DENIED
+    assert claim e5_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_prohibited_signal_only) { by : $reg }
+    assert claim e5_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_prohibited_signal_only, datum: $d_eca_adult_proh) { by : $reg }
+    assert claim e5_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_prohibited_signal_only, purpose: $p_eca_proh) { by : $reg }
+    assert claim e5_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_prohibited_signal_only, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e5_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_prohibited_signal_only, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e5_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_prohibited_signal_only, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e5_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_prohibited_signal_only, basis: $b_e5, permission: $pm_e5) { by : $comp }
+    assert claim e5_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e5, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e5_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e5, operation: $eca_op_prohibited_signal_only, assessment: $ass_e5_b) { by : $br_board }
+    assert claim e5_by : std::world::observation::AssessedBy(assessment: $ass_e5_b, assessor: $br_board) { by : $br_board }
+    assert claim e5_v : std::world::observation::AssessmentValue(assessment: $ass_e5_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e5_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_prohibited_signal_only) { by : $reg }
+    assert claim e5_pr : forma::privacy::br::eca_digital::governance::EcaDigitalStrictlyProhibitedMinorContent(operation: $eca_op_prohibited_signal_only) { by : $reg }
+    assert claim e5_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_prohibited_signal_only, method_kind: $EcaAgeMethodAppStoreOsAgeSignal, assessment: $ass_e5_age) { by : $br_board }
+    assert claim e5_aby : std::world::observation::AssessedBy(assessment: $ass_e5_age, assessor: $br_board) { by : $br_board }
+    assert claim e5_av : std::world::observation::AssessmentValue(assessment: $ass_e5_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // 6. $eca_op_prohibited_with_own_ver: Strictly prohibited 18+ content + App Store signal + Provider Own Verification -> GRANTED, SolelySignal = 0
+    assert claim e6_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_prohibited_with_own_ver) { by : $reg }
+    assert claim e6_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_prohibited_with_own_ver, datum: $d_eca_adult_proh) { by : $reg }
+    assert claim e6_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_prohibited_with_own_ver, purpose: $p_eca_proh) { by : $reg }
+    assert claim e6_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_prohibited_with_own_ver, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e6_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_prohibited_with_own_ver, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e6_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_prohibited_with_own_ver, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e6_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_prohibited_with_own_ver, basis: $b_e6, permission: $pm_e6) { by : $comp }
+    assert claim e6_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e6, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e6_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e6, operation: $eca_op_prohibited_with_own_ver, assessment: $ass_e6_b) { by : $br_board }
+    assert claim e6_by : std::world::observation::AssessedBy(assessment: $ass_e6_b, assessor: $br_board) { by : $br_board }
+    assert claim e6_v : std::world::observation::AssessmentValue(assessment: $ass_e6_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e6_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_prohibited_with_own_ver) { by : $reg }
+    assert claim e6_pr : forma::privacy::br::eca_digital::governance::EcaDigitalStrictlyProhibitedMinorContent(operation: $eca_op_prohibited_with_own_ver) { by : $reg }
+    assert claim e6_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_prohibited_with_own_ver, method_kind: $EcaAgeMethodAppStoreOsAgeSignal, assessment: $ass_e6_age) { by : $br_board }
+    assert claim e6_aby : std::world::observation::AssessedBy(assessment: $ass_e6_age, assessor: $br_board) { by : $br_board }
+    assert claim e6_av : std::world::observation::AssessmentValue(assessment: $ass_e6_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e6_own : forma::privacy::br::eca_digital::governance::EcaDigitalProviderOwnVerificationCompleted(operation: $eca_op_prohibited_with_own_ver, assessment: $ass_e6_own) { by : $br_board }
+    assert claim e6_oby : std::world::observation::AssessedBy(assessment: $ass_e6_own, assessor: $br_board) { by : $br_board }
+    assert claim e6_ov : std::world::observation::AssessmentValue(assessment: $ass_e6_own, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // 7. $eca_op_missing_defaults: Minor-accessible service with valid biometric age check, NO HighPrivacyDefaults -> DENIED (SubstantivelyImpeded)
+    assert claim e7_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_missing_defaults) { by : $reg }
+    assert claim e7_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_missing_defaults, datum: $d_eca_teen) { by : $reg }
+    assert claim e7_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_missing_defaults, purpose: $p_eca_srv) { by : $reg }
+    assert claim e7_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_missing_defaults, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e7_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_missing_defaults, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e7_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_missing_defaults, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e7_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_missing_defaults, basis: $b_e7, permission: $pm_e7) { by : $comp }
+    assert claim e7_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e7, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e7_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e7, operation: $eca_op_missing_defaults, assessment: $ass_e7_b) { by : $br_board }
+    assert claim e7_by : std::world::observation::AssessedBy(assessment: $ass_e7_b, assessor: $br_board) { by : $br_board }
+    assert claim e7_v : std::world::observation::AssessmentValue(assessment: $ass_e7_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e7_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $eca_op_missing_defaults, subject: $s_eca_teen, assessment: $ass_e7_mi) { by : $br_board }
+    assert claim e7_miby : std::world::observation::AssessedBy(assessment: $ass_e7_mi, assessor: $br_board) { by : $br_board }
+    assert claim e7_miv : std::world::observation::AssessmentValue(assessment: $ass_e7_mi, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e7_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $eca_op_missing_defaults) { by : $reg }
+    assert claim e7_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_missing_defaults) { by : $reg }
+    assert claim e7_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_missing_defaults, method_kind: $EcaAgeMethodPrivacyPreservingBiometric, assessment: $ass_e7_age) { by : $br_board }
+    assert claim e7_aby : std::world::observation::AssessedBy(assessment: $ass_e7_age, assessor: $br_board) { by : $br_board }
+    assert claim e7_av : std::world::observation::AssessmentValue(assessment: $ass_e7_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // 8. $eca_op_defaults_pending: Pending ($AssessmentInconclusive) HighPrivacyDefaults -> EpistemicallyIndeterminate = 1
+    assert claim e8_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_defaults_pending) { by : $reg }
+    assert claim e8_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_defaults_pending, datum: $d_eca_teen) { by : $reg }
+    assert claim e8_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_defaults_pending, purpose: $p_eca_srv) { by : $reg }
+    assert claim e8_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_defaults_pending, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e8_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_defaults_pending, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e8_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_defaults_pending, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e8_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_defaults_pending, basis: $b_e8, permission: $pm_e8) { by : $comp }
+    assert claim e8_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e8, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e8_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e8, operation: $eca_op_defaults_pending, assessment: $ass_e8_b) { by : $br_board }
+    assert claim e8_by : std::world::observation::AssessedBy(assessment: $ass_e8_b, assessor: $br_board) { by : $br_board }
+    assert claim e8_v : std::world::observation::AssessmentValue(assessment: $ass_e8_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e8_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $eca_op_defaults_pending, subject: $s_eca_teen, assessment: $ass_e8_mi) { by : $br_board }
+    assert claim e8_miby : std::world::observation::AssessedBy(assessment: $ass_e8_mi, assessor: $br_board) { by : $br_board }
+    assert claim e8_miv : std::world::observation::AssessmentValue(assessment: $ass_e8_mi, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e8_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $eca_op_defaults_pending) { by : $reg }
+    assert claim e8_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_defaults_pending) { by : $reg }
+    assert claim e8_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_defaults_pending, method_kind: $EcaAgeMethodTechnicalEstimation, assessment: $ass_e8_age) { by : $br_board }
+    assert claim e8_aby : std::world::observation::AssessedBy(assessment: $ass_e8_age, assessor: $br_board) { by : $br_board }
+    assert claim e8_av : std::world::observation::AssessmentValue(assessment: $ass_e8_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e8_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $eca_op_defaults_pending, assessment: $ass_e8_def) { by : $br_board }
+    assert claim e8_dby : std::world::observation::AssessedBy(assessment: $ass_e8_def, assessor: $br_board) { by : $br_board }
+    assert claim e8_dv : std::world::observation::AssessmentValue(assessment: $ass_e8_def, assessment_value: $AssessmentInconclusive) { by : $br_board }
+
+    // 9. $eca_op_profiling_ads_ban: Profiling + targeted ads + loot boxes on teen -> LGPD GRANTED, ECA DENIED (DeficiencyExploitationKind)
+    assert claim e9_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_profiling_ads_ban) { by : $reg }
+    assert claim e9_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_profiling_ads_ban, datum: $d_eca_teen_ads) { by : $reg }
+    assert claim e9_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_profiling_ads_ban, purpose: $p_eca_ads) { by : $reg }
+    assert claim e9_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $eca_op_profiling_ads_ban, evaluated_at: $t_eval) { by : $clock }
+    assert claim e9_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_profiling_ads_ban, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e9_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_profiling_ads_ban, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e9_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_profiling_ads_ban, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e9_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_profiling_ads_ban, universe: $UniverseOperationEvalTimes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e9_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_profiling_ads_ban, basis: $b_e9, permission: $pm_e9) { by : $clog }
+    assert claim e9_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e9, kind: $LgpdArt7Consent) { by : $clog }
+    assert claim e9_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_e9, subject: $s_eca_teen, basis: $b_e9, purpose: $p_eca_ads, granted_at: $t0) { by : $clog }
+    assert claim e9_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_e9, operation: $eca_op_profiling_ads_ban) { by : $clog }
+    assert claim e9_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $eca_op_profiling_ads_ban, subject: $s_eca_teen, assessment: $ass_e9_mi) { by : $br_board }
+    assert claim e9_miby : std::world::observation::AssessedBy(assessment: $ass_e9_mi, assessor: $br_board) { by : $br_board }
+    assert claim e9_miv : std::world::observation::AssessmentValue(assessment: $ass_e9_mi, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e9_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $eca_op_profiling_ads_ban) { by : $reg }
+    assert claim e9_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_profiling_ads_ban) { by : $reg }
+    assert claim e9_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_profiling_ads_ban, method_kind: $EcaAgeMethodDocumentVerification, assessment: $ass_e9_age) { by : $br_board }
+    assert claim e9_aby : std::world::observation::AssessedBy(assessment: $ass_e9_age, assessor: $br_board) { by : $br_board }
+    assert claim e9_av : std::world::observation::AssessmentValue(assessment: $ass_e9_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e9_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $eca_op_profiling_ads_ban, assessment: $ass_e9_def) { by : $br_board }
+    assert claim e9_dby : std::world::observation::AssessedBy(assessment: $ass_e9_def, assessor: $br_board) { by : $br_board }
+    assert claim e9_dv : std::world::observation::AssessmentValue(assessment: $ass_e9_def, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e9_bp : forma::privacy::br::eca_digital::governance::EcaDigitalBehavioralProfilingOfMinor(operation: $eca_op_profiling_ads_ban) { by : $comp }
+    assert claim e9_ta : forma::privacy::br::eca_digital::governance::EcaDigitalTargetedAdsToMinor(operation: $eca_op_profiling_ads_ban) { by : $comp }
+    assert claim e9_dp : forma::privacy::br::eca_digital::governance::EcaDigitalManipulativeDarkPatternOrLootBox(operation: $eca_op_profiling_ads_ban) { by : $comp }
+
+    // 10. $eca_op_algo_risk_trigger: Compliant teen service WITH algorithmic risk trigger -> EcaDigital GRANTED + RiskAssessmentRequired=1 + universal ImpactAssessmentLegallyRequired=1
+    assert claim e10_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_algo_risk_trigger) { by : $reg }
+    assert claim e10_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_algo_risk_trigger, datum: $d_eca_teen) { by : $reg }
+    assert claim e10_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_algo_risk_trigger, purpose: $p_eca_srv) { by : $reg }
+    assert claim e10_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_algo_risk_trigger, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e10_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_algo_risk_trigger, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e10_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_algo_risk_trigger, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e10_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_algo_risk_trigger, basis: $b_e10, permission: $pm_e10) { by : $comp }
+    assert claim e10_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e10, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e10_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e10, operation: $eca_op_algo_risk_trigger, assessment: $ass_e10_b) { by : $br_board }
+    assert claim e10_by : std::world::observation::AssessedBy(assessment: $ass_e10_b, assessor: $br_board) { by : $br_board }
+    assert claim e10_v : std::world::observation::AssessmentValue(assessment: $ass_e10_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e10_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $eca_op_algo_risk_trigger, subject: $s_eca_teen, assessment: $ass_e10_mi) { by : $br_board }
+    assert claim e10_miby : std::world::observation::AssessedBy(assessment: $ass_e10_mi, assessor: $br_board) { by : $br_board }
+    assert claim e10_miv : std::world::observation::AssessmentValue(assessment: $ass_e10_mi, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e10_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $eca_op_algo_risk_trigger) { by : $reg }
+    assert claim e10_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $eca_op_algo_risk_trigger) { by : $reg }
+    assert claim e10_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $eca_op_algo_risk_trigger, method_kind: $EcaAgeMethodPrivacyPreservingBiometric, assessment: $ass_e10_age) { by : $br_board }
+    assert claim e10_aby : std::world::observation::AssessedBy(assessment: $ass_e10_age, assessor: $br_board) { by : $br_board }
+    assert claim e10_av : std::world::observation::AssessmentValue(assessment: $ass_e10_age, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e10_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $eca_op_algo_risk_trigger, assessment: $ass_e10_def) { by : $br_board }
+    assert claim e10_dby : std::world::observation::AssessedBy(assessment: $ass_e10_def, assessor: $br_board) { by : $br_board }
+    assert claim e10_dv : std::world::observation::AssessmentValue(assessment: $ass_e10_def, assessment_value: $AssessmentFavorable) { by : $br_board }
+    assert claim e10_risk : forma::privacy::br::eca_digital::governance::EcaDigitalAlgorithmicRiskTriggerPresent(operation: $eca_op_algo_risk_trigger) { by : $comp }
+    assert claim e10_ia : forma::privacy::obligations::lifecycle::ImpactAssessmentCompletedClaimed(operation: $eca_op_algo_risk_trigger, assessment: $ass_e10_ia) { by : $comp }
+    assert claim e10_iaby : std::world::observation::AssessedBy(assessment: $ass_e10_ia, assessor: $br_board) { by : $br_board }
+    assert claim e10_iav : std::world::observation::AssessmentValue(assessment: $ass_e10_ia, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // 11. $eca_op_adult_only_passthrough: Adult-only, non-minor-accessible, non-age-gated -> ECA GRANTED, no risk trigger
+    assert claim e11_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $br_ctrl, privacy_role: $role_controller, operation: $eca_op_adult_only_passthrough) { by : $reg }
+    assert claim e11_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $eca_op_adult_only_passthrough, datum: $d_eca_adult) { by : $reg }
+    assert claim e11_p : forma::privacy::core::processing::OperationHasPurpose(operation: $eca_op_adult_only_passthrough, purpose: $p_eca_srv) { by : $reg }
+    assert claim e11_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_adult_only_passthrough, universe: $UniverseOperationData, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e11_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_adult_only_passthrough, universe: $UniverseOperationSubjects, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e11_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $eca_op_adult_only_passthrough, universe: $UniverseOperationPurposes, authority: $br_board, closure_basis: $cb) { by : $br_board }
+    assert claim e11_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $eca_op_adult_only_passthrough, basis: $b_e11, permission: $pm_e11) { by : $comp }
+    assert claim e11_k : forma::privacy::core::basis::BasisHasKind(basis: $b_e11, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim e11_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_e11, operation: $eca_op_adult_only_passthrough, assessment: $ass_e11_b) { by : $br_board }
+    assert claim e11_by : std::world::observation::AssessedBy(assessment: $ass_e11_b, assessor: $br_board) { by : $br_board }
+    assert claim e11_v : std::world::observation::AssessmentValue(assessment: $ass_e11_b, assessment_value: $AssessmentFavorable) { by : $br_board }
+
+    // Strict tripartition audit
+    relation EcaTripartitionOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation EcaTripartitionOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+
+    rule EcaOverlapAB using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationSubstantivelyImpeded(operation: ?op)
+        derive positive EcaTripartitionOverlap(operation: ?op)
+    }
+
+    rule EcaOverlapAE using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive EcaTripartitionOverlap(operation: ?op)
+    }
+
+    rule EcaOverlapBE using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive EcaTripartitionOverlap(operation: ?op)
+    }
+
+    rule EcaOrphanDetect using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::br::eca_digital::diagnostics::EcaDigitalOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive EcaTripartitionOrphan(operation: ?op)
+    }
+
+    infer AllDeclaredEcaOps() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+    }
+
+    infer CheckEcaTripartitionClean() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal EcaTripartitionOverlap(operation: ?op)
+        goal EcaTripartitionOrphan(operation: ?op)
+    }
+}

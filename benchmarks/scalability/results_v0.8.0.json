@@ -1,0 +1,916 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "timestamp_utc": "2026-12-06T06:29:38Z",
+    "platform": "Linux-7.0.0-44-generic-x86_64-desconhecido-with-glibc2.43",
+    "kernel": "7.0.0-44-generic",
+    "cpu_model": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "cpu_count": 16,
+    "python_version": "3.14.4",
+    "formasl_version": "formasl 0.1.0",
+    "sealed_package_version": "0.8.0",
+    "sealed_package_digest": "sha256:c7d91907784d5f702f4f5c7e15fd92ee005ad1a40feba34b63bc2f5b37e38339",
+    "stdlib_provider_digest": "sha256:7c086881d332d57a94136af6c326b1383189d6531c38d700740e78f2ca24e4cc",
+    "runs_per_point": 3
+  },
+  "part_a_operation_scaling": [
+    {
+      "ops": 1,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 122.54,
+        "min": 121.4,
+        "max": 128.03
+      },
+      "auth_ms": {
+        "median": 128.75,
+        "min": 127.19,
+        "max": 131.16
+      },
+      "batch_rss_mb": {
+        "median": 18.43,
+        "min": 18.41,
+        "max": 18.6
+      },
+      "auth_rss_mb": {
+        "median": 18.8,
+        "min": 18.65,
+        "max": 18.84
+      },
+      "gas_consumed": {
+        "median": 23852,
+        "min": 23852,
+        "max": 23852
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 128.03,
+          "auth_ms": 131.16,
+          "batch_rss_mb": 18.41,
+          "auth_rss_mb": 18.8,
+          "gas_consumed": 23852,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 121.4,
+          "auth_ms": 128.75,
+          "batch_rss_mb": 18.6,
+          "auth_rss_mb": 18.84,
+          "gas_consumed": 23852,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 122.54,
+          "auth_ms": 127.19,
+          "batch_rss_mb": 18.43,
+          "auth_rss_mb": 18.65,
+          "gas_consumed": 23852,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "ops": 10,
+      "expected": 5,
+      "actual": 5,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 161.33,
+        "min": 158.54,
+        "max": 164.05
+      },
+      "auth_ms": {
+        "median": 167.53,
+        "min": 164.1,
+        "max": 170.61
+      },
+      "batch_rss_mb": {
+        "median": 20.81,
+        "min": 20.71,
+        "max": 20.96
+      },
+      "auth_rss_mb": {
+        "median": 20.86,
+        "min": 20.75,
+        "max": 21.07
+      },
+      "gas_consumed": {
+        "median": 107007,
+        "min": 107007,
+        "max": 107007
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 158.54,
+          "auth_ms": 167.53,
+          "batch_rss_mb": 20.96,
+          "auth_rss_mb": 20.86,
+          "gas_consumed": 107007,
+          "expected": 5,
+          "actual": 5,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 164.05,
+          "auth_ms": 164.1,
+          "batch_rss_mb": 20.81,
+          "auth_rss_mb": 20.75,
+          "gas_consumed": 107007,
+          "expected": 5,
+          "actual": 5,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 161.33,
+          "auth_ms": 170.61,
+          "batch_rss_mb": 20.71,
+          "auth_rss_mb": 21.07,
+          "gas_consumed": 107007,
+          "expected": 5,
+          "actual": 5,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "ops": 25,
+      "expected": 13,
+      "actual": 13,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 240.33,
+        "min": 235.24,
+        "max": 240.74
+      },
+      "auth_ms": {
+        "median": 247.16,
+        "min": 243.18,
+        "max": 249.68
+      },
+      "batch_rss_mb": {
+        "median": 31.92,
+        "min": 31.76,
+        "max": 32.2
+      },
+      "auth_rss_mb": {
+        "median": 32.16,
+        "min": 31.94,
+        "max": 32.33
+      },
+      "gas_consumed": {
+        "median": 330522,
+        "min": 330522,
+        "max": 330522
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 240.74,
+          "auth_ms": 243.18,
+          "batch_rss_mb": 31.76,
+          "auth_rss_mb": 31.94,
+          "gas_consumed": 330522,
+          "expected": 13,
+          "actual": 13,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 240.33,
+          "auth_ms": 249.68,
+          "batch_rss_mb": 32.2,
+          "auth_rss_mb": 32.33,
+          "gas_consumed": 330522,
+          "expected": 13,
+          "actual": 13,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 235.24,
+          "auth_ms": 247.16,
+          "batch_rss_mb": 31.92,
+          "auth_rss_mb": 32.16,
+          "gas_consumed": 330522,
+          "expected": 13,
+          "actual": 13,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "ops": 50,
+      "expected": 25,
+      "actual": 25,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 409.91,
+        "min": 407.88,
+        "max": 415.66
+      },
+      "auth_ms": {
+        "median": 418.82,
+        "min": 413.47,
+        "max": 436.54
+      },
+      "batch_rss_mb": {
+        "median": 51.22,
+        "min": 51.07,
+        "max": 51.24
+      },
+      "auth_rss_mb": {
+        "median": 51.12,
+        "min": 51.09,
+        "max": 51.3
+      },
+      "gas_consumed": {
+        "median": 940047,
+        "min": 940047,
+        "max": 940047
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 415.66,
+          "auth_ms": 436.54,
+          "batch_rss_mb": 51.24,
+          "auth_rss_mb": 51.12,
+          "gas_consumed": 940047,
+          "expected": 25,
+          "actual": 25,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 407.88,
+          "auth_ms": 418.82,
+          "batch_rss_mb": 51.22,
+          "auth_rss_mb": 51.3,
+          "gas_consumed": 940047,
+          "expected": 25,
+          "actual": 25,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 409.91,
+          "auth_ms": 413.47,
+          "batch_rss_mb": 51.07,
+          "auth_rss_mb": 51.09,
+          "gas_consumed": 940047,
+          "expected": 25,
+          "actual": 25,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "ops": 100,
+      "expected": 50,
+      "actual": 50,
+      "status": "GRANTED",
+      "batch_ms": {
+        "median": 895.56,
+        "min": 885.83,
+        "max": 901.65
+      },
+      "auth_ms": {
+        "median": 888.85,
+        "min": 880.23,
+        "max": 904.64
+      },
+      "batch_rss_mb": {
+        "median": 89.29,
+        "min": 89.07,
+        "max": 89.51
+      },
+      "auth_rss_mb": {
+        "median": 89.62,
+        "min": 89.54,
+        "max": 89.7
+      },
+      "gas_consumed": {
+        "median": 3047847,
+        "min": 3047847,
+        "max": 3047847
+      },
+      "runs": [
+        {
+          "run": 1,
+          "batch_ms": 895.56,
+          "auth_ms": 880.23,
+          "batch_rss_mb": 89.07,
+          "auth_rss_mb": 89.7,
+          "gas_consumed": 3047847,
+          "expected": 50,
+          "actual": 50,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "batch_ms": 885.83,
+          "auth_ms": 888.85,
+          "batch_rss_mb": 89.51,
+          "auth_rss_mb": 89.54,
+          "gas_consumed": 3047847,
+          "expected": 50,
+          "actual": 50,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "batch_ms": 901.65,
+          "auth_ms": 904.64,
+          "batch_rss_mb": 89.29,
+          "auth_rss_mb": 89.62,
+          "gas_consumed": 3047847,
+          "expected": 50,
+          "actual": 50,
+          "status": "GRANTED"
+        }
+      ]
+    }
+  ],
+  "part_b_lineage_depth_scaling": [
+    {
+      "hops": 1,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 119.32,
+        "min": 117.75,
+        "max": 120.2
+      },
+      "auth_ms": {
+        "median": 127.82,
+        "min": 126.5,
+        "max": 132.09
+      },
+      "infer_rss_mb": {
+        "median": 18.7,
+        "min": 18.64,
+        "max": 18.85
+      },
+      "auth_rss_mb": {
+        "median": 18.79,
+        "min": 18.56,
+        "max": 18.82
+      },
+      "infer_gas": {
+        "median": 26129,
+        "min": 26129,
+        "max": 26129
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 119.32,
+          "auth_ms": 127.82,
+          "infer_rss_mb": 18.64,
+          "auth_rss_mb": 18.79,
+          "infer_gas": 26129,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 117.75,
+          "auth_ms": 126.5,
+          "infer_rss_mb": 18.7,
+          "auth_rss_mb": 18.56,
+          "infer_gas": 26129,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 120.2,
+          "auth_ms": 132.09,
+          "infer_rss_mb": 18.85,
+          "auth_rss_mb": 18.82,
+          "infer_gas": 26129,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "hops": 3,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 125.57,
+        "min": 121.45,
+        "max": 133.47
+      },
+      "auth_ms": {
+        "median": 131.49,
+        "min": 129.78,
+        "max": 133.94
+      },
+      "infer_rss_mb": {
+        "median": 18.53,
+        "min": 18.3,
+        "max": 18.55
+      },
+      "auth_rss_mb": {
+        "median": 18.59,
+        "min": 18.49,
+        "max": 18.66
+      },
+      "infer_gas": {
+        "median": 65516,
+        "min": 65516,
+        "max": 65516
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 121.45,
+          "auth_ms": 131.49,
+          "infer_rss_mb": 18.55,
+          "auth_rss_mb": 18.49,
+          "infer_gas": 65516,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 133.47,
+          "auth_ms": 133.94,
+          "infer_rss_mb": 18.3,
+          "auth_rss_mb": 18.59,
+          "infer_gas": 65516,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 125.57,
+          "auth_ms": 129.78,
+          "infer_rss_mb": 18.53,
+          "auth_rss_mb": 18.66,
+          "infer_gas": 65516,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "hops": 5,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 128.16,
+        "min": 127.21,
+        "max": 130.18
+      },
+      "auth_ms": {
+        "median": 132.72,
+        "min": 131.39,
+        "max": 134.79
+      },
+      "infer_rss_mb": {
+        "median": 18.66,
+        "min": 18.63,
+        "max": 18.68
+      },
+      "auth_rss_mb": {
+        "median": 18.86,
+        "min": 18.84,
+        "max": 18.86
+      },
+      "infer_gas": {
+        "median": 123172,
+        "min": 123172,
+        "max": 123172
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 127.21,
+          "auth_ms": 132.72,
+          "infer_rss_mb": 18.66,
+          "auth_rss_mb": 18.86,
+          "infer_gas": 123172,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 130.18,
+          "auth_ms": 134.79,
+          "infer_rss_mb": 18.63,
+          "auth_rss_mb": 18.84,
+          "infer_gas": 123172,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 128.16,
+          "auth_ms": 131.39,
+          "infer_rss_mb": 18.68,
+          "auth_rss_mb": 18.86,
+          "infer_gas": 123172,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "hops": 8,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 133.89,
+        "min": 131.35,
+        "max": 138.83
+      },
+      "auth_ms": {
+        "median": 139.32,
+        "min": 137.64,
+        "max": 140.24
+      },
+      "infer_rss_mb": {
+        "median": 18.81,
+        "min": 18.7,
+        "max": 18.94
+      },
+      "auth_rss_mb": {
+        "median": 18.82,
+        "min": 18.8,
+        "max": 18.85
+      },
+      "infer_gas": {
+        "median": 258136,
+        "min": 258136,
+        "max": 258136
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 131.35,
+          "auth_ms": 137.64,
+          "infer_rss_mb": 18.81,
+          "auth_rss_mb": 18.82,
+          "infer_gas": 258136,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 133.89,
+          "auth_ms": 139.32,
+          "infer_rss_mb": 18.7,
+          "auth_rss_mb": 18.8,
+          "infer_gas": 258136,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 138.83,
+          "auth_ms": 140.24,
+          "infer_rss_mb": 18.94,
+          "auth_rss_mb": 18.85,
+          "infer_gas": 258136,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    },
+    {
+      "hops": 10,
+      "expected": 1,
+      "actual": 1,
+      "status": "GRANTED",
+      "infer_ms": {
+        "median": 138.2,
+        "min": 138.18,
+        "max": 141.68
+      },
+      "auth_ms": {
+        "median": 150.7,
+        "min": 145.79,
+        "max": 155.47
+      },
+      "infer_rss_mb": {
+        "median": 18.85,
+        "min": 18.56,
+        "max": 18.88
+      },
+      "auth_rss_mb": {
+        "median": 18.88,
+        "min": 18.86,
+        "max": 19.0
+      },
+      "infer_gas": {
+        "median": 391807,
+        "min": 391807,
+        "max": 391807
+      },
+      "runs": [
+        {
+          "run": 1,
+          "infer_ms": 138.18,
+          "auth_ms": 150.7,
+          "infer_rss_mb": 18.56,
+          "auth_rss_mb": 18.88,
+          "infer_gas": 391807,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 2,
+          "infer_ms": 141.68,
+          "auth_ms": 155.47,
+          "infer_rss_mb": 18.88,
+          "auth_rss_mb": 19.0,
+          "infer_gas": 391807,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        },
+        {
+          "run": 3,
+          "infer_ms": 138.2,
+          "auth_ms": 145.79,
+          "infer_rss_mb": 18.85,
+          "auth_rss_mb": 18.86,
+          "infer_gas": 391807,
+          "expected": 1,
+          "actual": 1,
+          "status": "GRANTED"
+        }
+      ]
+    }
+  ],
+  "part_c_diagnostics": [
+    {
+      "ops": 10,
+      "expected": {
+        "admissible": 4,
+        "impeded": 3,
+        "indeterminate": 3
+      },
+      "actual": {
+        "admissible": 4,
+        "impeded": 3,
+        "indeterminate": 3
+      },
+      "diag_ms": {
+        "median": 194.75,
+        "min": 189.5,
+        "max": 198.42
+      },
+      "diag_rss_mb": {
+        "median": 21.62,
+        "min": 21.54,
+        "max": 21.96
+      },
+      "gas_consumed": {
+        "median": 194567,
+        "min": 194567,
+        "max": 194567
+      },
+      "runs": [
+        {
+          "run": 1,
+          "diag_ms": 194.75,
+          "diag_rss_mb": 21.54,
+          "gas_consumed": 194567,
+          "expected": {
+            "admissible": 4,
+            "impeded": 3,
+            "indeterminate": 3
+          },
+          "actual": {
+            "admissible": 4,
+            "impeded": 3,
+            "indeterminate": 3
+          }
+        },
+        {
+          "run": 2,
+          "diag_ms": 189.5,
+          "diag_rss_mb": 21.62,
+          "gas_consumed": 194567,
+          "expected": {
+            "admissible": 4,
+            "impeded": 3,
+            "indeterminate": 3
+          },
+          "actual": {
+            "admissible": 4,
+            "impeded": 3,
+            "indeterminate": 3
+          }
+        },
+        {
+          "run": 3,
+          "diag_ms": 198.42,
+          "diag_rss_mb": 21.96,
+          "gas_consumed": 194567,
+          "expected": {
+            "admissible": 4,
+            "impeded": 3,
+            "indeterminate": 3
+          },
+          "actual": {
+            "admissible": 4,
+            "impeded": 3,
+            "indeterminate": 3
+          }
+        }
+      ]
+    },
+    {
+      "ops": 50,
+      "expected": {
+        "admissible": 17,
+        "impeded": 17,
+        "indeterminate": 16
+      },
+      "actual": {
+        "admissible": 17,
+        "impeded": 17,
+        "indeterminate": 16
+      },
+      "diag_ms": {
+        "median": 477.17,
+        "min": 474.64,
+        "max": 488.98
+      },
+      "diag_rss_mb": {
+        "median": 55.02,
+        "min": 55.0,
+        "max": 55.08
+      },
+      "gas_consumed": {
+        "median": 1992401,
+        "min": 1992401,
+        "max": 1992401
+      },
+      "runs": [
+        {
+          "run": 1,
+          "diag_ms": 477.17,
+          "diag_rss_mb": 55.08,
+          "gas_consumed": 1992401,
+          "expected": {
+            "admissible": 17,
+            "impeded": 17,
+            "indeterminate": 16
+          },
+          "actual": {
+            "admissible": 17,
+            "impeded": 17,
+            "indeterminate": 16
+          }
+        },
+        {
+          "run": 2,
+          "diag_ms": 474.64,
+          "diag_rss_mb": 55.02,
+          "gas_consumed": 1992401,
+          "expected": {
+            "admissible": 17,
+            "impeded": 17,
+            "indeterminate": 16
+          },
+          "actual": {
+            "admissible": 17,
+            "impeded": 17,
+            "indeterminate": 16
+          }
+        },
+        {
+          "run": 3,
+          "diag_ms": 488.98,
+          "diag_rss_mb": 55.0,
+          "gas_consumed": 1992401,
+          "expected": {
+            "admissible": 17,
+            "impeded": 17,
+            "indeterminate": 16
+          },
+          "actual": {
+            "admissible": 17,
+            "impeded": 17,
+            "indeterminate": 16
+          }
+        }
+      ]
+    },
+    {
+      "ops": 100,
+      "expected": {
+        "admissible": 34,
+        "impeded": 33,
+        "indeterminate": 33
+      },
+      "actual": {
+        "admissible": 34,
+        "impeded": 33,
+        "indeterminate": 33
+      },
+      "diag_ms": {
+        "median": 1006.15,
+        "min": 1000.01,
+        "max": 1012.85
+      },
+      "diag_rss_mb": {
+        "median": 95.65,
+        "min": 95.34,
+        "max": 95.7
+      },
+      "gas_consumed": {
+        "median": 6795917,
+        "min": 6795917,
+        "max": 6795917
+      },
+      "runs": [
+        {
+          "run": 1,
+          "diag_ms": 1006.15,
+          "diag_rss_mb": 95.34,
+          "gas_consumed": 6795917,
+          "expected": {
+            "admissible": 34,
+            "impeded": 33,
+            "indeterminate": 33
+          },
+          "actual": {
+            "admissible": 34,
+            "impeded": 33,
+            "indeterminate": 33
+          }
+        },
+        {
+          "run": 2,
+          "diag_ms": 1012.85,
+          "diag_rss_mb": 95.65,
+          "gas_consumed": 6795917,
+          "expected": {
+            "admissible": 34,
+            "impeded": 33,
+            "indeterminate": 33
+          },
+          "actual": {
+            "admissible": 34,
+            "impeded": 33,
+            "indeterminate": 33
+          }
+        },
+        {
+          "run": 3,
+          "diag_ms": 1000.01,
+          "diag_rss_mb": 95.7,
+          "gas_consumed": 6795917,
+          "expected": {
+            "admissible": 34,
+            "impeded": 33,
+            "indeterminate": 33
+          },
+          "actual": {
+            "admissible": 34,
+            "impeded": 33,
+            "indeterminate": 33
+          }
+        }
+      ]
+    }
+  ]
+}

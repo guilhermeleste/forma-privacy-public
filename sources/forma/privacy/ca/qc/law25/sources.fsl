@@ -1,0 +1,97 @@
+/// FormaPrivacy Quebec Law 25 (Act to modernize legislative provisions as regards the
+/// protection of personal information, S.Q. 2021, c. 25) normative sources & markers:
+///   - Sec. 14 separate, clear & manifest consent (express for sensitive data) + strict < 14 minor threshold;
+///   - Sec. 9.1 privacy by default for public technological products/services;
+///   - Sec. 8.1 strict opt-in requirement for identification, localization, and profiling technologies;
+///   - Sec. 12.1 transparency, parameters & human review for exclusively automated decisions;
+///   - Sec. 3.3 / 17 / 21 mandatory PIAs & Sec. 17 out-of-Quebec adequacy PIA + written agreement.
+module forma::privacy::ca::qc::law25::sources {
+    import std::world::time
+    import std::world::classification
+    import forma::privacy::core::basis
+
+    content QcLaw25NormativeRegistry
+
+    type QcLaw25ExceptionKind
+    type QcLaw25PiaTriggerKind
+    type QcLaw25OperationDeficiencyKind
+
+    assert claim qc_law25_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $QcLaw25Act2021Source,
+        normative_revision: $QcLaw25Sq2021c25Rev,
+        publication_time: $t_2021_09_22,
+        validity_interval: $interval_qc_law25_2024_onward,
+        applicability_scope: $QcLaw25EnterprisePrivateSectorScope,
+        review_obligation: $QcCaiCommissionOversightReview
+    ) { by : $QcLaw25NormativeRegistry }
+
+    // Sensitivity scheme tag (Sec. 12 / 14 strict express consent threshold)
+    relation QcLaw25SensitiveSchemeTag {
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    assert claim qc_sens_scheme : QcLaw25SensitiveSchemeTag(
+        scheme: $QcLaw25SensitiveScheme
+    ) { by : $QcLaw25NormativeRegistry }
+
+    // Sec. 12 & Sec. 18 statutory exceptions without consent
+    relation QcLaw25AllowedExceptionKind {
+        role exception_kind: QcLaw25ExceptionKind
+    }
+
+    assert claim qc_ex_compat : QcLaw25AllowedExceptionKind(exception_kind: $QcLaw25Sec12CompatiblePurpose) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_ex_ben : QcLaw25AllowedExceptionKind(exception_kind: $QcLaw25Sec12BenefitOfSubject) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_ex_sec : QcLaw25AllowedExceptionKind(exception_kind: $QcLaw25Sec12FraudSecurity) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_ex_ctr : QcLaw25AllowedExceptionKind(exception_kind: $QcLaw25Sec12ContractDelivery) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_ex_res : QcLaw25AllowedExceptionKind(exception_kind: $QcLaw25Sec12ResearchDeidentified) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_ex_18 : QcLaw25AllowedExceptionKind(exception_kind: $QcLaw25Sec18StatutoryAuth) { by : $QcLaw25NormativeRegistry }
+
+    // Mandatory PIA triggers (Secs. 3.3, 17, 21)
+    relation QcLaw25PiaTriggerMarker {
+        role trigger_kind: QcLaw25PiaTriggerKind
+    }
+
+    assert claim qc_pia_sys : QcLaw25PiaTriggerMarker(trigger_kind: $QcLaw25Sec3_3SystemOrElectronicService) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_pia_tr : QcLaw25PiaTriggerMarker(trigger_kind: $QcLaw25Sec17CrossBorderTransfer) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_pia_res : QcLaw25PiaTriggerMarker(trigger_kind: $QcLaw25Sec21ResearchWithoutConsent) { by : $QcLaw25NormativeRegistry }
+
+    // Deficiency tags
+    relation QcLaw25DeficiencyNoEnterpriseKind { role kind: QcLaw25OperationDeficiencyKind }
+    relation QcLaw25DeficiencyConsentNotSeparateOrMissingKind { role kind: QcLaw25OperationDeficiencyKind }
+    relation QcLaw25DeficiencySensitiveExpressMissingKind { role kind: QcLaw25OperationDeficiencyKind }
+    relation QcLaw25DeficiencyMinorUnder14ParentalMissingKind { role kind: QcLaw25OperationDeficiencyKind }
+    relation QcLaw25DeficiencyPrivacyByDefaultMissingKind { role kind: QcLaw25OperationDeficiencyKind }
+    relation QcLaw25DeficiencyTrackingOptInMissingKind { role kind: QcLaw25OperationDeficiencyKind }
+    relation QcLaw25DeficiencyAdmSafeguardsMissingKind { role kind: QcLaw25OperationDeficiencyKind }
+    relation QcLaw25DeficiencyCoreIntegrityOrClosedWorldKind { role kind: QcLaw25OperationDeficiencyKind }
+    relation QcLaw25DeficiencyProcessorGovernanceKind { role kind: QcLaw25OperationDeficiencyKind }
+
+    assert claim qc_def_ent : QcLaw25DeficiencyNoEnterpriseKind(kind: $QcDeficiencyNoEnterpriseController) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_def_cns : QcLaw25DeficiencyConsentNotSeparateOrMissingKind(kind: $QcDeficiencyConsentNotSeparateOrMissing) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_def_sen : QcLaw25DeficiencySensitiveExpressMissingKind(kind: $QcDeficiencySensitiveExpressConsentMissing) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_def_kid : QcLaw25DeficiencyMinorUnder14ParentalMissingKind(kind: $QcDeficiencyMinorUnder14ParentalMissing) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_def_pbd : QcLaw25DeficiencyPrivacyByDefaultMissingKind(kind: $QcDeficiencyPrivacyByDefaultMissing) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_def_trk : QcLaw25DeficiencyTrackingOptInMissingKind(kind: $QcDeficiencyTrackingOptInMissing) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_def_adm : QcLaw25DeficiencyAdmSafeguardsMissingKind(kind: $QcDeficiencyAdmSec12_1SafeguardsMissing) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_def_cor : QcLaw25DeficiencyCoreIntegrityOrClosedWorldKind(kind: $QcDeficiencyCoreIntegrityOrClosedWorld) { by : $QcLaw25NormativeRegistry }
+    assert claim qc_def_prc : QcLaw25DeficiencyProcessorGovernanceKind(kind: $QcDeficiencyProcessorGovernance) { by : $QcLaw25NormativeRegistry }
+
+    export {
+        QcLaw25NormativeRegistry,
+        QcLaw25ExceptionKind,
+        QcLaw25PiaTriggerKind,
+        QcLaw25OperationDeficiencyKind,
+        QcLaw25SensitiveSchemeTag,
+        QcLaw25AllowedExceptionKind,
+        QcLaw25PiaTriggerMarker,
+        QcLaw25DeficiencyNoEnterpriseKind,
+        QcLaw25DeficiencyConsentNotSeparateOrMissingKind,
+        QcLaw25DeficiencySensitiveExpressMissingKind,
+        QcLaw25DeficiencyMinorUnder14ParentalMissingKind,
+        QcLaw25DeficiencyPrivacyByDefaultMissingKind,
+        QcLaw25DeficiencyTrackingOptInMissingKind,
+        QcLaw25DeficiencyAdmSafeguardsMissingKind,
+        QcLaw25DeficiencyCoreIntegrityOrClosedWorldKind,
+        QcLaw25DeficiencyProcessorGovernanceKind
+    }
+}

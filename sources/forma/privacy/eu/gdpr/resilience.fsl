@@ -1,0 +1,166 @@
+/// FormaPrivacy EU GDPR static structural resilience analysis:
+/// detects single-basis Art. 6 fragility (via native ?b1 != ?b2), Art. 6 consent-only
+/// exposure, Art. 9 explicit-consent-only fragility for special categories, and Ch. V
+/// transfer dependence solely on Art. 45 adequacy (e.g., Decision (EU) 2026/179) without
+/// an established Art. 46 SCC or BCR fallback mechanism.
+module forma::privacy::eu::gdpr::resilience {
+    import forma::privacy::core::foundation
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::eu::gdpr::sources
+    import forma::privacy::eu::gdpr::legal_bases
+    import forma::privacy::eu::gdpr::rights_transfers_dpia
+
+    content GdprResilienceContext
+
+    relation GdprOperationHasMultipleEstablishedBases {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationHasEstablishedNonConsentBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationHasSingleEstablishedBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationDependsSolelyOnConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GdprArt9HasNonConsentException {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GdprOperationArt9DependsSolelyOnExplicitConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation GdprTransferHasFallbackMechanism {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation GdprTransferDependsSolelyOnAdequacyInstrument {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveGdprMultipleEstablishedBases using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::legal_bases::GdprArt6BasisEstablished(operation: ?op, controller: ?c1, basis: ?b1)
+        when forma::privacy::eu::gdpr::legal_bases::GdprArt6BasisEstablished(operation: ?op, controller: ?c2, basis: ?b2)
+        where ?b1 != ?b2
+        derive positive GdprOperationHasMultipleEstablishedBases(operation: ?op)
+    }
+
+    rule DeriveGdprSingleEstablishedBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::legal_bases::GdprArt6BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        naf GdprOperationHasMultipleEstablishedBases(operation: ?op)
+        derive positive GdprOperationHasSingleEstablishedBasis(operation: ?op, basis: ?b)
+    }
+
+    rule MarkGdprHasEstablishedNonConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::legal_bases::GdprArt6BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k)
+        derive positive GdprOperationHasEstablishedNonConsentBasis(operation: ?op)
+    }
+
+    rule DeriveGdprDependsSolelyOnConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::legal_bases::GdprArt6BasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b
+        )
+        naf GdprOperationHasEstablishedNonConsentBasis(operation: ?op)
+        derive positive GdprOperationDependsSolelyOnConsent(operation: ?op)
+    }
+
+    rule MarkGdprArt9NonConsentException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::eu::gdpr::legal_bases::GdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::eu::gdpr::sources::GdprArt9AllowedExceptionKind(exception_kind: ?k)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf forma::privacy::eu::gdpr::sources::GdprArt9ExplicitConsentKindTag(exception_kind: ?k)
+        naf forma::privacy::eu::gdpr::legal_bases::AmbiguousReusedGdprArt9Assessment(assessment: ?ass)
+        naf forma::privacy::eu::gdpr::legal_bases::GdprArt9ExceptionContradicted(operation: ?op, exception_kind: ?k)
+        derive positive GdprArt9HasNonConsentException(operation: ?op)
+    }
+
+    rule DeriveGdprArt9SolelyOnExplicitConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::legal_bases::GdprArt9ExceptionEstablished(operation: ?op)
+        naf GdprArt9HasNonConsentException(operation: ?op)
+        derive positive GdprOperationArt9DependsSolelyOnExplicitConsent(operation: ?op)
+    }
+
+    rule MarkGdprFallbackFromScc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::rights_transfers_dpia::GdprArt46StandardContractualClauses(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive GdprTransferHasFallbackMechanism(transfer: ?tr)
+    }
+
+    rule MarkGdprFallbackFromBcr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::rights_transfers_dpia::GdprArt46BindingCorporateRules(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive GdprTransferHasFallbackMechanism(transfer: ?tr)
+    }
+
+    rule DeriveGdprTransferSolelyOnAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::eu::gdpr::rights_transfers_dpia::GdprArt45Adequacy(transfer: ?tr, instrument: ?inst)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        naf GdprTransferHasFallbackMechanism(transfer: ?tr)
+        derive positive GdprTransferDependsSolelyOnAdequacyInstrument(transfer: ?tr, instrument: ?inst)
+    }
+
+    infer CheckGdprSingleEstablishedBasis($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprOperationHasSingleEstablishedBasis(operation: $op, basis: ?b)
+    }
+
+    infer CheckGdprDependsSolelyOnConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprOperationDependsSolelyOnConsent(operation: $op)
+    }
+
+    infer CheckGdprArt9SolelyOnExplicitConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprOperationArt9DependsSolelyOnExplicitConsent(operation: $op)
+    }
+
+    infer CheckGdprTransferSolelyOnAdequacy($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal GdprTransferDependsSolelyOnAdequacyInstrument(transfer: $transfer, instrument: ?inst)
+    }
+
+    export {
+        GdprResilienceContext,
+        GdprOperationHasMultipleEstablishedBases,
+        GdprOperationHasEstablishedNonConsentBasis,
+        GdprOperationHasSingleEstablishedBasis,
+        GdprOperationDependsSolelyOnConsent,
+        GdprArt9HasNonConsentException,
+        GdprOperationArt9DependsSolelyOnExplicitConsent,
+        GdprTransferHasFallbackMechanism,
+        GdprTransferDependsSolelyOnAdequacyInstrument,
+        DeriveGdprMultipleEstablishedBases,
+        DeriveGdprSingleEstablishedBasis,
+        MarkGdprHasEstablishedNonConsent,
+        DeriveGdprDependsSolelyOnConsent,
+        MarkGdprArt9NonConsentException,
+        DeriveGdprArt9SolelyOnExplicitConsent,
+        MarkGdprFallbackFromScc,
+        MarkGdprFallbackFromBcr,
+        DeriveGdprTransferSolelyOnAdequacy,
+        CheckGdprSingleEstablishedBasis,
+        CheckGdprDependsSolelyOnConsent,
+        CheckGdprArt9SolelyOnExplicitConsent,
+        CheckGdprTransferSolelyOnAdequacy
+    }
+}

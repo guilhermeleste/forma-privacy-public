@@ -1,0 +1,138 @@
+/// Adversarial Impact, Obligations & Non-Automatic RIPD Suite (v0.5.0):
+/// 1. 2-hop lineage d_root -> d_derived -> d_retained: all 3 are ErasureImpactCandidate;
+///    d_root and d_derived establish ErasureObligationEstablished; d_retained (active Art. 16 I
+///    retention) establishes RetentionObligationEstablished and NOT ErasureObligationEstablished.
+/// 2. Third-party right admitted on d_third_party blocks ErasureObligationEstablished despite impact reach.
+/// 3. Art. 18 § 6: downstream recipient without excuse -> required; admitted $LgpdArt18Par6DisproportionateEffort ->
+///    candidate only, NOT required; unilateral unassessed excuse -> STILL required!
+/// 4. RIPD (Arts. 10 § 3 / 38): high-risk trigger emits LgpdRipdRiskTriggerDetected & LgpdRipdRecommended
+///    with ZERO ImpactAssessmentLegallyRequired and ZERO LgpdRipdRequestedByAuthority until ANPD requests it.
+module forma::privacy::adversarial::adv_impact_obligations_ripd {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::impact::erasure
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::obligations
+
+    assert claim obl_auth_clos : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $obl_board, scope: $ScopeWorldClosure
+    ) { by : $registry }
+    assert claim obl_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $obl_board, scope: $ScopeBasisAssessment
+    ) { by : $registry }
+    assert claim obl_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $obl_board, governed_party: $obl_ctrl
+    ) { by : $registry }
+    assert claim anpd_supervisory : forma::privacy::core::foundation::IndependentSupervisoryAuthority(
+        authority: $ANPD_Authority
+    ) { by : $registry }
+
+    assert claim obl_vi_active : std::world::time::TemporalContains(
+        container: $vi_fiscal_2025_2030, contained: $t_eval_2026
+    ) { by : $clock }
+
+    // 1. 2-hop lineage: $d_root -> $d_derived -> $d_retained
+    assert claim c_d_root_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $d_root, governed_party: $obl_ctrl) { by : $reg }
+    assert claim c_d_root_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_root, subject: $subj_1) { by : $reg }
+    assert claim c_d_root_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_root, universe: $UniverseDatumSubjects, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim c_hop1 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_derived, source_datum: $d_root) { by : $pipe }
+    assert claim c_hop2 : forma::privacy::core::data::DerivedFromDatum(derived_datum: $d_retained, source_datum: $d_derived) { by : $pipe }
+
+    assert claim req1_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $req_cascade, governed_party: $obl_ctrl) { by : $reg }
+    assert claim req1_dat : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_cascade, datum: $d_root) { by : $subj_1 }
+    assert claim req1_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_cascade, ground: $ErasureGroundEndOfProcessing) { by : $subj_1 }
+    assert claim req1_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_cascade, evaluated_at: $t_eval_2026) { by : $reg }
+    assert claim req1_cl_r : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_cascade, universe: $UniverseErasureRequestData, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+
+    assert claim cl_root_ops : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_root, universe: $UniverseDatumOperations, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim cl_root_ret : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_root, universe: $UniverseRetentionExceptions, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim cl_der_ops : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_derived, universe: $UniverseDatumOperations, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim cl_der_ret : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_derived, universe: $UniverseRetentionExceptions, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim cl_ret_ops : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_retained, universe: $UniverseDatumOperations, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim cl_ret_ret : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_retained, universe: $UniverseRetentionExceptions, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+
+    // Retention exception active ONLY on $d_retained (Art. 16, I)
+    assert claim ret_dur : forma::privacy::core::lifecycle::RetentionDurationForDatum(rule: $rule_tax_1, datum: $d_retained, duration: $dur_5y) { by : $comp }
+    assert claim ret_vi : forma::privacy::core::lifecycle::RetentionValidityIntervalForDatum(rule: $rule_tax_1, datum: $d_retained, validity_interval: $vi_fiscal_2025_2030) { by : $comp }
+    assert claim ret_ek : forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt16ExceptionKind(
+        exception: $exc_tax_1, clause: $rule_tax_1, kind: $LgpdArt16I_LegalRegulatoryObligation
+    ) { by : $comp }
+
+    // 2. Downstream recipients on $d_root & $d_derived:
+    //    $rec_plain (no excuse) -> required
+    //    $rec_excused (admitted disproportionate effort) -> candidate only, NOT required
+    //    $rec_unilateral (unassessed excuse claim) -> STILL required
+    assert claim tr_plain_d : forma::privacy::core::disclosure::TransferOfDatum(transfer: $tr_plain, datum: $d_root) { by : $reg }
+    assert claim tr_plain_r : forma::privacy::core::disclosure::TransferToRecipient(transfer: $tr_plain, recipient: $rec_plain) { by : $reg }
+
+    assert claim tr_exc_d : forma::privacy::core::disclosure::TransferOfDatum(transfer: $tr_excused, datum: $d_derived) { by : $reg }
+    assert claim tr_exc_r : forma::privacy::core::disclosure::TransferToRecipient(transfer: $tr_excused, recipient: $rec_excused) { by : $reg }
+    assert claim exc_claim_ok : forma::privacy::obligations::lifecycle::DownstreamNotificationExcuseClaimed(
+        request: $req_cascade, datum: $d_derived, recipient: $rec_excused,
+        excuse_kind: $LgpdArt18Par6DisproportionateEffort, assessment: $ass_exc_ok
+    ) { by : $comp }
+    assert claim exc_by_ok : std::world::observation::AssessedBy(assessment: $ass_exc_ok, assessor: $obl_board) { by : $obl_board }
+    assert claim exc_val_ok : std::world::observation::AssessmentValue(assessment: $ass_exc_ok, assessment_value: $AssessmentFavorable) { by : $obl_board }
+
+    assert claim tr_uni_d : forma::privacy::core::disclosure::TransferOfDatum(transfer: $tr_unilateral, datum: $d_derived) { by : $reg }
+    assert claim tr_uni_r : forma::privacy::core::disclosure::TransferToRecipient(transfer: $tr_unilateral, recipient: $rec_unilateral) { by : $reg }
+    assert claim exc_claim_uni : forma::privacy::obligations::lifecycle::DownstreamNotificationExcuseClaimed(
+        request: $req_cascade, datum: $d_derived, recipient: $rec_unilateral,
+        excuse_kind: $LgpdArt18Par6DisproportionateEffort, assessment: $ass_exc_unassessed
+    ) { by : $comp }
+
+    // 3. Third-party right blocking erasure on $d_third_party
+    assert claim c_tp_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $d_third_party, governed_party: $obl_ctrl) { by : $reg }
+    assert claim c_tp_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_third_party, subject: $subj_1) { by : $reg }
+    assert claim c_tp_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_third_party, universe: $UniverseDatumSubjects, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim req2_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $req_tp_blocked, governed_party: $obl_ctrl) { by : $reg }
+    assert claim req2_dat : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_tp_blocked, datum: $d_third_party) { by : $subj_1 }
+    assert claim req2_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_tp_blocked, ground: $ErasureGroundEndOfProcessing) { by : $subj_1 }
+    assert claim req2_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_tp_blocked, evaluated_at: $t_eval_2026) { by : $reg }
+    assert claim req2_cl_r : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_tp_blocked, universe: $UniverseErasureRequestData, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim req2_cl_o : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_third_party, universe: $UniverseDatumOperations, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim req2_cl_e : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_third_party, universe: $UniverseRetentionExceptions, authority: $obl_board, closure_basis: $cb) { by : $obl_board }
+    assert claim tp_block_cl : forma::privacy::obligations::lifecycle::ThirdPartyRightBlockingErasure(
+        request: $req_tp_blocked, datum: $d_third_party, assessment: $ass_tp_block
+    ) { by : $comp }
+    assert claim tp_by : std::world::observation::AssessedBy(assessment: $ass_tp_block, assessor: $obl_board) { by : $obl_board }
+    assert claim tp_val : std::world::observation::AssessmentValue(assessment: $ass_tp_block, assessment_value: $AssessmentFavorable) { by : $obl_board }
+
+    // 4. Non-automatic RIPD triggers vs ANPD Art. 38 authority request
+    assert claim ripd_op1_trig : forma::privacy::obligations::lifecycle::ImpactAssessmentRiskFactorPresent(
+        operation: $op_ripd_risk_only, factor: $LgpdRipdTriggerLegitimateInterestHighRisk
+    ) { by : $dpo }
+
+    assert claim ripd_op2_trig : forma::privacy::obligations::lifecycle::ImpactAssessmentRiskFactorPresent(
+        operation: $op_ripd_anpd_ordered, factor: $LgpdRipdTriggerSensitiveAtScale
+    ) { by : $dpo }
+    assert claim ripd_op2_anpd : forma::privacy::obligations::lifecycle::ImpactAssessmentAuthorityRequest(
+        operation: $op_ripd_anpd_ordered, authority: $ANPD_Authority, scope_note: $anpd_oficio_38_2026
+    ) { by : $ANPD_Authority }
+
+    // Goals for test verification
+    infer CascadeImpactCount() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::impact::erasure::ErasureImpactCandidate(request: "req_cascade", root_datum: ?r, impacted_datum: ?d)
+    }
+    infer CascadeObligationsCount() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::obligations::lifecycle::ErasureObligationEstablished(request: "req_cascade", datum: ?d)
+    }
+    infer CascadeRetentionCount() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::obligations::lifecycle::RetentionObligationEstablished(request: "req_cascade", datum: "d_retained", exception: ?exc)
+    }
+    infer ThirdPartyBlockedCandidate() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::impact::erasure::ErasureImpactCandidate(request: "req_tp_blocked", root_datum: ?r, impacted_datum: "d_third_party")
+    }
+    infer RipdRiskOnlyTrigger() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::obligations::LgpdRipdRiskTriggerDetected(operation: "op_ripd_risk_only", factor: ?f)
+    }
+}

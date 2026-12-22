@@ -1,0 +1,455 @@
+/// FormaPrivacy Canada Federal PIPEDA situated portfolio diagnostics:
+/// classifies every DeclaredProcessingOperation under PIPEDA Sec. 5(3) appropriate purpose,
+/// Express vs. Implied meaningful consent, Sec. 7 exceptions, and accountability
+/// into a strictly mutually exclusive & exhaustive Boolean tripartition:
+///   - PipedaOperationDiagnosedAdmissible (A_PIPEDA)
+///   - PipedaOperationSubstantivelyImpeded (~A_PIPEDA & (V_PIPEDA | ~E_PIPEDA))
+///   - PipedaOperationEpistemicallyIndeterminate (~A_PIPEDA & ~V_PIPEDA & E_PIPEDA)
+module forma::privacy::ca::pipeda::diagnostics {
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::ca::pipeda::sources
+    import forma::privacy::ca::pipeda::governance
+
+    content PipedaDiagnosticsContext
+
+    // Helper relations
+    relation PipedaOperationHasOrganization {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaAppPurposePendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaImpliedPendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec7ExHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::pipeda::sources::PipedaSec7ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec7ExHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::pipeda::sources::PipedaSec7ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec7ExHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::pipeda::sources::PipedaSec7ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec7ExHasReused {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::pipeda::sources::PipedaSec7ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaSec7PendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Derived verdict relations ($consequence_only)
+    relation PipedaOperationDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role deficiency: forma::privacy::ca::pipeda::sources::PipedaOperationDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. Helpers
+    rule MarkPipedaHasOrganization using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?org, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        derive positive PipedaOperationHasOrganization(operation: ?op)
+    }
+
+    rule DerivePipedaAppPurposeMissingEvalPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaAppPurposeMissingEvalTime(operation: ?op, assessment: ?ass)
+        derive positive PipedaAppPurposePendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaAppPurposeExpiredPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaAppPurposeExpired(operation: ?op, assessment: ?ass)
+        derive positive PipedaAppPurposePendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaAppPurposeUnassessedPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::ca::pipeda::governance::PipedaAppPurposeHasFavorable(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaAppPurposeHasUnfavorable(operation: ?op)
+        derive positive PipedaAppPurposePendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaAppPurposeInconclusivePending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaAppPurposeHasInconclusive(operation: ?op)
+        derive positive PipedaAppPurposePendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaAppPurposeConflictPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaAppPurposeHasFavorable(operation: ?op)
+        when forma::privacy::ca::pipeda::governance::PipedaAppPurposeHasUnfavorable(operation: ?op)
+        derive positive PipedaAppPurposePendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaAppPurposeReusedPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::ca::pipeda::governance::AmbiguousReusedPipedaAppPurposeAssessment(assessment: ?ass)
+        derive positive PipedaAppPurposePendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaImpliedPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        naf forma::privacy::ca::pipeda::governance::PipedaImpliedHasFavorable(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaImpliedHasUnfavorable(operation: ?op)
+        derive positive PipedaImpliedPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaImpliedPendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaImpliedHasInconclusive(operation: ?op)
+        derive positive PipedaImpliedPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaImpliedPendingConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaImpliedHasFavorable(operation: ?op)
+        when forma::privacy::ca::pipeda::governance::PipedaImpliedHasUnfavorable(operation: ?op)
+        derive positive PipedaImpliedPendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaImpliedPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaImpliedConsentRecorded(operation: ?op, assessment: ?ass)
+        when forma::privacy::ca::pipeda::governance::AmbiguousReusedPipedaImpliedAssessment(assessment: ?ass)
+        derive positive PipedaImpliedPendingOrConflicting(operation: ?op)
+    }
+
+    // Sec. 7 outcome helpers
+    rule MarkPipedaSec7Favorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::ca::pipeda::governance::PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaSec7ExHasFavorable(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkPipedaSec7Unfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::ca::pipeda::governance::PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaSec7ExHasUnfavorable(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkPipedaSec7Inconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::ca::pipeda::governance::PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive PipedaSec7ExHasInconclusive(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkPipedaSec7Reused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::ca::pipeda::governance::AmbiguousReusedPipedaSec7Assessment(assessment: ?ass)
+        derive positive PipedaSec7ExHasReused(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DerivePipedaSec7PendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaSec7ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::ca::pipeda::sources::PipedaSec7AllowedExceptionKind(exception_kind: ?k)
+        naf PipedaSec7ExHasFavorable(operation: ?op, exception_kind: ?k)
+        naf PipedaSec7ExHasUnfavorable(operation: ?op, exception_kind: ?k)
+        derive positive PipedaSec7PendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaSec7PendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaSec7ExHasInconclusive(operation: ?op, exception_kind: ?k)
+        when forma::privacy::ca::pipeda::sources::PipedaSec7AllowedExceptionKind(exception_kind: ?k)
+        derive positive PipedaSec7PendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaSec7PendingConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaSec7ExHasFavorable(operation: ?op, exception_kind: ?k)
+        when PipedaSec7ExHasUnfavorable(operation: ?op, exception_kind: ?k)
+        when forma::privacy::ca::pipeda::sources::PipedaSec7AllowedExceptionKind(exception_kind: ?k)
+        derive positive PipedaSec7PendingOrConflicting(operation: ?op)
+    }
+
+    rule DerivePipedaSec7PendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when PipedaSec7ExHasReused(operation: ?op, exception_kind: ?k)
+        when forma::privacy::ca::pipeda::sources::PipedaSec7AllowedExceptionKind(exception_kind: ?k)
+        derive positive PipedaSec7PendingOrConflicting(operation: ?op)
+    }
+
+    // 2. Deficiencies
+    rule DiagPipedaNoOrganization using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::sources::PipedaDeficiencyNoOrganizationControllerKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf PipedaOperationHasOrganization(operation: ?op)
+        derive positive PipedaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagPipedaSec5_3Inappropriate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::sources::PipedaDeficiencyInappropriatePurposeKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeEstablished(operation: ?op)
+        derive positive PipedaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagPipedaMissingConsentOrSec7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::sources::PipedaDeficiencyConsentOrSec7MissingKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaAuthorityForProcessingEstablished(operation: ?op)
+        derive positive PipedaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagPipedaImpliedInsufficient using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::sources::PipedaDeficiencyImpliedInsufficientKind(kind: ?dk)
+        when forma::privacy::ca::pipeda::governance::PipedaImpliedConsentInsufficientViolation(operation: ?op)
+        derive positive PipedaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagPipedaCoreClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::sources::PipedaDeficiencyCoreIntegrityOrClosedWorldKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive PipedaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagPipedaProcessorGov using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::sources::PipedaDeficiencyProcessorGovernanceKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive PipedaOperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    // 3. Signals A_PIPEDA, V_PIPEDA, E_PIPEDA
+    rule DerivePipedaDiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaOperationAdmissible(operation: ?op, organization: ?org)
+        derive positive PipedaOperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    rule InheritCoreProhibitionToPipeda using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        derive positive PipedaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DerivePipedaSec5_3UnconditionalViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::ca::pipeda::governance::PipedaSec5_3InappropriatePurposeViolation(operation: ?op)
+        derive positive PipedaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DerivePipedaProcessorUnconditionalViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive PipedaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DerivePipedaPurposeCreepUnconditionalViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        derive positive PipedaOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // Epistemic pendency (E_PIPEDA)
+    rule DerivePipedaEpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePipedaEpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePipedaEpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePipedaEpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePipedaEpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePipedaEpistemicAppPurposePending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeEstablished(operation: ?op)
+        when PipedaAppPurposePendingOrConflicting(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePipedaEpistemicExpressConsentEvalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaAuthorityForProcessingEstablished(operation: ?op)
+        when forma::privacy::ca::pipeda::governance::PipedaExpressConsentRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePipedaEpistemicImpliedPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaAuthorityForProcessingEstablished(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaImpliedConsentInsufficientViolation(operation: ?op)
+        when PipedaImpliedPendingOrConflicting(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DerivePipedaEpistemicSec7Pending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::pipeda::governance::PipedaAuthorityForProcessingEstablished(operation: ?op)
+        when PipedaSec7PendingOrConflicting(operation: ?op)
+        derive positive PipedaOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 4. Exhaustive & mutually exclusive Boolean tripartition
+    rule DerivePipedaImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when PipedaOperationHasUnconditionalViolation(operation: ?op)
+        naf PipedaOperationDiagnosedAdmissible(operation: ?op)
+        derive positive PipedaOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DerivePipedaImpededViaClosedNoAuth using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf PipedaOperationDiagnosedAdmissible(operation: ?op)
+        naf PipedaOperationHasEpistemicPendency(operation: ?op)
+        derive positive PipedaOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DerivePipedaIndeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when PipedaOperationHasEpistemicPendency(operation: ?op)
+        naf PipedaOperationDiagnosedAdmissible(operation: ?op)
+        naf PipedaOperationHasUnconditionalViolation(operation: ?op)
+        derive positive PipedaOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    infer CheckPipedaOperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaOperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckPipedaOperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaOperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckPipedaOperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaOperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckPipedaOperationDeficiency($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaOperationDeficiency(operation: $op, deficiency: ?deficiency)
+    }
+
+    export {
+        PipedaDiagnosticsContext,
+        PipedaOperationHasOrganization,
+        PipedaAppPurposePendingOrConflicting,
+        PipedaImpliedPendingOrConflicting,
+        PipedaSec7ExHasFavorable,
+        PipedaSec7ExHasUnfavorable,
+        PipedaSec7ExHasInconclusive,
+        PipedaSec7ExHasReused,
+        PipedaSec7PendingOrConflicting,
+        PipedaOperationDeficiency,
+        PipedaOperationDiagnosedAdmissible,
+        PipedaOperationHasUnconditionalViolation,
+        PipedaOperationHasEpistemicPendency,
+        PipedaOperationSubstantivelyImpeded,
+        PipedaOperationEpistemicallyIndeterminate,
+        MarkPipedaHasOrganization,
+        DerivePipedaAppPurposeMissingEvalPending,
+        DerivePipedaAppPurposeExpiredPending,
+        DerivePipedaAppPurposeUnassessedPending,
+        DerivePipedaAppPurposeInconclusivePending,
+        DerivePipedaAppPurposeConflictPending,
+        DerivePipedaAppPurposeReusedPending,
+        DerivePipedaImpliedPendingUnassessed,
+        DerivePipedaImpliedPendingInconclusive,
+        DerivePipedaImpliedPendingConflict,
+        DerivePipedaImpliedPendingReused,
+        MarkPipedaSec7Favorable,
+        MarkPipedaSec7Unfavorable,
+        MarkPipedaSec7Inconclusive,
+        MarkPipedaSec7Reused,
+        DerivePipedaSec7PendingUnassessed,
+        DerivePipedaSec7PendingInconclusive,
+        DerivePipedaSec7PendingConflict,
+        DerivePipedaSec7PendingReused,
+        DiagPipedaNoOrganization,
+        DiagPipedaSec5_3Inappropriate,
+        DiagPipedaMissingConsentOrSec7,
+        DiagPipedaImpliedInsufficient,
+        DiagPipedaCoreClosures,
+        DiagPipedaProcessorGov,
+        DerivePipedaDiagnosedAdmissible,
+        InheritCoreProhibitionToPipeda,
+        DerivePipedaSec5_3UnconditionalViolation,
+        DerivePipedaProcessorUnconditionalViolation,
+        DerivePipedaPurposeCreepUnconditionalViolation,
+        DerivePipedaEpistemicMissingClosures,
+        DerivePipedaEpistemicMissingDatumClosure,
+        DerivePipedaEpistemicLacksAttribution,
+        DerivePipedaEpistemicAmbiguousEvalTime,
+        DerivePipedaEpistemicPendingDatum,
+        DerivePipedaEpistemicAppPurposePending,
+        DerivePipedaEpistemicExpressConsentEvalMissing,
+        DerivePipedaEpistemicImpliedPending,
+        DerivePipedaEpistemicSec7Pending,
+        DerivePipedaImpededViaViolation,
+        DerivePipedaImpededViaClosedNoAuth,
+        DerivePipedaIndeterminate,
+        CheckPipedaOperationAdmissibleDiag,
+        CheckPipedaOperationSubstantivelyImpeded,
+        CheckPipedaOperationEpistemicallyIndeterminate,
+        CheckPipedaOperationDeficiency
+    }
+}

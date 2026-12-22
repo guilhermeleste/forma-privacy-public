@@ -1,0 +1,1385 @@
+/// FormaPrivacy US California CCPA / CPRA notice-and-choice governance:
+/// demonstrates core reusability for a US opt-out privacy paradigm WITHOUT requiring
+/// European-style affirmative Art. 6/Art. 7/Art. 13 legal bases:
+///   - Covered business determination (§ 1798.140(d), 2025 CPI $26.625M revenue / 100k / 50%);
+///   - Notice at Collection (§ 1798.100(a)) under FP-R01 situated authority checks;
+///   - Sale / Sharing Opt-Out (§ 1798.120) & Global Privacy Control (11 CCR § 7025) with
+///     strict temporal monotonicity and per-event subsequent opt-in override;
+///   - Minor < 16 affirmative opt-in in Sale / Sharing (§ 1798.120(c)): parental/guardian
+///     authorization for < 13 vs. self or parental authorization for ages 13-15;
+///   - Sensitive Personal Information Right to Limit (§ 1798.121 & 11 CCR § 7027(m)),
+///     strictly orthogonal to GPC under 11 CCR § 7025;
+///   - Automated Decision-Making Technology (ADMT, CPPA Regs eff. 2026-01-01 / 2027-01-01)
+///     pre-use notice and opt-out governance;
+///   - Service Provider / Contractor compliance (§ 1798.100(d)) via rules::processor_governance.
+module forma::privacy::us::ca::ccpa::governance {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::us::ca::ccpa::sources
+
+    content CcpaGovernanceContext
+
+    // 1. Covered Business & Notice at Collection
+    relation CcpaBusinessMeetsThreshold {
+        role business: std::world::party::Party
+        role threshold_kind: forma::privacy::us::ca::ccpa::sources::CcpaBusinessThresholdKind
+    }
+
+    relation CcpaCoveredBusiness {
+        role business: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeAtCollectionClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedCcpaNoticeAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeAssessmentExpiredAtOpTime {
+        role assessment: std::world::observation::Assessment
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaNoticeAtCollectionEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 2. Sale / Sharing Opt-Out & GPC (11 CCR § 7025)
+    relation CcpaOperationInvolvesSale {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation CcpaOperationInvolvesSharing {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation CcpaOperationIsSaleOrSharing {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaConsumerOptedOutOfSaleSharing {
+        role subject: std::world::party::Party
+        role business: std::world::party::Party
+        role opted_out_at: std::world::time::Instant
+    }
+
+    relation CcpaGpcSignalActiveForSubject {
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation CcpaGpcSignalDetectedAt {
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role detected_at: std::world::time::Instant
+    }
+
+    relation CcpaConsumerSubsequentOptIn {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role opted_in_at: std::world::time::Instant
+    }
+
+    relation CcpaOptOutStrictlyAfterEval {
+        role subject: std::world::party::Party
+        role business: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role opted_out_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOptOutActiveAtEval {
+        role subject: std::world::party::Party
+        role business: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role opted_out_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOptInValidAtEval {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role opted_in_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOptInCoversPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        role opted_in_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOptInMissingPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role opted_in_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOptOutOverriddenByLaterOptIn {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role business: std::world::party::Party
+        role opted_out_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaGpcOverriddenByOptIn {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOptOutViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationHasOptOutViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 3. Minors < 16 Opt-In in Sale / Sharing (§ 1798.120(c))
+    relation CcpaMinorUnder13Subject {
+        role subject: std::world::party::Party
+    }
+
+    relation CcpaMinor13To15Subject {
+        role subject: std::world::party::Party
+    }
+
+    relation CcpaMinorOptInConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+    }
+
+    relation CcpaMinorUnder13OptInCoversPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaMinorUnder13OptInMissingPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaMinorUnder13OptInSatisfied {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaMinor13To15OptInCoversPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaMinor13To15OptInMissingPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaMinor13To15OptInSatisfied {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaMinorOptInViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationHasMinorOptInViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 4. Sensitive Personal Information (SPI) Right to Limit (§ 1798.121 & 11 CCR § 7027(m))
+    relation CcpaOperationInvolvesSpi {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationHasSpi {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaSpiSubjectInOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationPurposePermittedForSpi {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        role permitted_kind: forma::privacy::us::ca::ccpa::sources::CcpaSpiPermittedPurposeKind
+    }
+
+    relation CcpaPurposePermittedForSpi {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationHasUnpermittedSpiPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaConsumerLimitedSpiUse {
+        role subject: std::world::party::Party
+        role business: std::world::party::Party
+        role limited_at: std::world::time::Instant
+    }
+
+    relation CcpaSpiSubsequentConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role consented_at: std::world::time::Instant
+    }
+
+    relation CcpaSpiLimitStrictlyAfterEval {
+        role subject: std::world::party::Party
+        role business: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role limited_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaSpiLimitActiveAtEval {
+        role subject: std::world::party::Party
+        role business: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role limited_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaSpiConsentCoversPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        role consented_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaSpiConsentMissingUnpermittedPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role consented_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaSpiConsentValidAtEval {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role consented_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaSpiLimitOverriddenByLaterConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role business: std::world::party::Party
+        role limited_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaSpiLimitViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaOperationHasSpiLimitViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 5. Automated Decision-Making Technology (ADMT, CPPA Regs 2026 / compliance 2027)
+    relation CcpaOperationUsesSignificantAdmt {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation CcpaAdmtPreUseNoticeProvided {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation CcpaConsumerOptedOutOfAdmt {
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation CcpaAdmtOptOutExceptionClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedCcpaAdmtExceptionAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaAdmtExceptionContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaAdmtExceptionAssessmentExpiredAtOpTime {
+        role assessment: std::world::observation::Assessment
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaAdmtOptOutExceptionEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CcpaAdmtViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 6. Unified CCPA Operation Admissibility (NO European legal basis required)
+    relation CcpaOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role business: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // === RULES ===
+
+    // Covered business & Notice at Collection
+    rule DeriveCcpaCoveredBusiness using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaBusinessMeetsThreshold(business: ?biz, threshold_kind: ?tk)
+        when forma::privacy::us::ca::ccpa::sources::CcpaBusinessThresholdMarker(threshold_kind: ?tk)
+        derive positive CcpaCoveredBusiness(business: ?biz)
+    }
+
+    rule DetectReusedCcpaNoticeAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaNoticeAtCollectionClaimed(operation: ?op1, assessment: ?ass)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedCcpaNoticeAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundCcpaNoticeAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        where ?op != ?t_bound
+        derive positive AmbiguousReusedCcpaNoticeAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableCcpaNoticeContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaNoticeContradicted(operation: ?op)
+    }
+
+    rule DetectInconclusiveCcpaNoticeContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaNoticeContradicted(operation: ?op)
+    }
+
+    rule DetectCcpaNoticeMissingEvalTimeValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::rules::basis_evaluation::OperationHasEvalTime(operation: ?op)
+        derive positive CcpaNoticeAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectCcpaNoticeMissingEvalTimeAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(
+            authority: ?auth,
+            scope: ?sc,
+            validity_interval: ?vi
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::rules::basis_evaluation::OperationHasEvalTime(operation: ?op)
+        derive positive CcpaNoticeAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectCcpaNoticeAssessmentExpiredAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive CcpaNoticeAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectCcpaNoticeAuthorityTermExpiredAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(
+            authority: ?auth,
+            scope: ?sc,
+            validity_interval: ?vi
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive CcpaNoticeAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule EstablishCcpaNoticeAtCollection using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedCcpaNoticeAssessment(assessment: ?ass)
+        naf CcpaNoticeContradicted(operation: ?op)
+        naf CcpaNoticeAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+        derive positive CcpaNoticeAtCollectionEstablished(operation: ?op)
+    }
+
+    // Sale / Sharing Opt-Out & GPC
+    rule ProjectCcpaSaleOrSharingFromSale using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationInvolvesSale(operation: ?op)
+        derive positive CcpaOperationIsSaleOrSharing(operation: ?op)
+    }
+
+    rule ProjectCcpaSaleOrSharingFromSharing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationInvolvesSharing(operation: ?op)
+        derive positive CcpaOperationIsSaleOrSharing(operation: ?op)
+    }
+
+    rule ProjectCcpaOptOutAfterEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaConsumerOptedOutOfSaleSharing(subject: ?subj, business: ?biz, opted_out_at: ?ot)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?biz, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when std::world::time::Before(earlier: ?et, later: ?ot)
+        derive positive CcpaOptOutStrictlyAfterEval(
+            subject: ?subj, business: ?biz, operation: ?op, opted_out_at: ?ot, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaOptOutActiveAtEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaConsumerOptedOutOfSaleSharing(subject: ?subj, business: ?biz, opted_out_at: ?ot)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?biz, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf CcpaOptOutStrictlyAfterEval(
+            subject: ?subj, business: ?biz, operation: ?op, opted_out_at: ?ot, evaluated_at: ?et
+        )
+        derive positive CcpaOptOutActiveAtEval(
+            subject: ?subj, business: ?biz, operation: ?op, opted_out_at: ?ot, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaOptInCoversPurposeBeforeEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaConsumerSubsequentOptIn(operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?oi)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, granted_at: ?oi
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        when std::world::time::Before(earlier: ?oi, later: ?et)
+        naf CcpaMinorUnder13Subject(subject: ?subj)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaOptInCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, opted_in_at: ?oi, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaOptInCoversPurposeExactEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaConsumerSubsequentOptIn(operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?t)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, granted_at: ?t
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?t
+        )
+        naf CcpaMinorUnder13Subject(subject: ?subj)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?t
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaOptInCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, opted_in_at: ?t, evaluated_at: ?t
+        )
+    }
+
+    rule DeriveCcpaUnder13OptInCoversPurposeBeforeEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaMinorUnder13Subject(subject: ?subj)
+        when CcpaConsumerSubsequentOptIn(operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?oi)
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?subj, representation_authority: ?ra
+        )
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, granted_at: ?oi
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        when std::world::time::Before(earlier: ?oi, later: ?et)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaOptInCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, opted_in_at: ?oi, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaUnder13OptInCoversPurposeExactEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaMinorUnder13Subject(subject: ?subj)
+        when CcpaConsumerSubsequentOptIn(operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?t)
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?subj, representation_authority: ?ra
+        )
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, granted_at: ?t
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?t
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?t
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaOptInCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, opted_in_at: ?t, evaluated_at: ?t
+        )
+    }
+
+    rule DetectCcpaOptInMissingPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOptInCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p_any, opted_in_at: ?oi, evaluated_at: ?et
+        )
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf CcpaOptInCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, opted_in_at: ?oi, evaluated_at: ?et
+        )
+        derive positive CcpaOptInMissingPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?oi, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaOptInValidAtEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOptInCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, opted_in_at: ?oi, evaluated_at: ?et
+        )
+        naf CcpaOptInMissingPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?oi, evaluated_at: ?et
+        )
+        derive positive CcpaOptInValidAtEval(
+            operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?oi, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaOptOutOverridden using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOptOutActiveAtEval(
+            subject: ?subj, business: ?biz, operation: ?op, opted_out_at: ?ot, evaluated_at: ?et
+        )
+        when CcpaOptInValidAtEval(
+            operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?oi, evaluated_at: ?et
+        )
+        when std::world::time::Before(earlier: ?ot, later: ?oi)
+        derive positive CcpaOptOutOverriddenByLaterOptIn(
+            operation: ?op, subject: ?subj, business: ?biz, opted_out_at: ?ot
+        )
+    }
+
+    rule DeriveCcpaGpcOverridden using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaGpcSignalActiveForSubject(subject: ?subj, operation: ?op)
+        when CcpaGpcSignalDetectedAt(subject: ?subj, operation: ?op, detected_at: ?gpc_t)
+        when CcpaOptInValidAtEval(
+            operation: ?op, subject: ?subj, consent: ?c, opted_in_at: ?oi, evaluated_at: ?et
+        )
+        when std::world::time::Before(earlier: ?gpc_t, later: ?oi)
+        derive positive CcpaGpcOverriddenByOptIn(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectCcpaManualOptOutViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when CcpaOptOutActiveAtEval(
+            subject: ?subj, business: ?biz, operation: ?op, opted_out_at: ?ot, evaluated_at: ?et
+        )
+        naf CcpaOptOutOverriddenByLaterOptIn(operation: ?op, subject: ?subj, business: ?biz, opted_out_at: ?ot)
+        derive positive CcpaOptOutViolation(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectCcpaGpcOptOutViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when CcpaGpcSignalActiveForSubject(subject: ?subj, operation: ?op)
+        naf CcpaGpcOverriddenByOptIn(operation: ?op, subject: ?subj)
+        derive positive CcpaOptOutViolation(operation: ?op, subject: ?subj)
+    }
+
+    rule ProjectCcpaOpOptOutViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOptOutViolation(operation: ?op, subject: ?subj)
+        derive positive CcpaOperationHasOptOutViolation(operation: ?op)
+    }
+
+    // Minors < 16 Opt-In in Sale / Sharing (§ 1798.120(c))
+    rule DeriveCcpaMinorUnder13OptInCoversPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaMinorUnder13Subject(subject: ?child)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?child)
+        when CcpaMinorOptInConsentRecorded(operation: ?op, subject: ?child, consent: ?c)
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?child, representation_authority: ?ra
+        )
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?child, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?child, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaMinorUnder13OptInCoversPurpose(operation: ?op, subject: ?child, purpose: ?p)
+    }
+
+    rule DetectCcpaMinorUnder13OptInMissingPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaMinorUnder13OptInCoversPurpose(operation: ?op, subject: ?child, purpose: ?p_any)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf CcpaMinorUnder13OptInCoversPurpose(operation: ?op, subject: ?child, purpose: ?p)
+        derive positive CcpaMinorUnder13OptInMissingPurpose(operation: ?op, subject: ?child)
+    }
+
+    rule SatisfyCcpaMinorUnder13OptIn using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaMinorUnder13OptInCoversPurpose(operation: ?op, subject: ?child, purpose: ?p)
+        naf CcpaMinorUnder13OptInMissingPurpose(operation: ?op, subject: ?child)
+        derive positive CcpaMinorUnder13OptInSatisfied(operation: ?op, subject: ?child)
+    }
+
+    rule DeriveCcpaMinor13To15SelfOptInCoversPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaMinor13To15Subject(subject: ?minor)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?minor)
+        when CcpaMinorOptInConsentRecorded(operation: ?op, subject: ?minor, consent: ?c)
+        when forma::privacy::rules::basis_evaluation::ConsentIsSelfGranted(consent: ?c, subject: ?minor)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?minor, subject: ?minor, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?minor, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaMinor13To15OptInCoversPurpose(operation: ?op, subject: ?minor, purpose: ?p)
+    }
+
+    rule DeriveCcpaMinor13To15ParentOptInCoversPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaMinor13To15Subject(subject: ?minor)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?minor)
+        when CcpaMinorOptInConsentRecorded(operation: ?op, subject: ?minor, consent: ?c)
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?minor, representation_authority: ?ra
+        )
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?minor, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?minor, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaMinor13To15OptInCoversPurpose(operation: ?op, subject: ?minor, purpose: ?p)
+    }
+
+    rule DetectCcpaMinor13To15OptInMissingPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaMinor13To15OptInCoversPurpose(operation: ?op, subject: ?minor, purpose: ?p_any)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf CcpaMinor13To15OptInCoversPurpose(operation: ?op, subject: ?minor, purpose: ?p)
+        derive positive CcpaMinor13To15OptInMissingPurpose(operation: ?op, subject: ?minor)
+    }
+
+    rule SatisfyCcpaMinor13To15OptIn using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaMinor13To15OptInCoversPurpose(operation: ?op, subject: ?minor, purpose: ?p)
+        naf CcpaMinor13To15OptInMissingPurpose(operation: ?op, subject: ?minor)
+        derive positive CcpaMinor13To15OptInSatisfied(operation: ?op, subject: ?minor)
+    }
+
+    rule DetectCcpaMinorUnder13Violation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaMinorUnder13Subject(subject: ?child)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?child)
+        naf CcpaMinorUnder13OptInSatisfied(operation: ?op, subject: ?child)
+        derive positive CcpaMinorOptInViolation(operation: ?op, subject: ?child)
+    }
+
+    rule DetectCcpaMinor13To15Violation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationIsSaleOrSharing(operation: ?op)
+        when CcpaMinor13To15Subject(subject: ?minor)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?minor)
+        naf CcpaMinor13To15OptInSatisfied(operation: ?op, subject: ?minor)
+        derive positive CcpaMinorOptInViolation(operation: ?op, subject: ?minor)
+    }
+
+    rule ProjectCcpaOpMinorViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaMinorOptInViolation(operation: ?op, subject: ?subj)
+        derive positive CcpaOperationHasMinorOptInViolation(operation: ?op)
+    }
+
+    // SPI Right to Limit (§ 1798.121 & 11 CCR § 7027(m))
+    rule DeriveCcpaOperationSpi using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when forma::privacy::us::ca::ccpa::sources::CcpaSensitiveSchemeTag(scheme: ?sch)
+        derive positive CcpaOperationInvolvesSpi(operation: ?op, datum: ?d, category: ?cat)
+    }
+
+    rule ProjectCcpaOperationHasSpi using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationInvolvesSpi(operation: ?op, datum: ?d, category: ?cat)
+        derive positive CcpaOperationHasSpi(operation: ?op)
+    }
+
+    rule DeriveCcpaSpiSubjectInOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationInvolvesSpi(operation: ?op, datum: ?d, category: ?cat)
+        when forma::privacy::rules::lineage_continuity::EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+        derive positive CcpaSpiSubjectInOperation(operation: ?op, subject: ?subj)
+    }
+
+    rule DeriveCcpaPurposePermittedForSpi using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationPurposePermittedForSpi(operation: ?op, purpose: ?p, permitted_kind: ?pk)
+        when forma::privacy::us::ca::ccpa::sources::CcpaSpiPermittedPurposeMarker(permitted_kind: ?pk)
+        derive positive CcpaPurposePermittedForSpi(operation: ?op, purpose: ?p)
+    }
+
+    rule DetectCcpaUnpermittedSpiPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationHasSpi(operation: ?op)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf CcpaPurposePermittedForSpi(operation: ?op, purpose: ?p)
+        derive positive CcpaOperationHasUnpermittedSpiPurpose(operation: ?op)
+    }
+
+    rule ProjectCcpaSpiLimitAfterEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationHasSpi(operation: ?op)
+        when CcpaConsumerLimitedSpiUse(subject: ?subj, business: ?biz, limited_at: ?lt)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?biz, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when std::world::time::Before(earlier: ?et, later: ?lt)
+        derive positive CcpaSpiLimitStrictlyAfterEval(
+            subject: ?subj, business: ?biz, operation: ?op, limited_at: ?lt, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaSpiLimitActiveAtEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationHasSpi(operation: ?op)
+        when CcpaConsumerLimitedSpiUse(subject: ?subj, business: ?biz, limited_at: ?lt)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?biz, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf CcpaSpiLimitStrictlyAfterEval(
+            subject: ?subj, business: ?biz, operation: ?op, limited_at: ?lt, evaluated_at: ?et
+        )
+        derive positive CcpaSpiLimitActiveAtEval(
+            subject: ?subj, business: ?biz, operation: ?op, limited_at: ?lt, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaSpiConsentCoversPurposeBeforeEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationHasSpi(operation: ?op)
+        when CcpaSpiSubsequentConsent(operation: ?op, subject: ?subj, consent: ?c, consented_at: ?ct)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, granted_at: ?ct
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        when std::world::time::Before(earlier: ?ct, later: ?et)
+        naf CcpaMinorUnder13Subject(subject: ?subj)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaSpiConsentCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, consented_at: ?ct, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaSpiConsentCoversPurposeExactEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationHasSpi(operation: ?op)
+        when CcpaSpiSubsequentConsent(operation: ?op, subject: ?subj, consent: ?c, consented_at: ?t)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, granted_at: ?t
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?t
+        )
+        naf CcpaMinorUnder13Subject(subject: ?subj)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?t
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaSpiConsentCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, consented_at: ?t, evaluated_at: ?t
+        )
+    }
+
+    rule DeriveCcpaUnder13SpiConsentCoversPurposeBeforeEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationHasSpi(operation: ?op)
+        when CcpaMinorUnder13Subject(subject: ?subj)
+        when CcpaSpiSubsequentConsent(operation: ?op, subject: ?subj, consent: ?c, consented_at: ?ct)
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?subj, representation_authority: ?ra
+        )
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, granted_at: ?ct
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        when std::world::time::Before(earlier: ?ct, later: ?et)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaSpiConsentCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, consented_at: ?ct, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaUnder13SpiConsentCoversPurposeExactEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationHasSpi(operation: ?op)
+        when CcpaMinorUnder13Subject(subject: ?subj)
+        when CcpaSpiSubsequentConsent(operation: ?op, subject: ?subj, consent: ?c, consented_at: ?t)
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?subj, representation_authority: ?ra
+        )
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, granted_at: ?t
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?t
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?t
+        )
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive CcpaSpiConsentCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, consented_at: ?t, evaluated_at: ?t
+        )
+    }
+
+    rule DetectCcpaSpiConsentMissingUnpermittedPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaSpiConsentCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p_any, consented_at: ?ct, evaluated_at: ?et
+        )
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf CcpaPurposePermittedForSpi(operation: ?op, purpose: ?p)
+        naf CcpaSpiConsentCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, consented_at: ?ct, evaluated_at: ?et
+        )
+        derive positive CcpaSpiConsentMissingUnpermittedPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, consented_at: ?ct, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaSpiConsentValidAtEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaSpiConsentCoversPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, purpose: ?p, consented_at: ?ct, evaluated_at: ?et
+        )
+        naf CcpaPurposePermittedForSpi(operation: ?op, purpose: ?p)
+        naf CcpaSpiConsentMissingUnpermittedPurpose(
+            operation: ?op, subject: ?subj, consent: ?c, consented_at: ?ct, evaluated_at: ?et
+        )
+        derive positive CcpaSpiConsentValidAtEval(
+            operation: ?op, subject: ?subj, consent: ?c, consented_at: ?ct, evaluated_at: ?et
+        )
+    }
+
+    rule DeriveCcpaSpiLimitOverridden using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaSpiLimitActiveAtEval(
+            subject: ?subj, business: ?biz, operation: ?op, limited_at: ?lt, evaluated_at: ?et
+        )
+        when CcpaSpiConsentValidAtEval(
+            operation: ?op, subject: ?subj, consent: ?c, consented_at: ?ct, evaluated_at: ?et
+        )
+        when std::world::time::Before(earlier: ?lt, later: ?ct)
+        derive positive CcpaSpiLimitOverriddenByLaterConsent(
+            operation: ?op, subject: ?subj, business: ?biz, limited_at: ?lt
+        )
+    }
+
+    rule DetectCcpaSpiLimitViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaSpiSubjectInOperation(operation: ?op, subject: ?subj)
+        when CcpaOperationHasUnpermittedSpiPurpose(operation: ?op)
+        when CcpaSpiLimitActiveAtEval(
+            subject: ?subj, business: ?biz, operation: ?op, limited_at: ?lt, evaluated_at: ?et
+        )
+        naf CcpaSpiLimitOverriddenByLaterConsent(
+            operation: ?op, subject: ?subj, business: ?biz, limited_at: ?lt
+        )
+        derive positive CcpaSpiLimitViolation(operation: ?op, subject: ?subj)
+    }
+
+    rule ProjectCcpaOpSpiLimitViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaSpiLimitViolation(operation: ?op, subject: ?subj)
+        derive positive CcpaOperationHasSpiLimitViolation(operation: ?op)
+    }
+
+    // ADMT Significant Decisions (CPPA Regs 2026)
+    rule DetectReusedCcpaAdmtExceptionAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op1, assessment: ?ass)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedCcpaAdmtExceptionAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundCcpaAdmtExceptionAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        where ?op != ?t_bound
+        derive positive AmbiguousReusedCcpaAdmtExceptionAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableCcpaAdmtExceptionContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaAdmtExceptionContradicted(operation: ?op)
+    }
+
+    rule DetectInconclusiveCcpaAdmtExceptionContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive CcpaAdmtExceptionContradicted(operation: ?op)
+    }
+
+    rule DetectCcpaAdmtExceptionMissingEvalTimeValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::rules::basis_evaluation::OperationHasEvalTime(operation: ?op)
+        derive positive CcpaAdmtExceptionAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectCcpaAdmtExceptionMissingEvalTimeAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(
+            authority: ?auth,
+            scope: ?sc,
+            validity_interval: ?vi
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::rules::basis_evaluation::OperationHasEvalTime(operation: ?op)
+        derive positive CcpaAdmtExceptionAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectCcpaAdmtExceptionAssessmentExpiredAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive CcpaAdmtExceptionAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectCcpaAdmtExceptionAuthorityTermExpiredAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(
+            authority: ?auth,
+            scope: ?sc,
+            validity_interval: ?vi
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive CcpaAdmtExceptionAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule EstablishCcpaAdmtOptOutException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedCcpaAdmtExceptionAssessment(assessment: ?ass)
+        naf CcpaAdmtExceptionContradicted(operation: ?op)
+        naf CcpaAdmtExceptionAssessmentExpiredAtOpTime(assessment: ?ass, operation: ?op)
+        derive positive CcpaAdmtOptOutExceptionEstablished(operation: ?op)
+    }
+
+    rule DetectCcpaAdmtMissingPreUseNotice using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationUsesSignificantAdmt(operation: ?op)
+        naf CcpaAdmtPreUseNoticeProvided(operation: ?op)
+        derive positive CcpaAdmtViolation(operation: ?op)
+    }
+
+    rule DetectCcpaAdmtOptOutViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaOperationUsesSignificantAdmt(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when CcpaConsumerOptedOutOfAdmt(subject: ?subj, operation: ?op)
+        naf CcpaAdmtOptOutExceptionEstablished(operation: ?op)
+        derive positive CcpaAdmtViolation(operation: ?op)
+    }
+
+    // Unified CCPA Operation Admissibility (Opt-Out Notice & Choice without Euro legal basis)
+    rule DeriveCcpaOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?biz, privacy_role: ?role, operation: ?op)
+        when CcpaCoveredBusiness(business: ?biz)
+        when CcpaNoticeAtCollectionEstablished(operation: ?op)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        naf forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        naf CcpaOperationHasOptOutViolation(operation: ?op)
+        naf CcpaOperationHasMinorOptInViolation(operation: ?op)
+        naf CcpaOperationHasSpiLimitViolation(operation: ?op)
+        naf CcpaAdmtViolation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsUsCaCcpa(regime: ?mreg)
+        naf forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        naf forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive CcpaOperationAdmissible(operation: ?op, business: ?biz)
+    }
+
+    relation GateTagIsCcpaNotice {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsCcpaAdmtOptOut {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_ccpa_notice : GateTagIsCcpaNotice(
+        gate_tag: $GateCcpaNotice
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_ccpa_admt_optout : GateTagIsCcpaAdmtOptOut(
+        gate_tag: $GateCcpaAdmtOptOut
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkCcpaNoticeAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaNoticeAtCollectionClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsCcpaNotice(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkCcpaAdmtOptOutAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when CcpaAdmtOptOutExceptionClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsCcpaAdmtOptOut(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 policies & reusable gates
+    policy CcpaCoveredBusinessPolicy using CcpaGovernanceContext {
+        clause allow {
+            where $ccpa_covered_business
+            note: "CCPA/CPRA coverage requires meeting at least one § 1798.140(d) statutory threshold ($26.625M 2025 CPI revenue, 100k consumers/households, or 50% sale/sharing revenue)"
+        }
+    }
+
+    policy CcpaOperationAdmissiblePolicy using CcpaGovernanceContext {
+        clause allow {
+            where $ccpa_operation_admissible
+            note: "CCPA/CPRA operation admissibility enforces covered-business standing, Notice at Collection, closed worlds, Sale/Sharing opt-out & GPC (11 CCR § 7025), minor <16 opt-in, SPI Right to Limit (§ 1798.121 / § 7027(m)), ADMT compliance, and Service Provider governance"
+        }
+    }
+
+    infer CheckCcpaCoveredBusiness($business: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaCoveredBusiness(business: $business)
+    }
+
+    infer CheckCcpaOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOperationAdmissible(operation: $op, business: ?biz)
+    }
+
+    infer CheckCcpaOptOutViolation($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaOptOutViolation(operation: $op, subject: ?subj)
+    }
+
+    infer CheckCcpaSpiLimitViolation($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CcpaSpiLimitViolation(operation: $op, subject: ?subj)
+    }
+
+    authorize AuthorizeCcpaCoveredBusiness($business: std::world::party::Party) using CcpaCoveredBusinessPolicy {
+        authority : CcpaGovernanceContext
+        ccpa_covered_business : CheckCcpaCoveredBusiness(business: $business)
+    }
+
+    authorize AuthorizeCcpaOperation($op: forma::privacy::core::foundation::ProcessingOperation) using CcpaOperationAdmissiblePolicy {
+        authority : CcpaGovernanceContext
+        ccpa_operation_admissible : CheckCcpaOperationAdmissible(op: $op)
+    }
+
+    export {
+        CcpaGovernanceContext,
+        CcpaBusinessMeetsThreshold,
+        CcpaCoveredBusiness,
+        CcpaNoticeAtCollectionClaimed,
+        AmbiguousReusedCcpaNoticeAssessment,
+        CcpaNoticeContradicted,
+        CcpaNoticeAssessmentExpiredAtOpTime,
+        CcpaNoticeAtCollectionEstablished,
+        CcpaOperationInvolvesSale,
+        CcpaOperationInvolvesSharing,
+        CcpaOperationIsSaleOrSharing,
+        CcpaConsumerOptedOutOfSaleSharing,
+        CcpaGpcSignalActiveForSubject,
+        CcpaGpcSignalDetectedAt,
+        CcpaConsumerSubsequentOptIn,
+        CcpaOptOutStrictlyAfterEval,
+        CcpaOptOutActiveAtEval,
+        CcpaOptInCoversPurpose,
+        CcpaOptInMissingPurpose,
+        CcpaOptInValidAtEval,
+        CcpaOptOutOverriddenByLaterOptIn,
+        CcpaGpcOverriddenByOptIn,
+        CcpaOptOutViolation,
+        CcpaOperationHasOptOutViolation,
+        CcpaMinorUnder13Subject,
+        CcpaMinor13To15Subject,
+        CcpaMinorOptInConsentRecorded,
+        CcpaMinorUnder13OptInCoversPurpose,
+        CcpaMinorUnder13OptInMissingPurpose,
+        CcpaMinorUnder13OptInSatisfied,
+        CcpaMinor13To15OptInCoversPurpose,
+        CcpaMinor13To15OptInMissingPurpose,
+        CcpaMinor13To15OptInSatisfied,
+        CcpaMinorOptInViolation,
+        CcpaOperationHasMinorOptInViolation,
+        CcpaOperationInvolvesSpi,
+        CcpaOperationHasSpi,
+        CcpaSpiSubjectInOperation,
+        CcpaOperationPurposePermittedForSpi,
+        CcpaPurposePermittedForSpi,
+        CcpaOperationHasUnpermittedSpiPurpose,
+        CcpaConsumerLimitedSpiUse,
+        CcpaSpiSubsequentConsent,
+        CcpaSpiLimitStrictlyAfterEval,
+        CcpaSpiLimitActiveAtEval,
+        CcpaSpiConsentCoversPurpose,
+        CcpaSpiConsentMissingUnpermittedPurpose,
+        CcpaSpiConsentValidAtEval,
+        CcpaSpiLimitOverriddenByLaterConsent,
+        CcpaSpiLimitViolation,
+        CcpaOperationHasSpiLimitViolation,
+        CcpaOperationUsesSignificantAdmt,
+        CcpaAdmtPreUseNoticeProvided,
+        CcpaConsumerOptedOutOfAdmt,
+        CcpaAdmtOptOutExceptionClaimed,
+        AmbiguousReusedCcpaAdmtExceptionAssessment,
+        CcpaAdmtExceptionContradicted,
+        CcpaAdmtExceptionAssessmentExpiredAtOpTime,
+        CcpaAdmtOptOutExceptionEstablished,
+        CcpaAdmtViolation,
+        CcpaOperationAdmissible,
+        DeriveCcpaCoveredBusiness,
+        DetectReusedCcpaNoticeAssessment,
+        DetectMismatchedBoundCcpaNoticeAssessment,
+        DetectUnfavorableCcpaNoticeContradiction,
+        DetectInconclusiveCcpaAdmtExceptionContradiction,
+        DetectInconclusiveCcpaNoticeContradiction,
+        DetectCcpaNoticeMissingEvalTimeValidity,
+        DetectCcpaNoticeMissingEvalTimeAuthTerm,
+        DetectCcpaNoticeAssessmentExpiredAtOpTime,
+        DetectCcpaNoticeAuthorityTermExpiredAtOpTime,
+        EstablishCcpaNoticeAtCollection,
+        ProjectCcpaSaleOrSharingFromSale,
+        ProjectCcpaSaleOrSharingFromSharing,
+        ProjectCcpaOptOutAfterEval,
+        DeriveCcpaOptOutActiveAtEval,
+        DeriveCcpaOptInCoversPurposeBeforeEval,
+        DeriveCcpaOptInCoversPurposeExactEval,
+        DeriveCcpaUnder13OptInCoversPurposeBeforeEval,
+        DeriveCcpaUnder13OptInCoversPurposeExactEval,
+        DetectCcpaOptInMissingPurpose,
+        DeriveCcpaOptInValidAtEval,
+        DeriveCcpaOptOutOverridden,
+        DeriveCcpaGpcOverridden,
+        DetectCcpaManualOptOutViolation,
+        DetectCcpaGpcOptOutViolation,
+        ProjectCcpaOpOptOutViolation,
+        DeriveCcpaMinorUnder13OptInCoversPurpose,
+        DetectCcpaMinorUnder13OptInMissingPurpose,
+        SatisfyCcpaMinorUnder13OptIn,
+        DeriveCcpaMinor13To15SelfOptInCoversPurpose,
+        DeriveCcpaMinor13To15ParentOptInCoversPurpose,
+        DetectCcpaMinor13To15OptInMissingPurpose,
+        SatisfyCcpaMinor13To15OptIn,
+        DetectCcpaMinorUnder13Violation,
+        DetectCcpaMinor13To15Violation,
+        ProjectCcpaOpMinorViolation,
+        DeriveCcpaOperationSpi,
+        ProjectCcpaOperationHasSpi,
+        DeriveCcpaSpiSubjectInOperation,
+        DeriveCcpaPurposePermittedForSpi,
+        DetectCcpaUnpermittedSpiPurpose,
+        ProjectCcpaSpiLimitAfterEval,
+        DeriveCcpaSpiLimitActiveAtEval,
+        DeriveCcpaSpiConsentCoversPurposeBeforeEval,
+        DeriveCcpaSpiConsentCoversPurposeExactEval,
+        DeriveCcpaUnder13SpiConsentCoversPurposeBeforeEval,
+        DeriveCcpaUnder13SpiConsentCoversPurposeExactEval,
+        DetectCcpaSpiConsentMissingUnpermittedPurpose,
+        DeriveCcpaSpiConsentValidAtEval,
+        DeriveCcpaSpiLimitOverridden,
+        DetectCcpaSpiLimitViolation,
+        ProjectCcpaOpSpiLimitViolation,
+        DetectReusedCcpaAdmtExceptionAssessment,
+        DetectMismatchedBoundCcpaAdmtExceptionAssessment,
+        DetectUnfavorableCcpaAdmtExceptionContradiction,
+        DetectCcpaAdmtExceptionMissingEvalTimeValidity,
+        DetectCcpaAdmtExceptionMissingEvalTimeAuthTerm,
+        DetectCcpaAdmtExceptionAssessmentExpiredAtOpTime,
+        DetectCcpaAdmtExceptionAuthorityTermExpiredAtOpTime,
+        EstablishCcpaAdmtOptOutException,
+        DetectCcpaAdmtMissingPreUseNotice,
+        DetectCcpaAdmtOptOutViolation,
+        DeriveCcpaOperationAdmissible,
+        GateTagIsCcpaNotice,
+        GateTagIsCcpaAdmtOptOut,
+        MarkCcpaNoticeAssessmentGate,
+        MarkCcpaAdmtOptOutAssessmentGate,
+        CcpaCoveredBusinessPolicy,
+        CcpaOperationAdmissiblePolicy,
+        CheckCcpaCoveredBusiness,
+        CheckCcpaOperationAdmissible,
+        CheckCcpaOptOutViolation,
+        CheckCcpaSpiLimitViolation,
+        AuthorizeCcpaCoveredBusiness,
+        AuthorizeCcpaOperation
+    }
+}

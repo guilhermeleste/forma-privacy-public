@@ -1,0 +1,163 @@
+/// FormaPrivacy core: normative sources (separated 6-part metadata), legal bases,
+/// subject vs. representative consent lifecycle, epistemic dispute, and distinct
+/// basis-inapplicable / basis-prohibited / operation-prohibited declarations.
+module forma::privacy::core::basis {
+    import std::world::party
+    import std::world::normative
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+
+    type NormativeSource
+    type NormativeRevisionRef
+    type NormativeApplicabilityScope
+    type NormativeReviewObligation
+    type NormativeBasisKind
+    type ConsentRecord specializes std::world::normative::Commitment
+    type BasisAssessment specializes std::world::observation::Assessment
+    type OperationProhibitionBasis
+
+    subtype ConsentRecord <: std::world::normative::Commitment
+    subtype BasisAssessment <: std::world::observation::Assessment
+
+    relation NormativeSourceMetadata {
+        role normative_identity: NormativeSource
+        role normative_revision: NormativeRevisionRef
+        role publication_time: std::world::time::Instant
+        role validity_interval: std::world::time::Interval
+        role applicability_scope: NormativeApplicabilityScope
+        role review_obligation: NormativeReviewObligation
+    }
+
+    relation ReviewPeriodDuration {
+        role review_obligation: NormativeReviewObligation
+        role duration: std::world::time::Duration
+    }
+
+    relation BasisHasKind {
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role kind: NormativeBasisKind
+    }
+
+    relation BasisKindIsConsent {
+        role kind: NormativeBasisKind
+    }
+
+    relation ConsentGrantedBySubject {
+        role consent: ConsentRecord
+        role subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        role granted_at: std::world::time::Instant
+    }
+
+    relation ConsentGrantedByRepresentative {
+        role consent: ConsentRecord
+        role grantor: std::world::party::Party
+        role subject: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        role granted_at: std::world::time::Instant
+    }
+
+    relation ConsentScopedToOperation {
+        role consent: ConsentRecord
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation ConsentRevoked {
+        role consent: ConsentRecord
+        role subject: std::world::party::Party
+        role revoked_at: std::world::time::Instant
+    }
+
+    relation BasisInvalidated {
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation BasisInapplicableForOperation {
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation BasisDisputedClaim {
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation BasisSupportedByAssessment {
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: BasisAssessment
+    }
+
+    relation BasisProhibitedForOperation {
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation OperationProhibited {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role prohibition_basis: OperationProhibitionBasis
+    }
+
+    rule MarkFoundationBasisBlockedProhibited using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive forma::privacy::core::foundation::FoundationBasisBlocked(operation: ?op, basis: ?b)
+    }
+
+    rule MarkFoundationBasisBlockedInvalidated using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisInvalidated(basis: ?b, operation: ?op)
+        derive positive forma::privacy::core::foundation::FoundationBasisBlocked(operation: ?op, basis: ?b)
+    }
+
+    rule MarkFoundationBasisBlockedInapplicable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        derive positive forma::privacy::core::foundation::FoundationBasisBlocked(operation: ?op, basis: ?b)
+    }
+
+    rule MarkFoundationBasisBlockedDisputed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisDisputedClaim(basis: ?b, operation: ?op)
+        derive positive forma::privacy::core::foundation::FoundationBasisBlocked(operation: ?op, basis: ?b)
+    }
+
+    rule MarkFoundationOperationBlockedProhibited using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationProhibited(operation: ?op, prohibition_basis: ?pb)
+        derive positive forma::privacy::core::foundation::FoundationOperationBlocked(operation: ?op)
+    }
+
+    export {
+        NormativeSource,
+        NormativeRevisionRef,
+        NormativeApplicabilityScope,
+        NormativeReviewObligation,
+        NormativeBasisKind,
+        ConsentRecord,
+        BasisAssessment,
+        OperationProhibitionBasis,
+        NormativeSourceMetadata,
+        ReviewPeriodDuration,
+        BasisHasKind,
+        BasisKindIsConsent,
+        ConsentGrantedBySubject,
+        ConsentGrantedByRepresentative,
+        ConsentScopedToOperation,
+        ConsentRevoked,
+        BasisInvalidated,
+        BasisInapplicableForOperation,
+        BasisDisputedClaim,
+        BasisSupportedByAssessment,
+        BasisProhibitedForOperation,
+        OperationProhibited,
+        MarkFoundationBasisBlockedProhibited,
+        MarkFoundationBasisBlockedInvalidated,
+        MarkFoundationBasisBlockedInapplicable,
+        MarkFoundationBasisBlockedDisputed,
+        MarkFoundationOperationBlockedProhibited
+    }
+}

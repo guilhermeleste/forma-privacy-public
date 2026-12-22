@@ -1,0 +1,387 @@
+format = 1
+name = "adv_v094_phase3_redteam"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_v094_phase3_redteam"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# ==============================================================================
+# SECTION A: CROSS-ORGANIZATION AUTHORITY SPOOFING (FP-R01) -> ALL DENIED
+# ==============================================================================
+
+[[case]]
+name = "a1_uk_lia_spoofed_by_rival_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 2000000
+args = { op = "$rt_uk_spoof" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "a2_jp_notice_spoofed_by_rival_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$rt_jp_spoof" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "DENIED"
+
+[[case]]
+name = "a3_in_notice_spoofed_by_rival_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$rt_in_spoof" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "a4_pipeda_purpose_spoofed_by_rival_denied"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$rt_pip_spoof" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "DENIED"
+
+[[case]]
+name = "a5_qc_clean_base_op_granted"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$rt_op_qc_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "GRANTED"
+
+[[case]]
+name = "a5_qc_sec17_pia_spoofed_by_rival_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+gas = 2000000
+args = { transfer = "$rt_qc_tr_spoof" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "a6_eca_defaults_spoof_lgpd_baseline_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$rt_eca_spoof" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "a6_eca_defaults_spoofed_by_rival_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$rt_eca_spoof" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+# ==============================================================================
+# SECTION B: CROSS-TARGET ASSESSMENT REUSE -> ALL DENIED
+# ==============================================================================
+
+[[case]]
+name = "b1a_uk_lia_reuse_op1_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 2000000
+args = { op = "$rt_uk_reuse_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "b1b_uk_lia_reuse_op2_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 2000000
+args = { op = "$rt_uk_reuse_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "b2a_jp_notice_reuse_op1_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$rt_jp_reuse_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "DENIED"
+
+[[case]]
+name = "b2b_jp_notice_reuse_op2_denied"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$rt_jp_reuse_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "DENIED"
+
+[[case]]
+name = "b3a_in_notice_reuse_op1_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$rt_in_reuse_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "b3b_in_notice_reuse_op2_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$rt_in_reuse_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "b4a_pipeda_purpose_reuse_op1_denied"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$rt_pip_reuse_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "DENIED"
+
+[[case]]
+name = "b4b_pipeda_purpose_reuse_op2_denied"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$rt_pip_reuse_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "DENIED"
+
+[[case]]
+name = "b5a_qc_sec17_pia_reuse_tr1_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+gas = 2000000
+args = { transfer = "$rt_qc_tr_reuse_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "b5b_qc_sec17_pia_reuse_tr2_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+gas = 2000000
+args = { transfer = "$rt_qc_tr_reuse_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::transfers_pia::AuthorizeQcLaw25TransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "b6a_eca_defaults_reuse_lgpd_op1_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$rt_eca_reuse_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "b6a_eca_defaults_reuse_op1_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$rt_eca_reuse_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+[[case]]
+name = "b6b_eca_defaults_reuse_op2_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$rt_eca_reuse_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+# ==============================================================================
+# SECTION C: 6-REGIME DIVERGENCE ON SHARED GLOBAL TEEN PROFILING OPERATION
+# ==============================================================================
+
+[[case]]
+name = "c_global_teen_lgpd_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 2000000
+args = { op = "$rt_op_global_teen_profile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "c_global_teen_uk_gdpr_granted"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 2000000
+args = { op = "$rt_op_global_teen_profile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "c_global_teen_jp_appi_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 2000000
+args = { op = "$rt_op_global_teen_profile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+status = "GRANTED"
+
+[[case]]
+name = "c_global_teen_pipeda_granted"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 2000000
+args = { op = "$rt_op_global_teen_profile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "c_global_teen_eca_digital_denied"
+operation = "run"
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+gas = 2000000
+args = { op = "$rt_op_global_teen_profile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::eca_digital::governance::AuthorizeEcaDigitalOperation"
+status = "DENIED"
+
+[[case]]
+name = "c_global_teen_in_dpdp_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$rt_op_global_teen_profile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "c_global_teen_qc_law25_denied"
+operation = "run"
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+gas = 2000000
+args = { op = "$rt_op_global_teen_profile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ca::qc::law25::governance::AuthorizeQcLaw25Operation"
+status = "DENIED"

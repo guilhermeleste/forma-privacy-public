@@ -1,0 +1,103 @@
+/// FormaPrivacy core: cross-boundary disclosure, data transfers vs. direct international
+/// collection, published contact channels, officer designation acts, and adequacy safeguards.
+module forma::privacy::core::disclosure {
+    import std::world::party
+    import std::world::information
+    import std::world::communication
+    import std::world::space
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+
+    type DataTransfer specializes std::world::communication::Transmission
+    type InternationalCollection
+    type TransferJurisdiction specializes std::world::space::Region
+    type TransferMechanism
+    type AdequacyInstrument
+    type PublishedContactChannel specializes std::world::information::InformationArtifact
+    type OfficerDesignationAct
+
+    subtype DataTransfer <: std::world::communication::Transmission
+    subtype DataTransfer <: forma::privacy::core::foundation::PrivacyGovernedTarget
+    subtype TransferJurisdiction <: std::world::space::Region
+    subtype PublishedContactChannel <: std::world::information::InformationArtifact
+
+    relation TransferForOperation {
+        role transfer: DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation DirectInternationalCollectionForOperation {
+        role collection: InternationalCollection
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role subject: std::world::party::Party
+    }
+
+    relation TransferOfDatum {
+        role transfer: DataTransfer
+        role datum: forma::privacy::core::data::PersonalDatum
+    }
+
+    relation TransferToRecipient {
+        role transfer: DataTransfer
+        role recipient: std::world::party::Party
+    }
+
+    relation TransferDestinationJurisdiction {
+        role transfer: DataTransfer
+        role jurisdiction: TransferJurisdiction
+    }
+
+    relation TransferUsesMechanism {
+        role transfer: DataTransfer
+        role mechanism: TransferMechanism
+    }
+
+    relation AdequacyCoversJurisdiction {
+        role instrument: AdequacyInstrument
+        role jurisdiction: TransferJurisdiction
+    }
+
+    relation AdequacyExcludesPurpose {
+        role instrument: AdequacyInstrument
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+    }
+
+    relation AdequacyRevoked {
+        role instrument: AdequacyInstrument
+    }
+
+    relation TransferOccurredAt {
+        role transfer: DataTransfer
+        role occurred_at: std::world::time::Instant
+    }
+
+    relation AdequacyInstrumentSource {
+        role instrument: AdequacyInstrument
+        role source: forma::privacy::core::basis::NormativeSource
+    }
+
+    export {
+        DataTransfer,
+        InternationalCollection,
+        TransferJurisdiction,
+        TransferMechanism,
+        AdequacyInstrument,
+        PublishedContactChannel,
+        OfficerDesignationAct,
+        TransferForOperation,
+        DirectInternationalCollectionForOperation,
+        TransferOfDatum,
+        TransferToRecipient,
+        TransferDestinationJurisdiction,
+        TransferUsesMechanism,
+        AdequacyCoversJurisdiction,
+        AdequacyExcludesPurpose,
+        AdequacyRevoked,
+        TransferOccurredAt,
+        AdequacyInstrumentSource
+    }
+}

@@ -1,0 +1,924 @@
+/// FormaPrivacy Japan APPI Operational Governance: Notice-and-Purpose, Special Care-Required
+/// Personal Information (Art. 20(2)), Third-Party Provision & Art. 27(2) Opt-Out Prohibition
+/// on Special Care Data, and Pseudonymized Personal Information (Art. 41):
+///   - Non-European model: does NOT require Art. 6 / LGPD Art. 7 legal bases;
+///   - Notice-and-Purpose specification (Arts. 17, 18, 21) via admitted assessment or Art. 21(4) exception;
+///   - Art. 20(2) Special Care-Required PI mandates universal opt-in consent or Art. 20(2) statutory exception;
+///   - Art. 27 third-party provision requires consent, Art. 27(1)/(5) exception, or PPC-notified opt-out;
+///     Art. 27(2) proviso strictly PROHIBITS opt-out provision for Special Care or opt-out-acquired data;
+///   - Art. 41 Pseudonymized Personal Information supports internal use with strict Art. 41 safeguards
+///     and strictly PROHIBITS third-party provision except statutory Art. 27(1)/(5) exceptions (Art. 41(6)).
+module forma::privacy::jp::appi::governance {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::jp::appi::sources
+
+    content JpAppiGovernanceContext
+
+    type JpAppiPpcFilingRef
+
+    // 1. Notice & Purpose Specification (Arts. 17, 18, 21)
+    relation JpAppiPurposeNoticeClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation JpAppiPurposeNoticeStatutoryException {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role statutory_source: forma::privacy::core::basis::NormativeSource
+    }
+
+    relation AmbiguousReusedJpAppiNoticeAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiNoticeHasTemporalBound {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationHasDeclaredEvalTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiNoticeAssessmentExpired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiNoticeAssessmentMissingEvalTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiNoticeHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiNoticeHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiNoticeHasInconclusiveOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiPurposeNoticeSatisfied {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 2. Special Care-Required Personal Information (Art. 20(2))
+    relation JpAppiSpecialCareConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+    }
+
+    relation JpAppiSpecialCareExceptionClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiSpecialCareExceptionKind
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedJpAppiSpecialCareAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareExceptionContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiSpecialCareExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationInvolvesSpecialCare {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationHasSpecialCare {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareSubjectInOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareConsentCoversSubjectPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareConsentCoversSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiUncoveredSpecialCareSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareConsentEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareExceptionEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareAuthorized {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiMissingSpecialCareAuthorization {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 3. Third-Party Provision & Art. 27(2) Opt-Out Rules
+    relation JpAppiOperationInvolvesThirdPartyProvision {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation JpAppiThirdPartyConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+    }
+
+    relation JpAppiThirdPartyExceptionClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiThirdPartyExceptionKind
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation JpAppiOptOutFilingSubmitted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role filing_ref: JpAppiPpcFilingRef
+    }
+
+    relation JpAppiDataAcquiredViaOptOutOrUnlawfully {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation JpAppiSubjectOptOutObjection {
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation AmbiguousReusedJpAppiThirdPartyAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyExceptionContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::jp::appi::sources::JpAppiThirdPartyExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyConsentCoversSubjectPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyConsentCoversSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiUncoveredThirdPartyConsentSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyConsentEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyStatutoryExceptionEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationHasActiveOptOutObjection {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyOptOutEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt27OptOutForbiddenViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiThirdPartyProvisionAuthorized {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiMissingThirdPartyAuthorization {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 4. Art. 41 Pseudonymized Personal Information (Kamei Kako Joho)
+    relation JpAppiOperationUsesPseudonymizedInfo {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation JpAppiArt41SafeguardsClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedJpAppiArt41Assessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41SafeguardsContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41SafeguardsEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41MissingSafeguards {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiArt41ThirdPartyProhibitedViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 5. Overall APPI Admissibility
+    relation JpAppiOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role pihbo: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // --- Notice-and-Purpose rules ---
+    rule DetectReusedJpAppiNotice using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiPurposeNoticeClaimed(operation: ?op1, assessment: ?ass)
+        when JpAppiPurposeNoticeClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedJpAppiNoticeAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundJpAppiNotice using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedJpAppiNoticeAssessment(assessment: ?ass)
+    }
+
+    rule MarkJpAppiNoticeTemporalBoundValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        derive positive JpAppiNoticeHasTemporalBound(operation: ?op, assessment: ?ass)
+    }
+
+    rule MarkJpAppiNoticeTemporalBoundAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        derive positive JpAppiNoticeHasTemporalBound(operation: ?op, assessment: ?ass)
+    }
+
+    rule ProjectJpAppiOperationHasDeclaredEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        derive positive JpAppiOperationHasDeclaredEvalTime(operation: ?op)
+    }
+
+    rule DetectJpAppiNoticeMissingEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiNoticeHasTemporalBound(operation: ?op, assessment: ?ass)
+        naf JpAppiOperationHasDeclaredEvalTime(operation: ?op)
+        derive positive JpAppiNoticeAssessmentMissingEvalTime(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectExpiredJpAppiNoticeValidity using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive JpAppiNoticeAssessmentExpired(operation: ?op, assessment: ?ass)
+    }
+
+    rule DetectExpiredJpAppiNoticeAuthTerm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive JpAppiNoticeAssessmentExpired(operation: ?op, assessment: ?ass)
+    }
+
+    rule MarkJpAppiNoticeFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedJpAppiNoticeAssessment(assessment: ?ass)
+        naf JpAppiNoticeAssessmentMissingEvalTime(operation: ?op, assessment: ?ass)
+        naf JpAppiNoticeAssessmentExpired(operation: ?op, assessment: ?ass)
+        derive positive JpAppiNoticeHasFavorableOutcome(operation: ?op)
+    }
+
+    rule MarkJpAppiNoticeUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiNoticeHasUnfavorableOutcome(operation: ?op)
+    }
+
+    rule MarkJpAppiNoticeInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiNoticeHasInconclusiveOutcome(operation: ?op)
+    }
+
+    rule DeriveJpAppiNoticeSatisfiedFromAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiNoticeHasFavorableOutcome(operation: ?op)
+        naf JpAppiNoticeHasUnfavorableOutcome(operation: ?op)
+        naf JpAppiNoticeHasInconclusiveOutcome(operation: ?op)
+        derive positive JpAppiPurposeNoticeSatisfied(operation: ?op)
+    }
+
+    rule DeriveJpAppiNoticeSatisfiedFromException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiPurposeNoticeStatutoryException(operation: ?op, statutory_source: ?src)
+        derive positive JpAppiPurposeNoticeSatisfied(operation: ?op)
+    }
+
+    // --- Special Care-Required Personal Information rules ---
+    rule DeriveJpAppiSpecialCareDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when forma::privacy::jp::appi::sources::JpAppiSpecialCareSchemeTag(scheme: ?sch)
+        derive positive JpAppiOperationInvolvesSpecialCare(operation: ?op, datum: ?d, category: ?cat)
+    }
+
+    rule ProjectJpAppiHasSpecialCare using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationInvolvesSpecialCare(operation: ?op, datum: ?d, category: ?cat)
+        derive positive JpAppiOperationHasSpecialCare(operation: ?op)
+    }
+
+    rule DeriveJpAppiSpecialCareSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationInvolvesSpecialCare(operation: ?op, datum: ?d, category: ?cat)
+        when forma::privacy::rules::lineage_continuity::EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+        derive positive JpAppiSpecialCareSubjectInOperation(operation: ?op, subject: ?subj)
+    }
+
+    rule DeriveJpAppiSpecialCareConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareSubjectInOperation(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when JpAppiSpecialCareConsentRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        derive positive JpAppiSpecialCareConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+    }
+
+    rule ProjectJpAppiSpecialCareConsentCoversSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive JpAppiSpecialCareConsentCoversSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectJpAppiUncoveredSpecialCareSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareSubjectInOperation(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf JpAppiSpecialCareConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive JpAppiUncoveredSpecialCareSubject(operation: ?op)
+    }
+
+    rule EstablishJpAppiSpecialCareConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationHasSpecialCare(operation: ?op)
+        when JpAppiSpecialCareConsentCoversSubject(operation: ?op, subject: ?subj)
+        naf JpAppiUncoveredSpecialCareSubject(operation: ?op)
+        derive positive JpAppiSpecialCareConsentEstablished(operation: ?op)
+    }
+
+    rule DetectReusedJpAppiSpecialCareAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareExceptionClaimed(operation: ?op1, exception_kind: ?k1, assessment: ?ass)
+        when JpAppiSpecialCareExceptionClaimed(operation: ?op2, exception_kind: ?k2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedJpAppiSpecialCareAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundJpAppiSpecialCareAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedJpAppiSpecialCareAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableJpAppiSpecialCareContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiSpecialCareExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DetectInconclusiveJpAppiSpecialCareContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiSpecialCareExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule EstablishJpAppiSpecialCareException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::jp::appi::sources::JpAppiArt20AllowedExceptionKind(exception_kind: ?k)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedJpAppiSpecialCareAssessment(assessment: ?ass)
+        naf JpAppiSpecialCareExceptionContradicted(operation: ?op, exception_kind: ?k)
+        derive positive JpAppiSpecialCareExceptionEstablished(operation: ?op)
+    }
+
+    rule DeriveJpAppiSpecialCareAuthorizedFromConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareConsentEstablished(operation: ?op)
+        derive positive JpAppiSpecialCareAuthorized(operation: ?op)
+    }
+
+    rule DeriveJpAppiSpecialCareAuthorizedFromException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareExceptionEstablished(operation: ?op)
+        derive positive JpAppiSpecialCareAuthorized(operation: ?op)
+    }
+
+    rule DetectJpAppiMissingSpecialCareAuthorization using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationHasSpecialCare(operation: ?op)
+        naf JpAppiSpecialCareAuthorized(operation: ?op)
+        derive positive JpAppiMissingSpecialCareAuthorization(operation: ?op)
+    }
+
+    // --- Third-Party Provision & Art. 27(2) Opt-Out rules ---
+    rule DeriveJpAppiThirdPartyConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when JpAppiThirdPartyConsentRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        derive positive JpAppiThirdPartyConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+    }
+
+    rule ProjectJpAppiThirdPartyConsentCoversSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive JpAppiThirdPartyConsentCoversSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectJpAppiUncoveredThirdPartySubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf JpAppiThirdPartyConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive JpAppiUncoveredThirdPartyConsentSubject(operation: ?op)
+    }
+
+    rule EstablishJpAppiThirdPartyConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationInvolvesThirdPartyProvision(operation: ?op)
+        when JpAppiThirdPartyConsentCoversSubject(operation: ?op, subject: ?subj)
+        naf JpAppiUncoveredThirdPartyConsentSubject(operation: ?op)
+        naf JpAppiOperationUsesPseudonymizedInfo(operation: ?op)
+        derive positive JpAppiThirdPartyConsentEstablished(operation: ?op)
+    }
+
+    rule DetectReusedJpAppiThirdPartyAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyExceptionClaimed(operation: ?op1, exception_kind: ?k1, assessment: ?ass)
+        when JpAppiThirdPartyExceptionClaimed(operation: ?op2, exception_kind: ?k2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedJpAppiThirdPartyAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundJpAppiThirdPartyAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedJpAppiThirdPartyAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableJpAppiThirdPartyContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiThirdPartyExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DetectInconclusiveJpAppiThirdPartyContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiThirdPartyExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule EstablishJpAppiThirdPartyStatutoryException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::jp::appi::sources::JpAppiArt27AllowedExceptionKind(exception_kind: ?k)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedJpAppiThirdPartyAssessment(assessment: ?ass)
+        naf JpAppiThirdPartyExceptionContradicted(operation: ?op, exception_kind: ?k)
+        derive positive JpAppiThirdPartyStatutoryExceptionEstablished(operation: ?op)
+    }
+
+    rule MarkJpAppiActiveOptOutObjection using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSubjectOptOutObjection(subject: ?subj, operation: ?op)
+        derive positive JpAppiOperationHasActiveOptOutObjection(operation: ?op)
+    }
+
+    rule DetectJpAppiOptOutForbiddenSpecialCare using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationInvolvesThirdPartyProvision(operation: ?op)
+        when JpAppiOptOutFilingSubmitted(operation: ?op, filing_ref: ?ref)
+        when JpAppiOperationHasSpecialCare(operation: ?op)
+        derive positive JpAppiArt27OptOutForbiddenViolation(operation: ?op)
+    }
+
+    rule DetectJpAppiOptOutForbiddenOptOutAcquired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationInvolvesThirdPartyProvision(operation: ?op)
+        when JpAppiOptOutFilingSubmitted(operation: ?op, filing_ref: ?ref)
+        when JpAppiDataAcquiredViaOptOutOrUnlawfully(operation: ?op)
+        derive positive JpAppiArt27OptOutForbiddenViolation(operation: ?op)
+    }
+
+    rule EstablishJpAppiThirdPartyOptOut using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationInvolvesThirdPartyProvision(operation: ?op)
+        when JpAppiOptOutFilingSubmitted(operation: ?op, filing_ref: ?ref)
+        naf JpAppiOperationHasSpecialCare(operation: ?op)
+        naf JpAppiDataAcquiredViaOptOutOrUnlawfully(operation: ?op)
+        naf JpAppiOperationUsesPseudonymizedInfo(operation: ?op)
+        naf JpAppiOperationHasActiveOptOutObjection(operation: ?op)
+        derive positive JpAppiThirdPartyOptOutEstablished(operation: ?op)
+    }
+
+    rule AuthorizeJpAppiThirdPartyFromConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyConsentEstablished(operation: ?op)
+        derive positive JpAppiThirdPartyProvisionAuthorized(operation: ?op)
+    }
+
+    rule AuthorizeJpAppiThirdPartyFromException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyStatutoryExceptionEstablished(operation: ?op)
+        derive positive JpAppiThirdPartyProvisionAuthorized(operation: ?op)
+    }
+
+    rule AuthorizeJpAppiThirdPartyFromOptOut using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyOptOutEstablished(operation: ?op)
+        derive positive JpAppiThirdPartyProvisionAuthorized(operation: ?op)
+    }
+
+    rule DetectJpAppiMissingThirdPartyAuth using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationInvolvesThirdPartyProvision(operation: ?op)
+        naf JpAppiThirdPartyProvisionAuthorized(operation: ?op)
+        derive positive JpAppiMissingThirdPartyAuthorization(operation: ?op)
+    }
+
+    // --- Art. 41 Pseudonymized Personal Information rules ---
+    rule DetectReusedJpAppiArt41Assessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt41SafeguardsClaimed(operation: ?op1, assessment: ?ass)
+        when JpAppiArt41SafeguardsClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedJpAppiArt41Assessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundJpAppiArt41Assessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedJpAppiArt41Assessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableJpAppiArt41Contradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiArt41SafeguardsContradicted(operation: ?op)
+    }
+
+    rule DetectInconclusiveJpAppiArt41Contradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive JpAppiArt41SafeguardsContradicted(operation: ?op)
+    }
+
+    rule EstablishJpAppiArt41Safeguards using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationUsesPseudonymizedInfo(operation: ?op)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedJpAppiArt41Assessment(assessment: ?ass)
+        naf JpAppiArt41SafeguardsContradicted(operation: ?op)
+        derive positive JpAppiArt41SafeguardsEstablished(operation: ?op)
+    }
+
+    rule DetectJpAppiArt41MissingSafeguards using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationUsesPseudonymizedInfo(operation: ?op)
+        naf JpAppiArt41SafeguardsEstablished(operation: ?op)
+        derive positive JpAppiArt41MissingSafeguards(operation: ?op)
+    }
+
+    rule DetectJpAppiArt41ThirdPartyProhibition using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiOperationUsesPseudonymizedInfo(operation: ?op)
+        when JpAppiOperationInvolvesThirdPartyProvision(operation: ?op)
+        naf JpAppiThirdPartyStatutoryExceptionEstablished(operation: ?op)
+        derive positive JpAppiArt41ThirdPartyProhibitedViolation(operation: ?op)
+    }
+
+    // --- Unified APPI Operation Admissibility ---
+    rule DeriveJpAppiOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?pihbo, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when JpAppiPurposeNoticeSatisfied(operation: ?op)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        naf JpAppiMissingSpecialCareAuthorization(operation: ?op)
+        naf JpAppiMissingThirdPartyAuthorization(operation: ?op)
+        naf JpAppiArt27OptOutForbiddenViolation(operation: ?op)
+        naf JpAppiArt41MissingSafeguards(operation: ?op)
+        naf JpAppiArt41ThirdPartyProhibitedViolation(operation: ?op)
+        derive positive JpAppiOperationAdmissible(operation: ?op, pihbo: ?pihbo)
+    }
+
+    relation GateTagIsJpAppiNotice {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsJpAppiSpecialCare {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsJpAppiThirdParty {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsJpAppiArt41 {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_jp_notice : GateTagIsJpAppiNotice(
+        gate_tag: $GateJpAppiNotice
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_jp_special_care : GateTagIsJpAppiSpecialCare(
+        gate_tag: $GateJpAppiSpecialCare
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_jp_third_party : GateTagIsJpAppiThirdParty(
+        gate_tag: $GateJpAppiThirdParty
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_jp_art41 : GateTagIsJpAppiArt41(
+        gate_tag: $GateJpAppiArt41
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkJpAppiNoticeAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiPurposeNoticeClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsJpAppiNotice(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkJpAppiSpecialCareAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiSpecialCareExceptionClaimed(operation: ?op, exception_kind: ?ek, assessment: ?ass)
+        when GateTagIsJpAppiSpecialCare(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkJpAppiThirdPartyAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiThirdPartyExceptionClaimed(operation: ?op, exception_kind: ?ek, assessment: ?ass)
+        when GateTagIsJpAppiThirdParty(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkJpAppiArt41AssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when JpAppiArt41SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsJpAppiArt41(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 Policies, Check* & Authorize* Gates
+    policy JpAppiOperationAdmissiblePolicy using JpAppiGovernanceContext {
+        clause allow {
+            where $jp_appi_op_admissible
+            note: "APPI operational admissibility enforces PIHBO notice/purpose, Art. 20(2) special-care opt-in/exception, Art. 27 third-party & opt-out ban on special care, Art. 41 pseudonymized rules, entrustment, and closed world"
+        }
+    }
+
+    infer CheckJpAppiOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiOperationAdmissible(operation: $op, pihbo: ?pihbo)
+    }
+
+    authorize AuthorizeJpAppiOperation($op: forma::privacy::core::foundation::ProcessingOperation) using JpAppiOperationAdmissiblePolicy {
+        authority : JpAppiGovernanceContext
+        jp_appi_op_admissible : CheckJpAppiOperationAdmissible(op: $op)
+    }
+
+    export {
+        JpAppiGovernanceContext,
+        JpAppiPpcFilingRef,
+        JpAppiPurposeNoticeClaimed,
+        JpAppiPurposeNoticeStatutoryException,
+        AmbiguousReusedJpAppiNoticeAssessment,
+        JpAppiNoticeHasTemporalBound,
+        JpAppiOperationHasDeclaredEvalTime,
+        JpAppiNoticeAssessmentExpired,
+        JpAppiNoticeAssessmentMissingEvalTime,
+        JpAppiNoticeHasFavorableOutcome,
+        JpAppiNoticeHasUnfavorableOutcome,
+        JpAppiNoticeHasInconclusiveOutcome,
+        JpAppiPurposeNoticeSatisfied,
+        JpAppiSpecialCareConsentRecorded,
+        JpAppiSpecialCareExceptionClaimed,
+        AmbiguousReusedJpAppiSpecialCareAssessment,
+        JpAppiSpecialCareExceptionContradicted,
+        JpAppiOperationInvolvesSpecialCare,
+        JpAppiOperationHasSpecialCare,
+        JpAppiSpecialCareSubjectInOperation,
+        JpAppiSpecialCareConsentCoversSubjectPurpose,
+        JpAppiSpecialCareConsentCoversSubject,
+        JpAppiUncoveredSpecialCareSubject,
+        JpAppiSpecialCareConsentEstablished,
+        JpAppiSpecialCareExceptionEstablished,
+        JpAppiSpecialCareAuthorized,
+        JpAppiMissingSpecialCareAuthorization,
+        JpAppiOperationInvolvesThirdPartyProvision,
+        JpAppiThirdPartyConsentRecorded,
+        JpAppiThirdPartyExceptionClaimed,
+        JpAppiOptOutFilingSubmitted,
+        JpAppiDataAcquiredViaOptOutOrUnlawfully,
+        JpAppiSubjectOptOutObjection,
+        AmbiguousReusedJpAppiThirdPartyAssessment,
+        JpAppiThirdPartyExceptionContradicted,
+        JpAppiThirdPartyConsentCoversSubjectPurpose,
+        JpAppiThirdPartyConsentCoversSubject,
+        JpAppiUncoveredThirdPartyConsentSubject,
+        JpAppiThirdPartyConsentEstablished,
+        JpAppiThirdPartyStatutoryExceptionEstablished,
+        JpAppiOperationHasActiveOptOutObjection,
+        JpAppiThirdPartyOptOutEstablished,
+        JpAppiArt27OptOutForbiddenViolation,
+        JpAppiThirdPartyProvisionAuthorized,
+        JpAppiMissingThirdPartyAuthorization,
+        JpAppiOperationUsesPseudonymizedInfo,
+        JpAppiArt41SafeguardsClaimed,
+        AmbiguousReusedJpAppiArt41Assessment,
+        JpAppiArt41SafeguardsContradicted,
+        JpAppiArt41SafeguardsEstablished,
+        JpAppiArt41MissingSafeguards,
+        JpAppiArt41ThirdPartyProhibitedViolation,
+        JpAppiOperationAdmissible,
+        DetectReusedJpAppiNotice,
+        DetectMismatchedBoundJpAppiNotice,
+        MarkJpAppiNoticeTemporalBoundValidity,
+        MarkJpAppiNoticeTemporalBoundAuthTerm,
+        ProjectJpAppiOperationHasDeclaredEvalTime,
+        DetectJpAppiNoticeMissingEvalTime,
+        DetectExpiredJpAppiNoticeValidity,
+        DetectExpiredJpAppiNoticeAuthTerm,
+        MarkJpAppiNoticeFavorable,
+        MarkJpAppiNoticeUnfavorable,
+        MarkJpAppiNoticeInconclusive,
+        DeriveJpAppiNoticeSatisfiedFromAssessment,
+        DeriveJpAppiNoticeSatisfiedFromException,
+        DeriveJpAppiSpecialCareDatum,
+        ProjectJpAppiHasSpecialCare,
+        DeriveJpAppiSpecialCareSubject,
+        DeriveJpAppiSpecialCareConsentCovers,
+        ProjectJpAppiSpecialCareConsentCoversSubject,
+        DetectJpAppiUncoveredSpecialCareSubject,
+        EstablishJpAppiSpecialCareConsent,
+        DetectReusedJpAppiSpecialCareAssessment,
+        DetectMismatchedBoundJpAppiSpecialCareAssessment,
+        DetectUnfavorableJpAppiSpecialCareContradiction,
+        DetectInconclusiveJpAppiSpecialCareContradiction,
+        EstablishJpAppiSpecialCareException,
+        DeriveJpAppiSpecialCareAuthorizedFromConsent,
+        DeriveJpAppiSpecialCareAuthorizedFromException,
+        DetectJpAppiMissingSpecialCareAuthorization,
+        DeriveJpAppiThirdPartyConsentCovers,
+        ProjectJpAppiThirdPartyConsentCoversSubject,
+        DetectJpAppiUncoveredThirdPartySubject,
+        EstablishJpAppiThirdPartyConsent,
+        DetectReusedJpAppiThirdPartyAssessment,
+        DetectMismatchedBoundJpAppiThirdPartyAssessment,
+        DetectUnfavorableJpAppiThirdPartyContradiction,
+        DetectInconclusiveJpAppiThirdPartyContradiction,
+        EstablishJpAppiThirdPartyStatutoryException,
+        MarkJpAppiActiveOptOutObjection,
+        DetectJpAppiOptOutForbiddenSpecialCare,
+        DetectJpAppiOptOutForbiddenOptOutAcquired,
+        EstablishJpAppiThirdPartyOptOut,
+        AuthorizeJpAppiThirdPartyFromConsent,
+        AuthorizeJpAppiThirdPartyFromException,
+        AuthorizeJpAppiThirdPartyFromOptOut,
+        DetectJpAppiMissingThirdPartyAuth,
+        DetectReusedJpAppiArt41Assessment,
+        DetectMismatchedBoundJpAppiArt41Assessment,
+        DetectUnfavorableJpAppiArt41Contradiction,
+        DetectInconclusiveJpAppiArt41Contradiction,
+        EstablishJpAppiArt41Safeguards,
+        DetectJpAppiArt41MissingSafeguards,
+        DetectJpAppiArt41ThirdPartyProhibition,
+        DeriveJpAppiOperationAdmissible,
+        GateTagIsJpAppiNotice,
+        GateTagIsJpAppiSpecialCare,
+        GateTagIsJpAppiThirdParty,
+        GateTagIsJpAppiArt41,
+        MarkJpAppiNoticeAssessmentGate,
+        MarkJpAppiSpecialCareAssessmentGate,
+        MarkJpAppiThirdPartyAssessmentGate,
+        MarkJpAppiArt41AssessmentGate,
+        JpAppiOperationAdmissiblePolicy,
+        CheckJpAppiOperationAdmissible,
+        AuthorizeJpAppiOperation
+    }
+}

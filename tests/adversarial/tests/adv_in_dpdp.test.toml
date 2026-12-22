@@ -1,0 +1,406 @@
+format = 1
+name = "adv_in_dpdp"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_in_dpdp"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "all_14_declared_dpdp_ops"
+operation = "run"
+application = "AllDeclaredInDpdpOps"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AllDeclaredInDpdpOps"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DeclaredProcessingOperation"
+exact = 14
+
+[[case]]
+name = "zero_overlap_zero_orphan_dpdp_tripartition"
+operation = "run"
+application = "CheckInDpdpTripartitionClean"
+gas = 2000000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckInDpdpTripartitionClean"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "InDpdpTripartitionOverlap"
+exact = 0
+[[case.expect.goal]]
+name = "InDpdpTripartitionOrphan"
+exact = 0
+
+[[case]]
+name = "dpdp_sec6_with_notice_and_reg_manager_granted"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_sec6_with_notice_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "GRANTED"
+
+[[case]]
+name = "dpdp_sec6_solely_consent_fragility"
+operation = "run"
+application = "forma::privacy::ind::dpdp::resilience::CheckInDpdpDependsSolelyOnConsent"
+gas = 2000000
+args = { op = "$in_op_sec6_with_notice_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::resilience::CheckInDpdpDependsSolelyOnConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "InDpdpOperationDependsSolelyOnConsent"
+exact = 1
+
+[[case]]
+name = "dpdp_sec6_no_notice_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_sec6_no_notice" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_sec6_no_notice_impeded"
+operation = "run"
+application = "forma::privacy::ind::dpdp::diagnostics::CheckInDpdpOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$in_op_sec6_no_notice" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::diagnostics::CheckInDpdpOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "InDpdpOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "dpdp_sec6_pending_notice_indeterminate"
+operation = "run"
+application = "forma::privacy::ind::dpdp::diagnostics::CheckInDpdpOperationEpistemicallyIndeterminate"
+gas = 2000000
+args = { op = "$in_op_sec6_pending_notice" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::diagnostics::CheckInDpdpOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "InDpdpOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "dpdp_unregistered_manager_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_unreg_manager" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_euro_legitimate_interest_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_euro_li_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_euro_li_deficiency_surfaced"
+operation = "run"
+application = "forma::privacy::ind::dpdp::diagnostics::CheckInDpdpBasisCandidateDeficiency"
+gas = 2000000
+args = { op = "$in_op_euro_li_denied", basis = "$b_in_5_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::diagnostics::CheckInDpdpBasisCandidateDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "InDpdpBasisCandidateDeficiency"
+exact = 1
+
+[[case]]
+name = "dpdp_sec7a_voluntary_granted"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_sec7a_voluntary_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "GRANTED"
+
+[[case]]
+name = "dpdp_sec7a_objected_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_sec7a_objected" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_child_missing_vpc_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_child_no_vpc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_child_with_vpc_granted"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_child_vpc_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "GRANTED"
+
+[[case]]
+name = "dpdp_child_tracking_even_with_vpc_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_child_tracking_banned" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_child_tracking_impeded"
+operation = "run"
+application = "forma::privacy::ind::dpdp::diagnostics::CheckInDpdpOperationSubstantivelyImpeded"
+gas = 2000000
+args = { op = "$in_op_child_tracking_banned" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::diagnostics::CheckInDpdpOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "InDpdpOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "dpdp_child_ads_even_with_vpc_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_child_ads_banned" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_sdf_dpia_legally_required"
+operation = "run"
+application = "forma::privacy::ind::dpdp::sdf_transfers::CheckInDpdpSdfDpiaLegallyRequired"
+gas = 2000000
+args = { op = "$in_op_sdf_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::sdf_transfers::CheckInDpdpSdfDpiaLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "InDpdpSdfDpiaLegallyRequired"
+exact = 1
+
+[[case]]
+name = "dpdp_sdf_feeds_universal_impact_assessment"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 2000000
+args = { op = "$in_op_sdf_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+[[case]]
+name = "dpdp_sdf_compliant_granted"
+operation = "run"
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpSdfCompliance"
+gas = 2000000
+args = { op = "$in_op_sdf_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpSdfCompliance"
+status = "GRANTED"
+
+[[case]]
+name = "dpdp_sdf_missing_dpia_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpSdfCompliance"
+gas = 2000000
+args = { op = "$in_op_sdf_missing_dpia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpSdfCompliance"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_multi_subject_partial_consent_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+gas = 2000000
+args = { op = "$in_op_sec6_partial_consent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::governance::AuthorizeInDpdpOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_transfer_unrestricted_granted"
+operation = "run"
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_in_unrestricted_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "dpdp_transfer_exposed_to_future_blacklist"
+operation = "run"
+application = "forma::privacy::ind::dpdp::resilience::CheckInDpdpTransferExposedBlacklist"
+gas = 2000000
+args = { transfer = "$tr_in_unrestricted_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::resilience::CheckInDpdpTransferExposedBlacklist"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "InDpdpTransferExposedToFutureBlacklist"
+exact = 1
+
+[[case]]
+name = "dpdp_transfer_blacklisted_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_in_blacklisted_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_transfer_sectoral_localization_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_in_sectoral_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_transfer_unclosed_denied"
+operation = "run"
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation"
+gas = 2000000
+args = { transfer = "$tr_in_unclosed_denied" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "dpdp_sec8_6_universal_breach_notify_granted"
+operation = "run"
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpBreachNotification"
+gas = 2000000
+args = { incident = "$inc_in_breach" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::ind::dpdp::sdf_transfers::AuthorizeInDpdpBreachNotification"
+status = "GRANTED"

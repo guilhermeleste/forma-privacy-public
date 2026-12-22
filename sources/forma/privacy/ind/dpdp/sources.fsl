@@ -1,0 +1,122 @@
+/// FormaPrivacy India Digital Personal Data Protection Act, 2023 (No. 22 of 2023) &
+/// DPDP Rules, 2025 (G.S.R. 846(E), notified 2025-11-13) normative sources & markers:
+///   - Phased rollout: DPBI setup immediate (2025-11-13), Consent Managers (2026-11-13),
+///     full operational compliance 18 months from notification (2027-05-13);
+///   - Strict closed basis list (NO Legitimate Interest): Sec. 6 Consent (with Sec. 5 prior Notice)
+///     and Sec. 7(a)-(i) Certain Legitimate Uses;
+///   - Sec. 9 Children (< 18) Verifiable Parental Consent + strict tracking/targeted-ads/detrimental bans;
+///   - Sec. 10 Significant Data Fiduciaries (India DPO, Independent Auditor, mandatory DPIA);
+///   - Sec. 16 Negative-list (blacklist) cross-border transfer restriction + Sec. 8(6) universal breach notice.
+module forma::privacy::ind::dpdp::sources {
+    import std::world::time
+    import forma::privacy::core::basis
+    import forma::privacy::diagnostics::admissibility
+
+    content InDpdpNormativeRegistry
+
+    assert claim in_dpdp_act_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $InDpdpAct2023Source,
+        normative_revision: $InDpdpAct22Of2023Rev,
+        publication_time: $t_2023_08_11,
+        validity_interval: $interval_in_dpdp_act_onward,
+        applicability_scope: $InDpdpSection3DigitalScope,
+        review_obligation: $InDpdpPeriodicStatutoryReview
+    ) { by : $InDpdpNormativeRegistry }
+
+    assert claim in_dpdp_rules_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $InDpdpRules2025Source,
+        normative_revision: $InDpdpRulesGsr846ERev,
+        publication_time: $t_2025_11_13,
+        validity_interval: $interval_in_dpdp_rules_phased_2027_onward,
+        applicability_scope: $InDpdpSection3DigitalScope,
+        review_obligation: $InDpdpPeriodicStatutoryReview
+    ) { by : $InDpdpNormativeRegistry }
+
+    // Sec. 6 Consent + Sec. 7(a)-(i) Certain Legitimate Uses (strictly NO Legitimate Interest)
+    relation InDpdpAllowedBasisKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation InDpdpConsentKindTag {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation InDpdpSec7aVoluntaryKindTag {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    assert claim in_sec6_consent_core : forma::privacy::core::basis::BasisKindIsConsent(
+        kind: $InDpdpSec6Consent
+    ) { by : $InDpdpNormativeRegistry }
+
+    assert claim in_sec6_consent_tag : InDpdpConsentKindTag(
+        kind: $InDpdpSec6Consent
+    ) { by : $InDpdpNormativeRegistry }
+
+    assert claim in_sec7a_vol_tag : InDpdpSec7aVoluntaryKindTag(
+        kind: $InDpdpSec7aVoluntaryProvided
+    ) { by : $InDpdpNormativeRegistry }
+
+    assert claim in_b_6 : InDpdpAllowedBasisKind(kind: $InDpdpSec6Consent) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7a : InDpdpAllowedBasisKind(kind: $InDpdpSec7aVoluntaryProvided) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7b : InDpdpAllowedBasisKind(kind: $InDpdpSec7bStateSubsidyBenefit) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7c : InDpdpAllowedBasisKind(kind: $InDpdpSec7cStateLegalFunction) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7d : InDpdpAllowedBasisKind(kind: $InDpdpSec7dLegalObligationDisclosure) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7e : InDpdpAllowedBasisKind(kind: $InDpdpSec7eCourtJudgmentOrder) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7f : InDpdpAllowedBasisKind(kind: $InDpdpSec7fMedicalEmergency) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7g : InDpdpAllowedBasisKind(kind: $InDpdpSec7gEpidemicPublicSafety) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7h : InDpdpAllowedBasisKind(kind: $InDpdpSec7hDisasterPublicOrder) { by : $InDpdpNormativeRegistry }
+    assert claim in_b_7i : InDpdpAllowedBasisKind(kind: $InDpdpSec7iEmploymentSafeguarding) { by : $InDpdpNormativeRegistry }
+
+    // Situated India DPDP deficiency markers
+    relation InDpdpDeficiencyBasisIneligibleKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation InDpdpDeficiencySec5NoticeMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation InDpdpDeficiencyUnregisteredManagerKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation InDpdpDeficiencySec7aObjectedKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation InDpdpDeficiencyVpcMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation InDpdpDeficiencyChildActivityProhibitedKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+
+    assert claim in_def_basis : InDpdpDeficiencyBasisIneligibleKind(
+        kind: $DeficiencyInDpdpBasisNotSec6Or7
+    ) { by : $InDpdpNormativeRegistry }
+    assert claim in_def_notice : InDpdpDeficiencySec5NoticeMissingKind(
+        kind: $DeficiencyInDpdpSec5NoticeMissing
+    ) { by : $InDpdpNormativeRegistry }
+    assert claim in_def_mgr : InDpdpDeficiencyUnregisteredManagerKind(
+        kind: $DeficiencyInDpdpUnregisteredConsentManager
+    ) { by : $InDpdpNormativeRegistry }
+    assert claim in_def_7a : InDpdpDeficiencySec7aObjectedKind(
+        kind: $DeficiencyInDpdpSec7aSubjectObjected
+    ) { by : $InDpdpNormativeRegistry }
+    assert claim in_def_vpc : InDpdpDeficiencyVpcMissingKind(
+        kind: $DeficiencyInDpdpSec9VpcMissing
+    ) { by : $InDpdpNormativeRegistry }
+    assert claim in_def_child_ban : InDpdpDeficiencyChildActivityProhibitedKind(
+        kind: $DeficiencyInDpdpSec9ChildActivityProhibited
+    ) { by : $InDpdpNormativeRegistry }
+
+    export {
+        InDpdpNormativeRegistry,
+        InDpdpAllowedBasisKind,
+        InDpdpConsentKindTag,
+        InDpdpSec7aVoluntaryKindTag,
+        InDpdpDeficiencyBasisIneligibleKind,
+        InDpdpDeficiencySec5NoticeMissingKind,
+        InDpdpDeficiencyUnregisteredManagerKind,
+        InDpdpDeficiencySec7aObjectedKind,
+        InDpdpDeficiencyVpcMissingKind,
+        InDpdpDeficiencyChildActivityProhibitedKind
+    }
+}

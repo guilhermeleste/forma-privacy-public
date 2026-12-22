@@ -1,0 +1,74 @@
+/// FormaPrivacy core: n-ary processing operations, declared purposes, compatibility, and minimization.
+module forma::privacy::core::processing {
+    import std::world::dynamics
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+
+    type ProcessingPurpose
+    type PurposeCompatibilityAssessment specializes std::world::observation::Assessment
+    type ProcessingActivity specializes std::world::dynamics::ProcessOccurrence
+    type ProcessingContext
+
+    subtype PurposeCompatibilityAssessment <: std::world::observation::Assessment
+    subtype ProcessingActivity <: std::world::dynamics::ProcessOccurrence
+
+    relation OperationHasActivity {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role activity: ProcessingActivity
+        role context: ProcessingContext
+    }
+
+    relation OperationProcessesDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+    }
+
+    relation OperationHasPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role purpose: ProcessingPurpose
+    }
+
+    relation DatumBoundToPurpose {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role purpose: ProcessingPurpose
+    }
+
+    relation PurposeCompatibleWith {
+        role target_purpose: ProcessingPurpose
+        role original_purpose: ProcessingPurpose
+        role assessment: PurposeCompatibilityAssessment
+    }
+
+    relation OperationMinimizedForPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role purpose: ProcessingPurpose
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation OperationProducesDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role produced_datum: forma::privacy::core::data::PersonalDatum
+    }
+
+    relation OperationEvaluationTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role evaluated_at: std::world::time::Instant
+    }
+
+    export {
+        ProcessingPurpose,
+        PurposeCompatibilityAssessment,
+        ProcessingActivity,
+        ProcessingContext,
+        OperationHasActivity,
+        OperationProcessesDatum,
+        OperationHasPurpose,
+        DatumBoundToPurpose,
+        PurposeCompatibleWith,
+        OperationMinimizedForPurpose,
+        OperationProducesDatum,
+        OperationEvaluationTime
+    }
+}

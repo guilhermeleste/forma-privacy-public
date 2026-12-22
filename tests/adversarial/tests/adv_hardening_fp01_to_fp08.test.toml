@@ -1,0 +1,370 @@
+format = 1
+name = "adv_hardening_fp01_to_fp08"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_hardening_fp01_to_fp08"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "fp01_bare_claim_denied"
+operation = "run"
+application = "AuthFp01Bare"
+gas = 600000
+args = { op = "$op_fp01_bare" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp01Bare"
+status = "DENIED"
+
+[[case]]
+name = "fp01_uncompetent_assessor_denied"
+operation = "run"
+application = "AuthFp01Uncompetent"
+gas = 600000
+args = { op = "$op_fp01_uncompetent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp01Uncompetent"
+status = "DENIED"
+
+[[case]]
+name = "fp01_unfavorable_assessment_denied"
+operation = "run"
+application = "AuthFp01Unfavorable"
+gas = 600000
+args = { op = "$op_fp01_unfavorable" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp01Unfavorable"
+status = "DENIED"
+
+[[case]]
+name = "fp01_inconclusive_assessment_denied"
+operation = "run"
+application = "AuthFp01Inconclusive"
+gas = 600000
+args = { op = "$op_fp01_inconclusive" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp01Inconclusive"
+status = "DENIED"
+
+[[case]]
+name = "fp01_disputed_assessment_denied"
+operation = "run"
+application = "AuthFp01Disputed"
+gas = 600000
+args = { op = "$op_fp01_disputed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp01Disputed"
+status = "DENIED"
+
+[[case]]
+name = "fp01_competent_favorable_granted"
+operation = "run"
+application = "AuthFp01Clean"
+gas = 600000
+args = { op = "$op_fp01_clean" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp01Clean"
+status = "GRANTED"
+
+[[case]]
+name = "fp02_uncompetent_anonymization_preserves_sensitivity"
+operation = "run"
+application = "Fp02BadAnonStillSensitive"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Fp02BadAnonStillSensitive"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "EffectiveDatumSensitivity"
+exact = 1
+
+[[case]]
+name = "fp02_uncompetent_compatibility_still_creep_denied"
+operation = "run"
+application = "AuthFp02BadCompat"
+gas = 600000
+args = { op = "$op_fp02_bad_compat" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp02BadCompat"
+status = "DENIED"
+
+[[case]]
+name = "fp02_unfavorable_minor_best_interest_denied"
+operation = "run"
+application = "AuthFp02BadMinor"
+gas = 600000
+args = { op = "$op_fp02_bad_minor" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp02BadMinor"
+status = "DENIED"
+
+[[case]]
+name = "fp03_partial_subject_consent_denied"
+operation = "run"
+application = "AuthFp03Partial"
+gas = 600000
+args = { op = "$op_fp03_partial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp03Partial"
+status = "DENIED"
+
+[[case]]
+name = "fp03_all_subjects_consented_granted"
+operation = "run"
+application = "AuthFp03Both"
+gas = 600000
+args = { op = "$op_fp03_both" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp03Both"
+status = "GRANTED"
+
+[[case]]
+name = "fp03_evaluated_before_grant_denied"
+operation = "run"
+application = "AuthFp03PreGrant"
+gas = 600000
+args = { op = "$op_fp03_pre_grant" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp03PreGrant"
+status = "DENIED"
+
+[[case]]
+name = "fp03_evaluated_before_revocation_granted"
+operation = "run"
+application = "AuthFp03PreRev"
+gas = 600000
+args = { op = "$op_fp03_pre_rev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp03PreRev"
+status = "GRANTED"
+
+[[case]]
+name = "fp03_evaluated_at_revocation_denied"
+operation = "run"
+application = "AuthFp03AtRev"
+gas = 600000
+args = { op = "$op_fp03_at_rev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp03AtRev"
+status = "DENIED"
+
+[[case]]
+name = "fp04_full_transitive_lineage_preserved_after_anon"
+operation = "run"
+application = "Fp04PostAnonTransitive"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Fp04PostAnonTransitive"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "TransitivelyDerivedDatum"
+exact = 1
+
+[[case]]
+name = "fp04_privacy_subject_stops_at_anon"
+operation = "run"
+application = "Fp04PostAnonSubjectStopped"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Fp04PostAnonSubjectStopped"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "EffectivePersonalDatumSubject"
+exact = 0
+
+[[case]]
+name = "fp04_reidentification_reopening_restores_sensitivity"
+operation = "run"
+application = "Fp04PostReopenedRestored"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Fp04PostReopenedRestored"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "EffectiveDatumSensitivity"
+exact = 1
+
+[[case]]
+name = "fp04_reidentification_reopening_blocks_incompatible_reuse_denied"
+operation = "run"
+application = "AuthFp04ReopReuse"
+gas = 600000
+args = { op = "$op_fp04_reop_reuse" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp04ReopReuse"
+status = "DENIED"
+
+[[case]]
+name = "fp05_missing_data_closure_denied"
+operation = "run"
+application = "AuthFp05OpenArt7"
+gas = 600000
+args = { op = "$op_fp05_open_art7" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp05OpenArt7"
+status = "DENIED"
+
+[[case]]
+name = "fp05_disputed_subjects_closure_denied"
+operation = "run"
+application = "AuthFp05DispClos"
+gas = 600000
+args = { op = "$op_fp05_disp_clos" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp05DispClos"
+status = "DENIED"
+
+[[case]]
+name = "fp05_missing_transfer_closure_denied"
+operation = "run"
+application = "AuthFp05OpenTransfer"
+gas = 600000
+args = { transfer = "$tr_fp05_open" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp05OpenTransfer"
+status = "DENIED"
+
+[[case]]
+name = "fp05_missing_erasure_closure_denied"
+operation = "run"
+application = "AuthFp05OpenErasure"
+gas = 600000
+args = { request = "$req_fp05_open_erase" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp05OpenErasure"
+status = "DENIED"
+
+[[case]]
+name = "fp05_pre_effective_res32_transfer_denied"
+operation = "run"
+application = "AuthFp05PreEffTransfer"
+gas = 600000
+args = { transfer = "$tr_fp05_pre_eff" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp05PreEffTransfer"
+status = "DENIED"
+
+[[case]]
+name = "fp08a_unified_target_with_creep_denied"
+operation = "run"
+application = "AuthFp08TargetUnified"
+gas = 600000
+args = { op = "$op_fp08_target" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp08TargetUnified"
+status = "DENIED"
+
+[[case]]
+name = "fp08a_f1b_cross_operation_witness_swap_denied"
+operation = "run"
+application = "AuthFp08TargetPinnedSwap"
+gas = 600000
+args = { op = "$op_fp08_target" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp08TargetPinnedSwap"
+status = "DENIED"
+
+[[case]]
+name = "fp08a_f1b_matching_operation_pinned_granted"
+operation = "run"
+application = "AuthFp08DonorPinnedClean"
+gas = 600000
+args = { op = "$op_fp08_donor_lawful" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp08DonorPinnedClean"
+status = "GRANTED"
+
+[[case]]
+name = "fp_hardening_low_gas_authorize_unresolved"
+operation = "run"
+application = "AuthFp01Clean"
+gas = 1
+args = { op = "$op_fp01_clean" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthFp01Clean"
+status = "UNRESOLVED"

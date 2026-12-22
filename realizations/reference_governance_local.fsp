@@ -1,0 +1,14 @@
+realization ReferenceGovernanceLocal {
+    app InspectPropagatedSubject {
+        require capability: Engine
+        bind capability to external "local-engine"
+        limit latency_ms: 50
+        prefer locality: "in-process"
+        budget gas: 50000
+    }
+    app AuthorizeDeclassifiedStats {
+        require capability: Engine
+        bind capability to external "local-engine"
+        budget gas: 50000
+    }
+}

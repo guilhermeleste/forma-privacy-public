@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-09T00:48:42Z",
+  "sealed_package": {
+    "version": "1.1.1",
+    "release_id": "sha256:0662cd4e0c9f7e8873d8b84b49104338bf26b1916fbc69f17e8e47783eeeadfc",
+    "path": "$REPO_ROOT/target/forma/releases/sha256:0662cd4e0c9f7e8873d8b84b49104338bf26b1916fbc69f17e8e47783eeeadfc"
+  },
+  "total_wall_s": 347.41,
+  "all_tracks_passed": true,
+  "track_s1": {
+    "scaling": [
+      {
+        "n_ops": 50,
+        "ok": true,
+        "status": "FIXPOINT_REACHED",
+        "wall_ms": 786.5,
+        "ms_per_op": 15.73,
+        "gas_consumed": 4658914,
+        "gas_per_op": 93178.3,
+        "rss_mb": 89.48,
+        "expected": {
+          "adm": 20,
+          "imp": 18,
+          "ind": 12
+        },
+        "actual": {
+          "adm": 20,
+          "imp": 18,
+          "ind": 12
+        },
+        "overlaps": 0,
+        "orphans": 0,
+        "error": null
+      },
+      {
+        "n_ops": 100,
+        "ok": true,
+        "status": "FIXPOINT_REACHED",
+        "wall_ms": 1567.84,
+        "ms_per_op": 15.678,
+        "gas_consumed": 15297912,
+        "gas_per_op": 152979.1,
+        "rss_mb": 161.0,
+        "expected": {
+          "adm": 39,
+          "imp": 37,
+          "ind": 24
+        },
+        "actual": {
+          "adm": 39,
+          "imp": 37,
+          "ind": 24
+        },
+        "overlaps": 0,
+        "orphans": 0,
+        "error": null
+      },
+      {
+        "n_ops": 250,
+        "ok": true,
+        "status": "FIXPOINT_REACHED",
+        "wall_ms": 5200.1,
+        "ms_per_op": 20.8,
+        "gas_consumed": 84367539,
+        "gas_per_op": 337470.2,
+        "rss_mb": 372.48,
+        "expected": {
+          "adm": 95,
+          "imp": 93,
+          "ind": 62
+        },
+        "actual": {
+          "adm": 95,
+          "imp": 93,
+          "ind": 62
+        },
+        "overlaps": 0,
+        "orphans": 0,
+        "error": null
+      },
+      {
+        "n_ops": 500,
+        "ok": true,
+        "status": "FIXPOINT_REACHED",
+        "wall_ms": 19104.34,
+        "ms_per_op": 38.209,
+        "gas_consumed": 321986562,
+        "gas_per_op": 643973.1,
+        "rss_mb": 732.82,
+        "expected": {
+          "adm": 189,
+          "imp": 187,
+          "ind": 124
+        },
+        "actual": {
+          "adm": 189,
+          "imp": 187,
+          "ind": 124
+        },
+        "overlaps": 0,
+        "orphans": 0,
+        "error": null
+      },
+      {
+        "n_ops": 1000,
+        "ok": true,
+        "status": "FIXPOINT_REACHED",
+        "wall_ms": 68577.91,
+        "ms_per_op": 68.578,
+        "gas_consumed": 1260117048,
+        "gas_per_op": 1260117.0,
+        "rss_mb": 1434.7,
+        "expected": {
+          "adm": 375,
+          "imp": 375,
+          "ind": 250
+        },
+        "actual": {
+          "adm": 375,
+          "imp": 375,
+          "ind": 250
+        },
+        "overlaps": 0,
+        "orphans": 0,
+        "error": null
+      }
+    ],
+    "mega_world": {
+      "ok": true,
+      "ops_total": 100,
+      "wall_ms": 7224.26,
+      "gas_consumed": 30398627,
+      "rss_mb": 271.68,
+      "overlaps": 0,
+      "orphans": 0,
+      "profiles_verified": 10,
+      "authorize_sample_matched": 20,
+      "authorize_sample_total": 20
+    }
+  },
+  "track_s2": {
+    "cross_regime_total": 100,
+    "cross_regime_passed": 100,
+    "cross_regime_leaks": 0,
+    "fpr01_total": 100,
+    "fpr01_passed": 100,
+    "fpr01_soundness_breaches": 0,
+    "ok": true,
+    "sample_failures": []
+  },
+  "track_s3": {
+    "nvidia_200": {
+      "total": 200,
+      "tripartition_matched": 200,
+      "authorize_checked": 30,
+      "authorize_matched": 30,
+      "transfers_total": 12,
+      "transfers_matched": 12,
+      "transfer_authorize_checked": 8,
+      "transfer_authorize_matched": 8,
+      "overlaps": 0,
+      "orphans": 0,
+      "errors": 0,
+      "ok": true
+    },
+    "adversarial_storm": {
+      "total_ops": 1097,
+      "defended": 1097,
+      "soundness_breaches": 0,
+      "overlaps": 0,
+      "orphans": 0,
+      "errors": 0,
+      "by_attack": {
+        "g06_consequence_only_forgery": {
+          "total": 110,
+          "defended": 110,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "art9_or_sensitive_zero_consent": {
+          "total": 110,
+          "defended": 110,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "multi_purpose_creep": {
+          "total": 110,
+          "defended": 110,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "fp_r01_rival_org": {
+          "total": 110,
+          "defended": 110,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "cross_target_reuse": {
+          "total": 110,
+          "defended": 110,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "expired_assessment_validity": {
+          "total": 110,
+          "defended": 110,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "open_world_missing_closure": {
+          "total": 110,
+          "defended": 110,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "unmet_statutory_impact_mandate": {
+          "total": 109,
+          "defended": 109,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "cascade_erasure_revoked_consent": {
+          "total": 109,
+          "defended": 109,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        },
+        "ambiguous_dual_eval_time": {
+          "total": 109,
+          "defended": 109,
+          "soundness_breaches": 0,
+          "overlaps": 0,
+          "orphans": 0,
+          "errors": 0
+        }
+      },
+      "ok": true
+    }
+  },
+  "track_s4": {
+    "probes_total": 160,
+    "probes_passed": 160,
+    "unresolved_probes": 78,
+    "false_granted_on_cutoff": 0,
+    "ok": true,
+    "failures": []
+  }
+}

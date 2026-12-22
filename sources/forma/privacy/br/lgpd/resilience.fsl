@@ -1,0 +1,155 @@
+/// FormaPrivacy BR LGPD static structural resilience analysis:
+/// detects single-basis legal fragility (via native ?b1 != ?b2), consent-only exposure,
+/// and international transfer dependence solely on adequacy without an established
+/// Res. 19/2024 fallback mechanism (CPCs, NCGs, specific clauses, or specific consent).
+module forma::privacy::br::lgpd::resilience {
+    import forma::privacy::core::foundation
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+
+    content LgpdResilienceContext
+
+    relation LgpdOperationHasMultipleEstablishedBases {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasEstablishedNonConsentBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasSingleEstablishedBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationDependsSolelyOnConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdTransferHasFallbackMechanism {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdTransferDependsSolelyOnAdequacyInstrument {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveLgpdMultipleEstablishedBases using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(operation: ?op, controller: ?c1, basis: ?b1)
+        when forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(operation: ?op, controller: ?c2, basis: ?b2)
+        where ?b1 != ?b2
+        derive positive LgpdOperationHasMultipleEstablishedBases(operation: ?op)
+    }
+
+    rule DeriveLgpdSingleEstablishedBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        naf LgpdOperationHasMultipleEstablishedBases(operation: ?op)
+        derive positive LgpdOperationHasSingleEstablishedBasis(operation: ?op, basis: ?b)
+    }
+
+    rule MarkLgpdHasEstablishedNonConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k)
+        derive positive LgpdOperationHasEstablishedNonConsentBasis(operation: ?op)
+    }
+
+    rule DeriveLgpdDependsSolelyOnConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b
+        )
+        naf LgpdOperationHasEstablishedNonConsentBasis(operation: ?op)
+        derive positive LgpdOperationDependsSolelyOnConsent(operation: ?op)
+    }
+
+    rule MarkLgpdFallbackFromScc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt33StandardClauses(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive LgpdTransferHasFallbackMechanism(transfer: ?tr)
+    }
+
+    rule MarkLgpdFallbackFromGcr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt33GlobalCorporateRules(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive LgpdTransferHasFallbackMechanism(transfer: ?tr)
+    }
+
+    rule MarkLgpdFallbackFromSpecificClauses using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt33SpecificContractualClauses(
+            transfer: ?tr, mechanism: ?mech, assessment: ?ass
+        )
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        naf forma::privacy::br::lgpd::minors_rights_transfers::AmbiguousReusedTransferClauseAssessment(assessment: ?ass)
+        naf forma::privacy::br::lgpd::minors_rights_transfers::TransferSpecificClausesContradicted(transfer: ?tr, mechanism: ?mech)
+        derive positive LgpdTransferHasFallbackMechanism(transfer: ?tr)
+    }
+
+    rule MarkLgpdFallbackFromSpecificConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt33SpecificConsent(
+            transfer: ?tr, subject: ?subj, consent: ?c, prior_notice: ?notice
+        )
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b
+        )
+        derive positive LgpdTransferHasFallbackMechanism(transfer: ?tr)
+    }
+
+    rule DeriveLgpdTransferSolelyOnAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt33Adequacy(transfer: ?tr, instrument: ?inst)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        naf LgpdTransferHasFallbackMechanism(transfer: ?tr)
+        derive positive LgpdTransferDependsSolelyOnAdequacyInstrument(transfer: ?tr, instrument: ?inst)
+    }
+
+    infer CheckLgpdSingleEstablishedBasis($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdOperationHasSingleEstablishedBasis(operation: $op, basis: ?b)
+    }
+
+    infer CheckLgpdDependsSolelyOnConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdOperationDependsSolelyOnConsent(operation: $op)
+    }
+
+    infer CheckLgpdTransferSolelyOnAdequacy($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdTransferDependsSolelyOnAdequacyInstrument(transfer: $transfer, instrument: ?inst)
+    }
+
+    export {
+        LgpdResilienceContext,
+        LgpdOperationHasMultipleEstablishedBases,
+        LgpdOperationHasEstablishedNonConsentBasis,
+        LgpdOperationHasSingleEstablishedBasis,
+        LgpdOperationDependsSolelyOnConsent,
+        LgpdTransferHasFallbackMechanism,
+        LgpdTransferDependsSolelyOnAdequacyInstrument,
+        DeriveLgpdMultipleEstablishedBases,
+        DeriveLgpdSingleEstablishedBasis,
+        MarkLgpdHasEstablishedNonConsent,
+        DeriveLgpdDependsSolelyOnConsent,
+        MarkLgpdFallbackFromScc,
+        MarkLgpdFallbackFromGcr,
+        MarkLgpdFallbackFromSpecificClauses,
+        MarkLgpdFallbackFromSpecificConsent,
+        DeriveLgpdTransferSolelyOnAdequacy,
+        CheckLgpdSingleEstablishedBasis,
+        CheckLgpdDependsSolelyOnConsent,
+        CheckLgpdTransferSolelyOnAdequacy
+    }
+}

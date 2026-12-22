@@ -1,0 +1,122 @@
+format = 1
+name = "adv_sensitive_legitimate_interest"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_sensitive_legitimate_interest"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "adv_dual_smuggled_violation_detected"
+operation = "run"
+application = "DualSmuggledViolation"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "DualSmuggledViolation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationHasSensitiveViolation"
+exact = 1
+
+[[case]]
+name = "adv_dual_smuggled_not_lawful"
+operation = "run"
+application = "DualSmuggledLawful"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "DualSmuggledLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 0
+
+[[case]]
+name = "adv_dual_smuggled_denied"
+operation = "run"
+application = "AuthorizeDualSmuggled"
+gas = 150000
+args = { op = "$op_dual_smuggle" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeDualSmuggled"
+status = "DENIED"
+
+[[case]]
+name = "adv_clean_art11_lawful"
+operation = "run"
+application = "CleanArt11Lawful"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CleanArt11Lawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "adv_clean_art11_no_violation"
+operation = "run"
+application = "CleanArt11Violation"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CleanArt11Violation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationHasSensitiveViolation"
+exact = 0
+
+[[case]]
+name = "adv_clean_art11_granted"
+operation = "run"
+application = "AuthorizeCleanArt11"
+gas = 150000
+args = { op = "$op_clean_art11" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCleanArt11"
+status = "GRANTED"
+
+[[case]]
+name = "adv_sensitive_out_of_gas"
+operation = "run"
+application = "CleanArt11Lawful"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "CleanArt11Lawful"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "adv_sensitive_low_gas_authorize_unresolved"
+operation = "run"
+application = "AuthorizeCleanArt11"
+gas = 1
+args = { op = "$op_clean_art11" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCleanArt11"
+status = "UNRESOLVED"

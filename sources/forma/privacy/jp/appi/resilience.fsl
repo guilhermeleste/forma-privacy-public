@@ -1,0 +1,106 @@
+/// FormaPrivacy Japan APPI static structural resilience analysis:
+///   - Art. 27(2) Third-Party Opt-Out fragility (vulnerable to single subject objection),
+///   - Art. 20(2) Special Care explicit-consent-only fragility without statutory exception,
+///   - Art. 28 Transfer dependence solely on PPC Adequacy (e.g. EU/EEA & UK 2019) without
+///     an Equivalent Standard System + ongoing monitoring fallback.
+module forma::privacy::jp::appi::resilience {
+    import forma::privacy::core::foundation
+    import forma::privacy::core::disclosure
+    import forma::privacy::jp::appi::governance
+    import forma::privacy::jp::appi::transfers_breach
+
+    content JpAppiResilienceContext
+
+    relation JpAppiOperationHasNonOptOutThirdPartyAuth {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiOperationDependsSolelyOnOptOut {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiSpecialCareDependsSolelyOnConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiTransferHasFallbackEquivSystem {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation JpAppiTransferDependsSolelyOnAdequacy {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+
+    rule MarkJpAppiThirdPartyNonOptOutFromConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyConsentEstablished(operation: ?op)
+        derive positive JpAppiOperationHasNonOptOutThirdPartyAuth(operation: ?op)
+    }
+
+    rule MarkJpAppiThirdPartyNonOptOutFromException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyStatutoryExceptionEstablished(operation: ?op)
+        derive positive JpAppiOperationHasNonOptOutThirdPartyAuth(operation: ?op)
+    }
+
+    rule DeriveJpAppiDependsSolelyOnOptOut using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiThirdPartyOptOutEstablished(operation: ?op)
+        naf JpAppiOperationHasNonOptOutThirdPartyAuth(operation: ?op)
+        derive positive JpAppiOperationDependsSolelyOnOptOut(operation: ?op)
+    }
+
+    rule DeriveJpAppiSpecialCareSolelyOnConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::governance::JpAppiSpecialCareConsentEstablished(operation: ?op)
+        naf forma::privacy::jp::appi::governance::JpAppiSpecialCareExceptionEstablished(operation: ?op)
+        derive positive JpAppiSpecialCareDependsSolelyOnConsent(operation: ?op)
+    }
+
+    rule MarkJpAppiFallbackEquiv using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::transfers_breach::JpAppiArt28EquivalentSystem(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        derive positive JpAppiTransferHasFallbackEquivSystem(transfer: ?tr)
+    }
+
+    rule DeriveJpAppiTransferSolelyOnAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::jp::appi::transfers_breach::JpAppiArt28Adequacy(transfer: ?tr, instrument: ?inst)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        naf JpAppiTransferHasFallbackEquivSystem(transfer: ?tr)
+        derive positive JpAppiTransferDependsSolelyOnAdequacy(transfer: ?tr, instrument: ?inst)
+    }
+
+    infer CheckJpAppiDependsSolelyOnOptOut($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiOperationDependsSolelyOnOptOut(operation: $op)
+    }
+
+    infer CheckJpAppiSpecialCareSolelyOnConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiSpecialCareDependsSolelyOnConsent(operation: $op)
+    }
+
+    infer CheckJpAppiTransferSolelyOnAdequacy($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal JpAppiTransferDependsSolelyOnAdequacy(transfer: $transfer, instrument: ?inst)
+    }
+
+    export {
+        JpAppiResilienceContext,
+        JpAppiOperationHasNonOptOutThirdPartyAuth,
+        JpAppiOperationDependsSolelyOnOptOut,
+        JpAppiSpecialCareDependsSolelyOnConsent,
+        JpAppiTransferHasFallbackEquivSystem,
+        JpAppiTransferDependsSolelyOnAdequacy,
+        MarkJpAppiThirdPartyNonOptOutFromConsent,
+        MarkJpAppiThirdPartyNonOptOutFromException,
+        DeriveJpAppiDependsSolelyOnOptOut,
+        DeriveJpAppiSpecialCareSolelyOnConsent,
+        MarkJpAppiFallbackEquiv,
+        DeriveJpAppiTransferSolelyOnAdequacy,
+        CheckJpAppiDependsSolelyOnOptOut,
+        CheckJpAppiSpecialCareSolelyOnConsent,
+        CheckJpAppiTransferSolelyOnAdequacy
+    }
+}

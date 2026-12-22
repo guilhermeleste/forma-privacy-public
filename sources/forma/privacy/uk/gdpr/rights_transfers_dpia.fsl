@@ -1,0 +1,470 @@
+/// FormaPrivacy UK GDPR / DUAA 2025 Rights, Processor Governance, Mandatory DPIA (Art. 35(3)),
+/// and Chapter V International Transfers (DUAA Sch. 7 Arts. 45A-45C, IDTA / UK Addendum w/ TRA):
+///   - Art. 17(3) retention exceptions & Art. 19 downstream notification;
+///   - Art. 28 processor/subprocessor instruction governance;
+///   - Art. 35(3) statutory DPIA triggers deriving BOTH UkGdprDpiaLegallyRequired and
+///     universal ImpactAssessmentLegallyRequired;
+///   - Chapter V international transfers enforcing ValidWorldClosure($UniverseTransferConditions)
+///     across ALL routes: Art. 45A Adequacy Regulations, Art. 46 IDTA / UK Addendum + Transfer Risk
+///     Assessment (DUAA "not materially lower" Data Protection Test), and Art. 47 UK BCRs.
+module forma::privacy::uk::gdpr::rights_transfers_dpia {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::lifecycle
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::impact::erasure
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::uk::gdpr::sources
+    import forma::privacy::uk::gdpr::legal_bases
+
+    content UkGdprRightsTransfersContext
+
+    // Art. 17(3) & Art. 19
+    relation UkGdprArt17AllowedClauseKind {
+        role kind: forma::privacy::uk::gdpr::sources::UkGdprArt17ClauseKind
+    }
+
+    relation UkGdprArt17ExceptionKind {
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        role clause_kind: forma::privacy::uk::gdpr::sources::UkGdprArt17ClauseKind
+    }
+
+    assert claim uk_a17_a : UkGdprArt17AllowedClauseKind(kind: $UkGdprArt17ExpressionInfo) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+    assert claim uk_a17_b : UkGdprArt17AllowedClauseKind(kind: $UkGdprArt17LegalCompliancePublicTask) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+    assert claim uk_a17_c : UkGdprArt17AllowedClauseKind(kind: $UkGdprArt17PublicHealth) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+    assert claim uk_a17_d : UkGdprArt17AllowedClauseKind(kind: $UkGdprArt17ArchivingResearchStats) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+    assert claim uk_a17_e : UkGdprArt17AllowedClauseKind(kind: $UkGdprArt17LegalClaims) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+
+    relation UkGdprArt19ExcuseKindAllowed {
+        role kind: forma::privacy::obligations::lifecycle::NotificationExcuseKind
+    }
+
+    relation UkGdprArt19ExcuseEstablished {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprArt19NotificationRequired {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role recipient: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    assert claim uk_a19_imp : UkGdprArt19ExcuseKindAllowed(kind: $ExcuseImpossible) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+    assert claim uk_a19_disp : UkGdprArt19ExcuseKindAllowed(kind: $ExcuseDisproportionateEffort) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+
+    // Art. 28 Processor Governance
+    relation UkGdprArt28ProcessorCompliant {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role processor: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // Art. 35(3) Mandatory DPIA
+    relation UkGdprArt35TriggerMarker {
+        role trigger_kind: forma::privacy::uk::gdpr::sources::UkGdprArt35TriggerKind
+    }
+
+    relation UkGdprArt35StatutoryTriggerPresent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role trigger_kind: forma::privacy::uk::gdpr::sources::UkGdprArt35TriggerKind
+    }
+
+    relation UkGdprDpiaLegallyRequired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    assert claim uk_a35_a : UkGdprArt35TriggerMarker(trigger_kind: $UkGdprArt35SystematicProfilingEval) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+    assert claim uk_a35_b : UkGdprArt35TriggerMarker(trigger_kind: $UkGdprArt35LargeScaleSpecialOrCriminal) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+    assert claim uk_a35_c : UkGdprArt35TriggerMarker(trigger_kind: $UkGdprArt35PublicAreaMonitoring) { by : forma::privacy::uk::gdpr::sources::UkGdprNormativeRegistry }
+
+    // Chapter V & DUAA Schedule 7 International Transfers (Adequacy Regs, IDTA/UK Addendum + TRA, BCRs)
+    relation UkGdprIdtaAdopted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation UkGdprIdtaClauseModified {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation UkGdprTraClaimed {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedUkGdprTraAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprTraAssessmentContradicted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprTraAdmitted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprBcrApproved {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation UkGdprArt45Adequacy {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprArt46IdtaSafeguard {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprArt47BcrSafeguard {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprTransferMechanismEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprTransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Art. 19 rules
+    rule DeriveUkGdprArt19Excuse using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::DownstreamNotificationExcuseClaimed(
+            request: ?req, datum: ?d, recipient: ?rec, excuse_kind: ?k, assessment: ?ass
+        )
+        when UkGdprArt19ExcuseKindAllowed(kind: ?k)
+        when forma::privacy::obligations::lifecycle::DownstreamNotificationExcuseAdmitted(
+            request: ?req, datum: ?d, recipient: ?rec, excuse_kind: ?k
+        )
+        derive positive UkGdprArt19ExcuseEstablished(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    rule DeriveUkGdprArt19NotificationRequired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::obligations::lifecycle::ErasureObligationEstablished(
+            request: ?req, datum: ?d
+        )
+        when forma::privacy::impact::erasure::DownstreamRecipientNotificationCandidate(
+            request: ?req, datum: ?d, recipient: ?rec, transfer: ?tr
+        )
+        naf UkGdprArt19ExcuseEstablished(request: ?req, datum: ?d, recipient: ?rec)
+        derive positive UkGdprArt19NotificationRequired(request: ?req, datum: ?d, recipient: ?rec)
+    }
+
+    // Art. 28 rule
+    rule DeriveUkGdprArt28ProcessorCompliant using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::processor_governance::ProcessorGovernanceAdmissible(
+            operation: ?op, controller: ?ctrl, processor: ?proc
+        )
+        derive positive UkGdprArt28ProcessorCompliant(operation: ?op, controller: ?ctrl, processor: ?proc)
+    }
+
+    // Art. 35(3) rules
+    rule DeriveUkGdprDpiaFromTrigger using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprArt35StatutoryTriggerPresent(operation: ?op, trigger_kind: ?tk)
+        when UkGdprArt35TriggerMarker(trigger_kind: ?tk)
+        derive positive UkGdprDpiaLegallyRequired(operation: ?op)
+    }
+
+    rule FeedUkGdprDpiaToUniversalMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprDpiaLegallyRequired(operation: ?op)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedUkGdprDpiaToRegimeMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprDpiaLegallyRequired(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsUkGdpr(regime: ?reg)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentMandateForRegime(
+            operation: ?op,
+            regime: ?reg
+        )
+    }
+
+    // Chapter V TRA & transfer mechanism rules (all requiring ValidWorldClosure $UniverseTransferConditions)
+    rule DetectReusedUkGdprTraAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprTraClaimed(transfer: ?tr1, assessment: ?ass)
+        when UkGdprTraClaimed(transfer: ?tr2, assessment: ?ass)
+        where ?tr1 != ?tr2
+        derive positive AmbiguousReusedUkGdprTraAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundUkGdprTraAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprTraClaimed(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?tr
+        derive positive AmbiguousReusedUkGdprTraAssessment(assessment: ?ass)
+    }
+
+    rule DetectContradictedUkGdprTraUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when UkGdprTraClaimed(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive UkGdprTraAssessmentContradicted(transfer: ?tr)
+    }
+
+    rule DetectContradictedUkGdprTraInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when UkGdprTraClaimed(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive UkGdprTraAssessmentContradicted(transfer: ?tr)
+    }
+
+    rule DeriveUkGdprTraAdmitted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when UkGdprTraClaimed(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        naf AmbiguousReusedUkGdprTraAssessment(assessment: ?ass)
+        naf UkGdprTraAssessmentContradicted(transfer: ?tr)
+        derive positive UkGdprTraAdmitted(transfer: ?tr)
+    }
+
+    rule DeriveUkGdprArt45Adequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::TransferAdequacyValid(
+            transfer: ?tr, instrument: ?inst, jurisdiction: ?jur
+        )
+        when forma::privacy::uk::gdpr::sources::UkAdequacyRegulationInstrumentTag(instrument: ?inst)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        naf forma::privacy::core::disclosure::AdequacyRevoked(instrument: ?inst)
+        derive positive UkGdprArt45Adequacy(transfer: ?tr, instrument: ?inst)
+    }
+
+    rule DeriveUkGdprArt46IdtaSafeguard using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprIdtaAdopted(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+        when UkGdprTraAdmitted(transfer: ?tr)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        naf UkGdprIdtaClauseModified(transfer: ?tr, mechanism: ?mech)
+        derive positive UkGdprArt46IdtaSafeguard(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DeriveUkGdprArt47BcrSafeguard using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprBcrApproved(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        derive positive UkGdprArt47BcrSafeguard(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule EstablishUkGdprTransferFromAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprArt45Adequacy(transfer: ?tr, instrument: ?inst)
+        derive positive UkGdprTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule EstablishUkGdprTransferFromIdta using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprArt46IdtaSafeguard(transfer: ?tr, mechanism: ?mech)
+        derive positive UkGdprTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule EstablishUkGdprTransferFromBcr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprArt47BcrSafeguard(transfer: ?tr, mechanism: ?mech)
+        derive positive UkGdprTransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveUkGdprTransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprOperationAdmissible(
+            operation: ?op, controller: ?ctrl, basis: ?b
+        )
+        when UkGdprTransferMechanismEstablished(transfer: ?tr)
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentBasisInvalidAtTransferTime(
+            transfer: ?tr,
+            operation: ?op,
+            basis: ?b
+        )
+        derive positive UkGdprTransferOperationAdmissible(
+            transfer: ?tr, operation: ?op, controller: ?ctrl, basis: ?b
+        )
+    }
+
+    relation GateTagIsUkTra {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_uk_tra : GateTagIsUkTra(
+        gate_tag: $GateUkTra
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkUkTraAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprTraClaimed(transfer: ?tr, assessment: ?ass)
+        when GateTagIsUkTra(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 Policies, Check* & Authorize* Gates
+    policy UkGdprArt19NotificationPolicy using UkGdprRightsTransfersContext {
+        clause allow {
+            where $uk_gdpr_art19_required
+            note: "UK GDPR Art. 19 requires downstream notification unless impossibility or disproportionate effort is admitted"
+        }
+    }
+
+    policy UkGdprArt28ProcessorPolicy using UkGdprRightsTransfersContext {
+        clause allow {
+            where $uk_gdpr_art28_compliant
+            note: "UK GDPR Art. 28 requires controller-documented instruction scope and authorized subprocessors"
+        }
+    }
+
+    policy UkGdprDpiaRequiredPolicy using UkGdprRightsTransfersContext {
+        clause allow {
+            where $uk_gdpr_dpia_required
+            note: "UK GDPR Art. 35(3) statutory DPIA trigger mandates prior Data Protection Impact Assessment"
+        }
+    }
+
+    policy UkGdprTransferMechanismPolicy using UkGdprRightsTransfersContext {
+        clause allow {
+            where $uk_gdpr_transfer_mechanism
+            note: "UK GDPR Ch. V & DUAA Sch. 7 transfer mechanism verification"
+        }
+    }
+
+    policy UkGdprTransferOperationAdmissiblePolicy using UkGdprRightsTransfersContext {
+        clause allow {
+            where $uk_gdpr_transfer_admissible
+            note: "UK GDPR Ch. V international transfer requires admissible operation + closed-world Art. 45A/46 IDTA+TRA/47 BCR mechanism"
+        }
+    }
+
+    infer CheckUkGdprArt19NotificationRequired($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprArt19NotificationRequired(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    infer CheckUkGdprArt28ProcessorCompliant($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprArt28ProcessorCompliant(operation: $op, controller: ?ctrl, processor: ?proc)
+    }
+
+    infer CheckUkGdprDpiaLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprDpiaLegallyRequired(operation: $op)
+    }
+
+    infer CheckUkGdprTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprTransferMechanismEstablished(transfer: $transfer)
+    }
+
+    infer CheckUkGdprTransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprTransferOperationAdmissible(transfer: $transfer, operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    authorize AuthorizeUkGdprArt19NotificationRequired($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum, $recipient: std::world::party::Party) using UkGdprArt19NotificationPolicy {
+        authority : UkGdprRightsTransfersContext
+        uk_gdpr_art19_required : CheckUkGdprArt19NotificationRequired(request: $request, datum: $datum, recipient: $recipient)
+    }
+
+    authorize AuthorizeUkGdprArt28ProcessorGovernance($op: forma::privacy::core::foundation::ProcessingOperation) using UkGdprArt28ProcessorPolicy {
+        authority : UkGdprRightsTransfersContext
+        uk_gdpr_art28_compliant : CheckUkGdprArt28ProcessorCompliant(op: $op)
+    }
+
+    authorize AuthorizeUkGdprDpiaLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using UkGdprDpiaRequiredPolicy {
+        authority : UkGdprRightsTransfersContext
+        uk_gdpr_dpia_required : CheckUkGdprDpiaLegallyRequired(op: $op)
+    }
+
+    authorize AuthorizeUkGdprTransferMechanism($transfer: forma::privacy::core::disclosure::DataTransfer) using UkGdprTransferMechanismPolicy {
+        authority : UkGdprRightsTransfersContext
+        uk_gdpr_transfer_mechanism : CheckUkGdprTransferMechanism(transfer: $transfer)
+    }
+
+    authorize AuthorizeUkGdprTransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using UkGdprTransferOperationAdmissiblePolicy {
+        authority : UkGdprRightsTransfersContext
+        uk_gdpr_transfer_admissible : CheckUkGdprTransferOperationAdmissible(transfer: $transfer)
+    }
+
+    export {
+        UkGdprRightsTransfersContext,
+        UkGdprArt17AllowedClauseKind,
+        UkGdprArt17ExceptionKind,
+        UkGdprArt19ExcuseKindAllowed,
+        UkGdprArt19ExcuseEstablished,
+        UkGdprArt19NotificationRequired,
+        UkGdprArt28ProcessorCompliant,
+        UkGdprArt35TriggerMarker,
+        UkGdprArt35StatutoryTriggerPresent,
+        UkGdprDpiaLegallyRequired,
+        UkGdprIdtaAdopted,
+        UkGdprIdtaClauseModified,
+        UkGdprTraClaimed,
+        AmbiguousReusedUkGdprTraAssessment,
+        UkGdprTraAssessmentContradicted,
+        UkGdprTraAdmitted,
+        UkGdprBcrApproved,
+        UkGdprArt45Adequacy,
+        UkGdprArt46IdtaSafeguard,
+        UkGdprArt47BcrSafeguard,
+        UkGdprTransferMechanismEstablished,
+        UkGdprTransferOperationAdmissible,
+        DeriveUkGdprArt19Excuse,
+        DeriveUkGdprArt19NotificationRequired,
+        DeriveUkGdprArt28ProcessorCompliant,
+        DeriveUkGdprDpiaFromTrigger,
+        FeedUkGdprDpiaToUniversalMandate,
+        FeedUkGdprDpiaToRegimeMandate,
+        DetectReusedUkGdprTraAssessment,
+        DetectMismatchedBoundUkGdprTraAssessment,
+        DetectContradictedUkGdprTraUnfavorable,
+        DetectContradictedUkGdprTraInconclusive,
+        DeriveUkGdprTraAdmitted,
+        DeriveUkGdprArt45Adequacy,
+        DeriveUkGdprArt46IdtaSafeguard,
+        DeriveUkGdprArt47BcrSafeguard,
+        EstablishUkGdprTransferFromAdequacy,
+        EstablishUkGdprTransferFromIdta,
+        EstablishUkGdprTransferFromBcr,
+        DeriveUkGdprTransferOperationAdmissible,
+        UkGdprArt19NotificationPolicy,
+        UkGdprArt28ProcessorPolicy,
+        UkGdprDpiaRequiredPolicy,
+        UkGdprTransferMechanismPolicy,
+        UkGdprTransferOperationAdmissiblePolicy,
+        GateTagIsUkTra,
+        MarkUkTraAssessmentGate,
+        CheckUkGdprArt19NotificationRequired,
+        CheckUkGdprArt28ProcessorCompliant,
+        CheckUkGdprDpiaLegallyRequired,
+        CheckUkGdprTransferMechanism,
+        CheckUkGdprTransferOperationAdmissible,
+        AuthorizeUkGdprArt19NotificationRequired,
+        AuthorizeUkGdprArt28ProcessorGovernance,
+        AuthorizeUkGdprDpiaLegallyRequired,
+        AuthorizeUkGdprTransferMechanism,
+        AuthorizeUkGdprTransferOperation
+    }
+}

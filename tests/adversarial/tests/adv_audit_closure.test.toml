@@ -1,0 +1,236 @@
+format = 1
+name = "adv_audit_closure"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_audit_closure"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "fp_blocker1a_multipurpose_bundle_creep_detected"
+operation = "run"
+application = "BundleCreepViolation"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "BundleCreepViolation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PurposeCreepViolation"
+exact = 1
+
+[[case]]
+name = "fp_blocker1a_multipurpose_bundle_denied"
+operation = "run"
+application = "AuthBundleCreep"
+gas = 300000
+args = { op = "$op_bundle_creep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthBundleCreep"
+status = "DENIED"
+
+[[case]]
+name = "fp_blocker1a_compatible_multipurpose_granted"
+operation = "run"
+application = "AuthCompatClean"
+gas = 300000
+args = { op = "$op_compat_clean" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthCompatClean"
+status = "GRANTED"
+
+[[case]]
+name = "fp_blocker1a_unpurposed_processing_denied"
+operation = "run"
+application = "AuthUnpurposed"
+gas = 300000
+args = { op = "$op_unpurposed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthUnpurposed"
+status = "DENIED"
+
+[[case]]
+name = "fp_blocker1b_multipurpose_consent_partial_denied"
+operation = "run"
+application = "AuthConsentBundle"
+gas = 300000
+args = { op = "$op_consent_bundle" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthConsentBundle"
+status = "DENIED"
+
+[[case]]
+name = "fp_blocker1b_multipurpose_consent_all_covered_granted"
+operation = "run"
+application = "AuthConsentAllPurp"
+gas = 300000
+args = { op = "$op_consent_all_purp" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthConsentAllPurp"
+status = "GRANTED"
+
+[[case]]
+name = "fp_blocker2a_core_open_world_denied"
+operation = "run"
+application = "AuthCoreOpen"
+gas = 300000
+args = { op = "$op_core_open" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthCoreOpen"
+status = "DENIED"
+
+[[case]]
+name = "fp_blocker2a_core_closed_world_granted"
+operation = "run"
+application = "AuthCoreClosed"
+gas = 300000
+args = { op = "$op_core_closed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthCoreClosed"
+status = "GRANTED"
+
+[[case]]
+name = "fp_blocker2b_art11_open_world_denied"
+operation = "run"
+application = "AuthArt11Open"
+gas = 300000
+args = { op = "$op_art11_open" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthArt11Open"
+status = "DENIED"
+
+[[case]]
+name = "fp_blocker2b_art11_closed_world_granted"
+operation = "run"
+application = "AuthArt11Closed"
+gas = 300000
+args = { op = "$op_art11_closed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthArt11Closed"
+status = "GRANTED"
+
+[[case]]
+name = "fp_major2_basis_claim_substantiated_bridge_granted"
+operation = "run"
+application = "AuthBridge"
+gas = 300000
+args = { op = "$op_bridge" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthBridge"
+status = "GRANTED"
+
+[[case]]
+name = "fp_major4a_datum_linked_minor_no_bi_denied"
+operation = "run"
+application = "AuthDatumMinorNoBi"
+gas = 300000
+args = { op = "$op_datum_minor_nobi" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthDatumMinorNoBi"
+status = "DENIED"
+
+[[case]]
+name = "fp_major4a_datum_linked_minor_with_bi_granted"
+operation = "run"
+application = "AuthDatumMinorOk"
+gas = 300000
+args = { op = "$op_datum_minor_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthDatumMinorOk"
+status = "GRANTED"
+
+[[case]]
+name = "fp_major4b_two_minors_partial_bi_denied"
+operation = "run"
+application = "AuthTwoMinorsPartial"
+gas = 300000
+args = { op = "$op_two_minors_partial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthTwoMinorsPartial"
+status = "DENIED"
+
+[[case]]
+name = "fp_major4b_two_minors_both_bi_admissible_two_matches"
+operation = "run"
+application = "TwoMinorsBothAdmissible"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "TwoMinorsBothAdmissible"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "AnpdMinorOperationAdmissible"
+exact = 2
+
+[[case]]
+name = "fp_major4b_two_minors_both_bi_granted"
+operation = "run"
+application = "AuthTwoMinorsBoth"
+gas = 300000
+args = { op = "$op_two_minors_both" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthTwoMinorsBoth"
+status = "GRANTED"
+
+[[case]]
+name = "fp_audit_closure_low_gas_unresolved"
+operation = "run"
+application = "AuthCompatClean"
+gas = 1
+args = { op = "$op_compat_clean" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthCompatClean"
+status = "UNRESOLVED"

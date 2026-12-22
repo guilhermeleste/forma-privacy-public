@@ -1,0 +1,111 @@
+/// FormaPrivacy core: operation-scoped privacy roles and legal-representation standing
+/// (DataSubject != ConsentGrantor != LegalRepresentative != RepresentationAuthority)
+/// anchored in std::world::party, std::world::security, and std::world::observation.
+module forma::privacy::core::roles {
+    import std::world::party
+    import std::world::security
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::processing
+
+    type DataSubjectRole specializes forma::privacy::core::foundation::PrivacyRole
+    type ControllerRoleKind specializes forma::privacy::core::foundation::PrivacyRole
+    type JointControllerRoleKind specializes forma::privacy::core::foundation::PrivacyRole
+    type ProcessorRoleKind specializes forma::privacy::core::foundation::PrivacyRole
+    type SubprocessorRoleKind specializes forma::privacy::core::foundation::PrivacyRole
+    type RepresentativeRoleKind specializes forma::privacy::core::foundation::PrivacyRole
+    type OfficerRoleKind specializes forma::privacy::core::foundation::PrivacyRole
+    type SupervisoryAuthorityRoleKind specializes forma::privacy::core::foundation::PrivacyRole
+    type RepresentationAuthority
+
+    subtype DataSubjectRole <: forma::privacy::core::foundation::PrivacyRole
+    subtype ControllerRoleKind <: forma::privacy::core::foundation::PrivacyRole
+    subtype JointControllerRoleKind <: forma::privacy::core::foundation::PrivacyRole
+    subtype ProcessorRoleKind <: forma::privacy::core::foundation::PrivacyRole
+    subtype SubprocessorRoleKind <: forma::privacy::core::foundation::PrivacyRole
+    subtype RepresentativeRoleKind <: forma::privacy::core::foundation::PrivacyRole
+    subtype OfficerRoleKind <: forma::privacy::core::foundation::PrivacyRole
+    subtype SupervisoryAuthorityRoleKind <: forma::privacy::core::foundation::PrivacyRole
+
+    relation DataSubjectOfOperation {
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation JointControllerArrangement {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role primary_controller: std::world::party::Party
+        role joint_controller: std::world::party::Party
+    }
+
+    relation ProcessorInstructedBy {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role processor: std::world::party::Party
+        role controller: std::world::party::Party
+    }
+
+    relation ProcessorInstructionScope {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role processor: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+    }
+
+    relation SubprocessorEngagedBy {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subprocessor: std::world::party::Party
+        role processor: std::world::party::Party
+    }
+
+    relation SubprocessorAuthorizedByController {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role processor: std::world::party::Party
+        role subprocessor: std::world::party::Party
+    }
+
+    relation SubjectRepresentedBy {
+        role subject: std::world::party::Party
+        role representative: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation LegalRepresentativeOfSubject {
+        role representative: std::world::party::Party
+        role subject: std::world::party::Party
+        role representation_authority: RepresentationAuthority
+    }
+
+    relation RepresentationAuthorityVerified {
+        role representation_authority: RepresentationAuthority
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation PrincipalActsInPrivacyOperation {
+        role principal: std::world::security::Principal
+        role party: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    export {
+        DataSubjectRole,
+        ControllerRoleKind,
+        JointControllerRoleKind,
+        ProcessorRoleKind,
+        SubprocessorRoleKind,
+        RepresentativeRoleKind,
+        OfficerRoleKind,
+        SupervisoryAuthorityRoleKind,
+        RepresentationAuthority,
+        DataSubjectOfOperation,
+        JointControllerArrangement,
+        ProcessorInstructedBy,
+        ProcessorInstructionScope,
+        SubprocessorEngagedBy,
+        SubprocessorAuthorizedByController,
+        SubjectRepresentedBy,
+        LegalRepresentativeOfSubject,
+        RepresentationAuthorityVerified,
+        PrincipalActsInPrivacyOperation
+    }
+}

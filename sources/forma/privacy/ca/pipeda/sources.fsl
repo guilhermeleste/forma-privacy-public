@@ -1,0 +1,82 @@
+/// FormaPrivacy Canada Federal PIPEDA (Personal Information Protection and Electronic
+/// Documents Act, S.C. 2000, c. 5) & Breach of Security Safeguards Regulations (SOR/2018-64):
+///   - Sec. 5(3) reasonable-person Appropriate Purpose "No-Go Zone" (blocks even w/ consent);
+///   - Schedule 1 Cl. 4.3 / Sec. 6.1 Express vs. Implied meaningful consent + Sec. 7 exceptions;
+///   - Principle 1 Cl. 4.1.3 comparable-level accountability for cross-border processing transfers;
+///   - Sec. 10.1 Real Risk of Significant Harm (RROSH) breach reporting to OPC & individuals.
+module forma::privacy::ca::pipeda::sources {
+    import std::world::time
+    import std::world::classification
+    import forma::privacy::core::basis
+
+    content PipedaNormativeRegistry
+
+    type PipedaSec7ExceptionKind
+    type PipedaOperationDeficiencyKind
+
+    assert claim ca_pipeda_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $PipedaAct2000Source,
+        normative_revision: $PipedaSc2000c5Rev,
+        publication_time: $t_2000_04_13,
+        validity_interval: $interval_ca_pipeda_onward,
+        applicability_scope: $PipedaCommercialActivityScope,
+        review_obligation: $PipedaParliamentaryReview
+    ) { by : $PipedaNormativeRegistry }
+
+    assert claim ca_pipeda_breach_regs_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $PipedaBreachRegs2018Source,
+        normative_revision: $PipedaSor2018_64Rev,
+        publication_time: $t_2018_11_01,
+        validity_interval: $interval_ca_pipeda_breach_2018_onward,
+        applicability_scope: $PipedaSec10_1RroshScope,
+        review_obligation: $PipedaParliamentaryReview
+    ) { by : $PipedaNormativeRegistry }
+
+    // Sensitivity scheme tag (Schedule 1 Cl. 4.3.4 / OPC Sensitivity Guidance)
+    relation PipedaSensitiveSchemeTag {
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    assert claim pipeda_sens_scheme : PipedaSensitiveSchemeTag(
+        scheme: $PipedaSensitivityScheme
+    ) { by : $PipedaNormativeRegistry }
+
+    // Sec. 7(1)-(3) statutory exceptions without knowledge or consent
+    relation PipedaSec7AllowedExceptionKind {
+        role exception_kind: PipedaSec7ExceptionKind
+    }
+
+    assert claim pipeda_s7_col : PipedaSec7AllowedExceptionKind(exception_kind: $PipedaSec7CollectionException) { by : $PipedaNormativeRegistry }
+    assert claim pipeda_s7_use : PipedaSec7AllowedExceptionKind(exception_kind: $PipedaSec7UseException) { by : $PipedaNormativeRegistry }
+    assert claim pipeda_s7_dis : PipedaSec7AllowedExceptionKind(exception_kind: $PipedaSec7DisclosureException) { by : $PipedaNormativeRegistry }
+    assert claim pipeda_s7_biz : PipedaSec7AllowedExceptionKind(exception_kind: $PipedaSec7BusinessTransaction) { by : $PipedaNormativeRegistry }
+
+    // Deficiency tags
+    relation PipedaDeficiencyNoOrganizationControllerKind { role kind: PipedaOperationDeficiencyKind }
+    relation PipedaDeficiencyInappropriatePurposeKind { role kind: PipedaOperationDeficiencyKind }
+    relation PipedaDeficiencyConsentOrSec7MissingKind { role kind: PipedaOperationDeficiencyKind }
+    relation PipedaDeficiencyImpliedInsufficientKind { role kind: PipedaOperationDeficiencyKind }
+    relation PipedaDeficiencyCoreIntegrityOrClosedWorldKind { role kind: PipedaOperationDeficiencyKind }
+    relation PipedaDeficiencyProcessorGovernanceKind { role kind: PipedaOperationDeficiencyKind }
+
+    assert claim pip_def_org : PipedaDeficiencyNoOrganizationControllerKind(kind: $PipedaDeficiencyNoOrganizationController) { by : $PipedaNormativeRegistry }
+    assert claim pip_def_5_3 : PipedaDeficiencyInappropriatePurposeKind(kind: $PipedaDeficiencyInappropriatePurposeSec5_3) { by : $PipedaNormativeRegistry }
+    assert claim pip_def_auth : PipedaDeficiencyConsentOrSec7MissingKind(kind: $PipedaDeficiencyMeaningfulConsentOrSec7Missing) { by : $PipedaNormativeRegistry }
+    assert claim pip_def_imp : PipedaDeficiencyImpliedInsufficientKind(kind: $PipedaDeficiencyImpliedConsentInsufficientForSensitive) { by : $PipedaNormativeRegistry }
+    assert claim pip_def_core : PipedaDeficiencyCoreIntegrityOrClosedWorldKind(kind: $PipedaDeficiencyCoreIntegrityOrClosedWorld) { by : $PipedaNormativeRegistry }
+    assert claim pip_def_proc : PipedaDeficiencyProcessorGovernanceKind(kind: $PipedaDeficiencyProcessorGovernance) { by : $PipedaNormativeRegistry }
+
+    export {
+        PipedaNormativeRegistry,
+        PipedaSec7ExceptionKind,
+        PipedaOperationDeficiencyKind,
+        PipedaSensitiveSchemeTag,
+        PipedaSec7AllowedExceptionKind,
+        PipedaDeficiencyNoOrganizationControllerKind,
+        PipedaDeficiencyInappropriatePurposeKind,
+        PipedaDeficiencyConsentOrSec7MissingKind,
+        PipedaDeficiencyImpliedInsufficientKind,
+        PipedaDeficiencyCoreIntegrityOrClosedWorldKind,
+        PipedaDeficiencyProcessorGovernanceKind
+    }
+}

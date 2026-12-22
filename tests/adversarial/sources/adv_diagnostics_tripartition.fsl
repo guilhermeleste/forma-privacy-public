@@ -1,0 +1,204 @@
+/// Adversarial Diagnostics Tripartition Suite (v0.4.0):
+/// proves mutual exclusion, exhaustiveness over DeclaredProcessingOperation,
+/// situated per-basis deficiency attribution without poisoning clean bases,
+/// substantive classification of revoked consent & uncontested refuted LIA (NOT indeterminate),
+/// epistemic classification of missing assessment / inconclusive / conflicting / missing closure,
+/// and operation-level Art. 11 smuggling violation ($V_LGPD).
+module forma::privacy::adversarial::adv_diagnostics_tripartition {
+    import std::world::party
+    import std::world::classification
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::diagnostics
+
+    assert claim diag_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim diag_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $diag_board, scope: $ScopeBasisAssessment
+    ) { by : $registry }
+    assert claim diag_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $diag_board, scope: $ScopeWorldClosure
+    ) { by : $registry }
+    assert claim diag_auth_minor : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $diag_board, scope: $ScopeMinorBestInterest
+    ) { by : $registry }
+    assert claim diag_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $diag_board, governed_party: $diag_ctrl
+    ) { by : $registry }
+
+    assert claim diag_t0_t1 : std::world::time::Before(earlier: $t0, later: $t1) { by : $clock }
+    assert claim diag_t0_ev : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+    assert claim diag_t1_ev : std::world::time::Before(earlier: $t1, later: $t_eval) { by : $clock }
+
+    // 1. op_diag_clean -> Admissible
+    assert claim op1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $diag_ctrl, privacy_role: $role_controller, operation: $op_diag_clean) { by : $reg }
+    assert claim op1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_diag_clean, purpose: $p_srv) { by : $reg }
+    assert claim op1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_clean, universe: $UniverseOperationData, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_clean, universe: $UniverseOperationSubjects, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_clean, universe: $UniverseOperationPurposes, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op1_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_clean, basis: $b_diag_1, permission: $pm_1) { by : $comp }
+    assert claim op1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_diag_1, kind: $LgpdArt7LegalObligation) { by : $comp }
+    assert claim op1_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_diag_1, operation: $op_diag_clean, assessment: $ass_diag_1) { by : $diag_board }
+    assert claim op1_by : std::world::observation::AssessedBy(assessment: $ass_diag_1, assessor: $diag_board) { by : $diag_board }
+    assert claim op1_v : std::world::observation::AssessmentValue(assessment: $ass_diag_1, assessment_value: $AssessmentFavorable) { by : $diag_board }
+
+    // 2. op_diag_dual_salvage -> Admissible ($b_bad_sec disputed + prohibited; $b_good_sec valid)
+    assert claim op2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $diag_ctrl, privacy_role: $role_controller, operation: $op_diag_dual_salvage) { by : $reg }
+    assert claim op2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_diag_dual_salvage, purpose: $p_srv) { by : $reg }
+    assert claim op2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_dual_salvage, universe: $UniverseOperationData, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_dual_salvage, universe: $UniverseOperationSubjects, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_dual_salvage, universe: $UniverseOperationPurposes, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op2_b1 : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_dual_salvage, basis: $b_bad_sec, permission: $pm_2a) { by : $comp }
+    assert claim op2_k1 : forma::privacy::core::basis::BasisHasKind(basis: $b_bad_sec, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+    assert claim op2_d1 : forma::privacy::core::basis::BasisDisputedClaim(basis: $b_bad_sec, operation: $op_diag_dual_salvage) { by : $dpo }
+    assert claim op2_pr1 : forma::privacy::core::basis::BasisProhibitedForOperation(basis: $b_bad_sec, operation: $op_diag_dual_salvage) { by : $anpd }
+    assert claim op2_b2 : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_dual_salvage, basis: $b_good_sec, permission: $pm_2b) { by : $comp }
+    assert claim op2_k2 : forma::privacy::core::basis::BasisHasKind(basis: $b_good_sec, kind: $LgpdArt7LegalObligation) { by : $comp }
+    assert claim op2_s2 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_good_sec, operation: $op_diag_dual_salvage, assessment: $ass_diag_2) { by : $diag_board }
+    assert claim op2_by2 : std::world::observation::AssessedBy(assessment: $ass_diag_2, assessor: $diag_board) { by : $diag_board }
+    assert claim op2_v2 : std::world::observation::AssessmentValue(assessment: $ass_diag_2, assessment_value: $AssessmentFavorable) { by : $diag_board }
+
+    // 3. op_diag_revoked_only -> SubstantivelyImpeded (NOT Indeterminate!)
+    assert claim op3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $diag_ctrl, privacy_role: $role_controller, operation: $op_diag_revoked_only) { by : $reg }
+    assert claim op3_s : forma::privacy::core::roles::DataSubjectOfOperation(subject: $subj_d3, operation: $op_diag_revoked_only) { by : $reg }
+    assert claim op3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_diag_revoked_only, purpose: $p_srv) { by : $reg }
+    assert claim op3_e : forma::privacy::core::processing::OperationEvaluationTime(operation: $op_diag_revoked_only, evaluated_at: $t_eval) { by : $clock }
+    assert claim op3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_revoked_only, universe: $UniverseOperationData, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_revoked_only, universe: $UniverseOperationSubjects, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_revoked_only, universe: $UniverseOperationPurposes, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op3_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_revoked_only, universe: $UniverseOperationEvalTimes, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op3_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_d3, subject: $subj_d3, basis: $b_diag_rev, purpose: $p_srv, granted_at: $t0) { by : $clog }
+    assert claim op3_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_d3, operation: $op_diag_revoked_only) { by : $clog }
+    assert claim op3_k : forma::privacy::core::basis::BasisHasKind(basis: $b_diag_rev, kind: $LgpdArt7Consent) { by : $clog }
+    assert claim op3_rev : forma::privacy::core::basis::ConsentRevoked(consent: $c_d3, subject: $subj_d3, revoked_at: $t1) { by : $clog }
+
+    // 4. op_diag_refuted_lia -> SubstantivelyImpeded (uncontested $AssessmentUnfavorable -> NOT Indeterminate!)
+    assert claim op4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $diag_ctrl, privacy_role: $role_controller, operation: $op_diag_refuted_lia) { by : $reg }
+    assert claim op4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_diag_refuted_lia, purpose: $p_srv) { by : $reg }
+    assert claim op4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_refuted_lia, universe: $UniverseOperationData, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_refuted_lia, universe: $UniverseOperationSubjects, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_refuted_lia, universe: $UniverseOperationPurposes, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op4_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_refuted_lia, basis: $b_diag_refuted, permission: $pm_4) { by : $comp }
+    assert claim op4_k : forma::privacy::core::basis::BasisHasKind(basis: $b_diag_refuted, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+    assert claim op4_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_diag_refuted, operation: $op_diag_refuted_lia, assessment: $ass_diag_ref) { by : $diag_board }
+    assert claim op4_by : std::world::observation::AssessedBy(assessment: $ass_diag_ref, assessor: $diag_board) { by : $diag_board }
+    assert claim op4_v : std::world::observation::AssessmentValue(assessment: $ass_diag_ref, assessment_value: $AssessmentUnfavorable) { by : $diag_board }
+
+    // 5. op_diag_unassessed_lia -> EpistemicallyIndeterminate
+    assert claim op5_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $diag_ctrl, privacy_role: $role_controller, operation: $op_diag_unassessed_lia) { by : $reg }
+    assert claim op5_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_diag_unassessed_lia, purpose: $p_srv) { by : $reg }
+    assert claim op5_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_unassessed_lia, universe: $UniverseOperationData, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op5_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_unassessed_lia, universe: $UniverseOperationSubjects, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op5_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_unassessed_lia, universe: $UniverseOperationPurposes, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op5_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_unassessed_lia, basis: $b_diag_unass, permission: $pm_5) { by : $comp }
+    assert claim op5_k : forma::privacy::core::basis::BasisHasKind(basis: $b_diag_unass, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+
+    // 6. op_diag_conflicting_lia -> EpistemicallyIndeterminate (both favorable and unfavorable on sole basis)
+    assert claim op6_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $diag_ctrl, privacy_role: $role_controller, operation: $op_diag_conflicting_lia) { by : $reg }
+    assert claim op6_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_diag_conflicting_lia, purpose: $p_srv) { by : $reg }
+    assert claim op6_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_conflicting_lia, universe: $UniverseOperationData, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op6_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_conflicting_lia, universe: $UniverseOperationSubjects, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op6_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_conflicting_lia, universe: $UniverseOperationPurposes, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op6_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_conflicting_lia, basis: $b_diag_conf, permission: $pm_6) { by : $comp }
+    assert claim op6_k : forma::privacy::core::basis::BasisHasKind(basis: $b_diag_conf, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+    assert claim op6_s1 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_diag_conf, operation: $op_diag_conflicting_lia, assessment: $ass_conf_fav) { by : $diag_board }
+    assert claim op6_by1 : std::world::observation::AssessedBy(assessment: $ass_conf_fav, assessor: $diag_board) { by : $diag_board }
+    assert claim op6_v1 : std::world::observation::AssessmentValue(assessment: $ass_conf_fav, assessment_value: $AssessmentFavorable) { by : $diag_board }
+    assert claim op6_s2 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_diag_conf, operation: $op_diag_conflicting_lia, assessment: $ass_conf_unfav) { by : $diag_board }
+    assert claim op6_by2 : std::world::observation::AssessedBy(assessment: $ass_conf_unfav, assessor: $diag_board) { by : $diag_board }
+    assert claim op6_v2 : std::world::observation::AssessmentValue(assessment: $ass_conf_unfav, assessment_value: $AssessmentUnfavorable) { by : $diag_board }
+
+    // 7. op_diag_smuggle -> SubstantivelyImpeded (Art. 7 IX + Art. 11 II 'f' on sensitive datum)
+    assert claim op7_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_sens_diag, subject: $subj_d7) { by : $reg }
+    assert claim op7_sens : forma::privacy::core::data::DatumSensitivityInScheme(datum: $d_sens_diag, category: $LgpdCategoryHealth, scheme: $LgpdSensitiveCategoryScheme) { by : $reg }
+    assert claim op7_bp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_sens_diag, purpose: $p_health) { by : $reg }
+    assert claim op7_dcl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_sens_diag, universe: $UniverseDatumSubjects, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op7_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $diag_ctrl, privacy_role: $role_controller, operation: $op_diag_smuggle) { by : $reg }
+    assert claim op7_opd : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_diag_smuggle, datum: $d_sens_diag) { by : $reg }
+    assert claim op7_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_diag_smuggle, purpose: $p_health) { by : $reg }
+    assert claim op7_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_smuggle, universe: $UniverseOperationData, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op7_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_smuggle, universe: $UniverseOperationSubjects, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op7_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_diag_smuggle, universe: $UniverseOperationPurposes, authority: $diag_board, closure_basis: $cb) { by : $diag_board }
+    assert claim op7_b1 : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_smuggle, basis: $b_smug_a11, permission: $pm_7a) { by : $comp }
+    assert claim op7_k1 : forma::privacy::core::basis::BasisHasKind(basis: $b_smug_a11, kind: $LgpdArt11HealthProtection) { by : $comp }
+    assert claim op7_s1 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_smug_a11, operation: $op_diag_smuggle, assessment: $ass_7a) { by : $diag_board }
+    assert claim op7_by1 : std::world::observation::AssessedBy(assessment: $ass_7a, assessor: $diag_board) { by : $diag_board }
+    assert claim op7_v1 : std::world::observation::AssessmentValue(assessment: $ass_7a, assessment_value: $AssessmentFavorable) { by : $diag_board }
+    assert claim op7_b2 : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_smuggle, basis: $b_smug_li, permission: $pm_7b) { by : $comp }
+    assert claim op7_k2 : forma::privacy::core::basis::BasisHasKind(basis: $b_smug_li, kind: $LgpdArt7LegitimateInterest) { by : $comp }
+    assert claim op7_s2 : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_smug_li, operation: $op_diag_smuggle, assessment: $ass_7b) { by : $diag_board }
+    assert claim op7_by2 : std::world::observation::AssessedBy(assessment: $ass_7b, assessor: $diag_board) { by : $diag_board }
+    assert claim op7_v2 : std::world::observation::AssessmentValue(assessment: $ass_7b, assessment_value: $AssessmentFavorable) { by : $diag_board }
+
+    // 8. op_diag_open_closure -> EpistemicallyIndeterminate (missing OperationCoreClosuresValid)
+    assert claim op8_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $diag_ctrl, privacy_role: $role_controller, operation: $op_diag_open_closure) { by : $reg }
+    assert claim op8_p : forma::privacy::core::processing::OperationHasPurpose(operation: $op_diag_open_closure, purpose: $p_srv) { by : $reg }
+    assert claim op8_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_diag_open_closure, basis: $b_diag_open, permission: $pm_8) { by : $comp }
+    assert claim op8_k : forma::privacy::core::basis::BasisHasKind(basis: $b_diag_open, kind: $LgpdArt7LegalObligation) { by : $comp }
+    assert claim op8_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_diag_open, operation: $op_diag_open_closure, assessment: $ass_diag_8) { by : $diag_board }
+    assert claim op8_by : std::world::observation::AssessedBy(assessment: $ass_diag_8, assessor: $diag_board) { by : $diag_board }
+    assert claim op8_v : std::world::observation::AssessmentValue(assessment: $ass_diag_8, assessment_value: $AssessmentFavorable) { by : $diag_board }
+
+    // Mutual-exclusion and exhaustiveness audit relations
+    relation LgpdTripartitionOverlap {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+    relation LgpdTripartitionOrphan {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    rule DetectOverlapAdmImp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationSubstantivelyImpeded(operation: ?op)
+        derive positive LgpdTripartitionOverlap(operation: ?op)
+    }
+    rule DetectOverlapAdmInd using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive LgpdTripartitionOverlap(operation: ?op)
+    }
+    rule DetectOverlapImpInd using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::br::lgpd::diagnostics::LgpdOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive LgpdTripartitionOverlap(operation: ?op)
+    }
+    rule DetectOrphanOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::br::lgpd::diagnostics::LgpdOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::br::lgpd::diagnostics::LgpdOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::br::lgpd::diagnostics::LgpdOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive LgpdTripartitionOrphan(operation: ?op)
+    }
+
+    infer AllDeclaredOps() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+    }
+    infer AllLgpdAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::diagnostics::LgpdOperationDiagnosedAdmissible(operation: ?op)
+    }
+    infer AllLgpdImpeded() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::diagnostics::LgpdOperationSubstantivelyImpeded(operation: ?op)
+    }
+    infer AllLgpdIndeterminate() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::diagnostics::LgpdOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+    infer CheckTripartitionZeroOverlaps() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdTripartitionOverlap(operation: ?op)
+    }
+    infer CheckTripartitionZeroOrphans() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdTripartitionOrphan(operation: ?op)
+    }
+}

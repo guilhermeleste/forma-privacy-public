@@ -1,0 +1,598 @@
+/// P05 — BR minors (Art. 14 + Enunciado CD/ANPD 01/2023 mandatory best-interest composition
+/// inside both LgpdOperationAdmissible and AnpdMinorOperationAdmissible) and international transfers
+/// (Art. 33 + Res. CD/ANPD 19/2024 integral Annex II CPCs + Res. CD/ANPD 32/2026 EU/EEA adequacy
+/// effective 2026-01-27 composed over admissible processing operations).
+module forma::privacy::examples::p05_br_minors_and_transfers {
+    import std::world::party
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::basis
+    import forma::privacy::core::processing
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::anpd::enunciado_01_2023
+    import forma::privacy::br::anpd::cd_19_2024
+    import forma::privacy::br::anpd::cd_32_2026
+
+    assert claim school_ctrl_kind : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim br_comp_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $dpo_and_legal_committee,
+        scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim br_comp_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $dpo_and_legal_committee,
+        scope: $ScopeWorldClosure
+    ) { by : $registry }
+
+    assert claim br_comp_auth_minor : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $dpo_and_legal_committee,
+        scope: $ScopeMinorBestInterest
+    ) { by : $registry }
+
+    assert claim br_comp_auth_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $dpo_and_legal_committee,
+        governed_party: $school_ctrl
+    ) { by : $registry }
+
+    // Effective window relation for Res. CD/ANPD 32/2026: $t_2026_03_01 in $interval_2026_01_27_onward;
+    // $t_2025_01_01 is NOT contained in $interval_2026_01_27_onward.
+    assert claim t_after_res32 : std::world::time::TemporalContains(
+        container: $interval_2026_01_27_onward,
+        contained: $t_2026_03_01
+    ) { by : $time_registry }
+
+    assert claim minor_subject_claim : forma::privacy::br::lgpd::minors_rights_transfers::MinorDataSubject(
+        subject: $minor_lucas
+    ) { by : $registry }
+
+    // 1. Minor with Art. 7 legal obligation + purpose + competent favorable best-interest assessment -> GRANTED
+    assert claim m1_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $school_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_minor_ok
+    ) { by : $registry }
+    assert claim m1_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_minor_ok,
+        purpose: $purp_statutory_enrollment
+    ) { by : $registry }
+    assert claim m1_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $minor_lucas,
+        operation: $op_minor_ok
+    ) { by : $registry }
+    assert claim m1_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_ok,
+        universe: $UniverseOperationData,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_data_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m1_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_ok,
+        universe: $UniverseOperationSubjects,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_subject_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m1_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_ok,
+        universe: $UniverseOperationPurposes,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m1_bi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_minor_ok,
+        subject: $minor_lucas,
+        assessment: $bi_assessment_1
+    ) { by : $dpo_and_legal_committee }
+    assert claim m1_bi_by : std::world::observation::AssessedBy(
+        assessment: $bi_assessment_1,
+        assessor: $dpo_and_legal_committee
+    ) { by : $dpo_and_legal_committee }
+    assert claim m1_bi_val : std::world::observation::AssessmentValue(
+        assessment: $bi_assessment_1,
+        assessment_value: $AssessmentFavorable
+    ) { by : $dpo_and_legal_committee }
+    assert claim m1_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_minor_ok,
+        basis: $basis_minor_ok,
+        permission: $perm_minor_ok
+    ) { by : $compliance }
+    assert claim m1_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_minor_ok,
+        kind: $LgpdArt7LegalObligation
+    ) { by : $compliance }
+    assert claim m1_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_minor_ok,
+        operation: $op_minor_ok,
+        assessment: $ass_minor_basis_1
+    ) { by : $dpo_and_legal_committee }
+    assert claim m1_sup_by : std::world::observation::AssessedBy(
+        assessment: $ass_minor_basis_1,
+        assessor: $dpo_and_legal_committee
+    ) { by : $dpo_and_legal_committee }
+    assert claim m1_sup_val : std::world::observation::AssessmentValue(
+        assessment: $ass_minor_basis_1,
+        assessment_value: $AssessmentFavorable
+    ) { by : $dpo_and_legal_committee }
+
+    // 2. Minor with Art. 7 legal obligation + closures BUT missing best-interest assessment -> DENIED
+    assert claim m2_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $school_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_minor_no_bi
+    ) { by : $registry }
+    assert claim m2_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_minor_no_bi,
+        purpose: $purp_statutory_enrollment
+    ) { by : $registry }
+    assert claim m2_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $minor_lucas,
+        operation: $op_minor_no_bi
+    ) { by : $registry }
+    assert claim m2_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_no_bi,
+        universe: $UniverseOperationData,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_data_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_no_bi,
+        universe: $UniverseOperationSubjects,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_subject_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_no_bi,
+        universe: $UniverseOperationPurposes,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_minor_no_bi,
+        basis: $basis_minor_no_bi,
+        permission: $perm_minor_no_bi
+    ) { by : $compliance }
+    assert claim m2_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_minor_no_bi,
+        kind: $LgpdArt7LegalObligation
+    ) { by : $compliance }
+    assert claim m2_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_minor_no_bi,
+        operation: $op_minor_no_bi,
+        assessment: $ass_m2_basis
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2_sup_by : std::world::observation::AssessedBy(assessment: $ass_m2_basis, assessor: $dpo_and_legal_committee) { by : $dpo_and_legal_committee }
+    assert claim m2_sup_val : std::world::observation::AssessmentValue(assessment: $ass_m2_basis, assessment_value: $AssessmentFavorable) { by : $dpo_and_legal_committee }
+
+    // 2b. Minor with UNFAVORABLE best-interest assessment -> DENIED (FP-04)
+    assert claim m2b_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $school_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_minor_unfav_bi
+    ) { by : $registry }
+    assert claim m2b_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_minor_unfav_bi,
+        purpose: $purp_statutory_enrollment
+    ) { by : $registry }
+    assert claim m2b_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $minor_lucas,
+        operation: $op_minor_unfav_bi
+    ) { by : $registry }
+    assert claim m2b_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_unfav_bi,
+        universe: $UniverseOperationData,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_data_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2b_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_unfav_bi,
+        universe: $UniverseOperationSubjects,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_subject_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2b_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_minor_unfav_bi,
+        universe: $UniverseOperationPurposes,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2b_bi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(
+        operation: $op_minor_unfav_bi,
+        subject: $minor_lucas,
+        assessment: $bi_assessment_unfav
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2b_bi_by : std::world::observation::AssessedBy(
+        assessment: $bi_assessment_unfav,
+        assessor: $dpo_and_legal_committee
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2b_bi_val : std::world::observation::AssessmentValue(
+        assessment: $bi_assessment_unfav,
+        assessment_value: $AssessmentUnfavorable
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2b_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_minor_unfav_bi,
+        basis: $basis_minor_unfav,
+        permission: $perm_minor_unfav
+    ) { by : $compliance }
+    assert claim m2b_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_minor_unfav,
+        kind: $LgpdArt7LegalObligation
+    ) { by : $compliance }
+    assert claim m2b_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_minor_unfav,
+        operation: $op_minor_unfav_bi,
+        assessment: $ass_m2b_basis
+    ) { by : $dpo_and_legal_committee }
+    assert claim m2b_sup_by : std::world::observation::AssessedBy(assessment: $ass_m2b_basis, assessor: $dpo_and_legal_committee) { by : $dpo_and_legal_committee }
+    assert claim m2b_sup_val : std::world::observation::AssessmentValue(assessment: $ass_m2b_basis, assessment_value: $AssessmentFavorable) { by : $dpo_and_legal_committee }
+
+    // Underlying admissible domestic basis + closures for the cross-border transfer operations (S-04).
+    assert claim t3_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $school_ctrl, privacy_role: $role_controller, operation: $op_eu_commercial
+    ) { by : $registry }
+    assert claim t3_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_eu_commercial, purpose: $purp_cloud_hosting
+    ) { by : $registry }
+    assert claim t3_c_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_commercial, universe: $UniverseOperationData, authority: $dpo_and_legal_committee, closure_basis: $closure_data_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3_c_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_commercial, universe: $UniverseOperationSubjects, authority: $dpo_and_legal_committee, closure_basis: $closure_subject_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3_c_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_commercial, universe: $UniverseOperationPurposes, authority: $dpo_and_legal_committee, closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_eu_commercial, basis: $basis_tr_3, permission: $perm_tr_3
+    ) { by : $compliance }
+    assert claim t3_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_tr_3, kind: $LgpdArt7ContractExecution
+    ) { by : $compliance }
+    assert claim t3_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_tr_3, operation: $op_eu_commercial, assessment: $ass_t3_basis
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3_sup_by : std::world::observation::AssessedBy(assessment: $ass_t3_basis, assessor: $dpo_and_legal_committee) { by : $dpo_and_legal_committee }
+    assert claim t3_sup_val : std::world::observation::AssessmentValue(assessment: $ass_t3_basis, assessment_value: $AssessmentFavorable) { by : $dpo_and_legal_committee }
+
+    // 3. EU commercial transfer on $t_2026_03_01 (>= 2026-01-27) under Res. 32/2026 -> GRANTED
+    assert claim t3_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_eu_commercial,
+        operation: $op_eu_commercial
+    ) { by : $registry }
+    assert claim t3_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_eu_commercial,
+        occurred_at: $t_2026_03_01
+    ) { by : $transfer_log }
+    assert claim t3_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_eu_commercial,
+        universe: $UniverseTransferConditions,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_transfer_audit
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_eu_commercial,
+        jurisdiction: $JurisdictionEU
+    ) { by : $registry }
+
+    // 3b. EU commercial transfer on $t_2025_01_01 (BEFORE Res. 32/2026 effectivity on 2026-01-27) -> DENIED (FP-06)
+    assert claim t3b_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $school_ctrl, privacy_role: $role_controller, operation: $op_eu_pre_effective
+    ) { by : $registry }
+    assert claim t3b_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_eu_pre_effective, purpose: $purp_cloud_hosting
+    ) { by : $registry }
+    assert claim t3b_c_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_pre_effective, universe: $UniverseOperationData, authority: $dpo_and_legal_committee, closure_basis: $closure_data_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3b_c_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_pre_effective, universe: $UniverseOperationSubjects, authority: $dpo_and_legal_committee, closure_basis: $closure_subject_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3b_c_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_pre_effective, universe: $UniverseOperationPurposes, authority: $dpo_and_legal_committee, closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3b_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_eu_pre_effective, basis: $basis_tr_3b, permission: $perm_tr_3b
+    ) { by : $compliance }
+    assert claim t3b_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_tr_3b, kind: $LgpdArt7ContractExecution
+    ) { by : $compliance }
+    assert claim t3b_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_tr_3b, operation: $op_eu_pre_effective, assessment: $ass_t3b_basis
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3b_sup_by : std::world::observation::AssessedBy(assessment: $ass_t3b_basis, assessor: $dpo_and_legal_committee) { by : $dpo_and_legal_committee }
+    assert claim t3b_sup_val : std::world::observation::AssessmentValue(assessment: $ass_t3b_basis, assessment_value: $AssessmentFavorable) { by : $dpo_and_legal_committee }
+    assert claim t3b_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_eu_pre_effective,
+        operation: $op_eu_pre_effective
+    ) { by : $registry }
+    assert claim t3b_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_eu_pre_effective,
+        occurred_at: $t_2025_01_01
+    ) { by : $transfer_log }
+    assert claim t3b_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_eu_pre_effective,
+        universe: $UniverseTransferConditions,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_transfer_audit
+    ) { by : $dpo_and_legal_committee }
+    assert claim t3b_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_eu_pre_effective,
+        jurisdiction: $JurisdictionEU
+    ) { by : $registry }
+
+    // 4. EU criminal-prosecution transfer (excluded by Res. 32/2026) without safeguard -> DENIED
+    assert claim t4_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $school_ctrl, privacy_role: $role_controller, operation: $op_eu_crim
+    ) { by : $registry }
+    assert claim t4_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_eu_crim, purpose: $PurposeCriminalProsecution
+    ) { by : $registry }
+    assert claim t4_c_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_crim, universe: $UniverseOperationData, authority: $dpo_and_legal_committee, closure_basis: $closure_data_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t4_c_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_crim, universe: $UniverseOperationSubjects, authority: $dpo_and_legal_committee, closure_basis: $closure_subject_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t4_c_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_crim, universe: $UniverseOperationPurposes, authority: $dpo_and_legal_committee, closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t4_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_eu_crim, basis: $basis_tr_4, permission: $perm_tr_4
+    ) { by : $compliance }
+    assert claim t4_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_tr_4, kind: $LgpdArt7LegalObligation
+    ) { by : $compliance }
+    assert claim t4_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_tr_4, operation: $op_eu_crim, assessment: $ass_t4_basis
+    ) { by : $dpo_and_legal_committee }
+    assert claim t4_sup_by : std::world::observation::AssessedBy(assessment: $ass_t4_basis, assessor: $dpo_and_legal_committee) { by : $dpo_and_legal_committee }
+    assert claim t4_sup_val : std::world::observation::AssessmentValue(assessment: $ass_t4_basis, assessment_value: $AssessmentFavorable) { by : $dpo_and_legal_committee }
+    assert claim t4_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_eu_crim,
+        operation: $op_eu_crim
+    ) { by : $registry }
+    assert claim t4_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_eu_crim,
+        occurred_at: $t_2026_03_01
+    ) { by : $transfer_log }
+    assert claim t4_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_eu_crim,
+        universe: $UniverseTransferConditions,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_transfer_audit
+    ) { by : $dpo_and_legal_committee }
+    assert claim t4_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_eu_crim,
+        jurisdiction: $JurisdictionEU
+    ) { by : $registry }
+
+    // 5. US transfer without mechanism -> DENIED
+    assert claim t5_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $school_ctrl, privacy_role: $role_controller, operation: $op_us_bare
+    ) { by : $registry }
+    assert claim t5_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_us_bare, purpose: $purp_cloud_hosting
+    ) { by : $registry }
+    assert claim t5_c_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_bare, universe: $UniverseOperationData, authority: $dpo_and_legal_committee, closure_basis: $closure_data_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t5_c_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_bare, universe: $UniverseOperationSubjects, authority: $dpo_and_legal_committee, closure_basis: $closure_subject_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t5_c_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_bare, universe: $UniverseOperationPurposes, authority: $dpo_and_legal_committee, closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t5_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_us_bare, basis: $basis_tr_5, permission: $perm_tr_5
+    ) { by : $compliance }
+    assert claim t5_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_tr_5, kind: $LgpdArt7ContractExecution
+    ) { by : $compliance }
+    assert claim t5_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_tr_5, operation: $op_us_bare, assessment: $ass_t5_basis
+    ) { by : $dpo_and_legal_committee }
+    assert claim t5_sup_by : std::world::observation::AssessedBy(assessment: $ass_t5_basis, assessor: $dpo_and_legal_committee) { by : $dpo_and_legal_committee }
+    assert claim t5_sup_val : std::world::observation::AssessmentValue(assessment: $ass_t5_basis, assessment_value: $AssessmentFavorable) { by : $dpo_and_legal_committee }
+    assert claim t5_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_us_bare,
+        operation: $op_us_bare
+    ) { by : $registry }
+    assert claim t5_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_us_bare,
+        occurred_at: $t_2026_03_01
+    ) { by : $transfer_log }
+    assert claim t5_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_us_bare,
+        universe: $UniverseTransferConditions,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_transfer_audit
+    ) { by : $dpo_and_legal_committee }
+    assert claim t5_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_us_bare,
+        jurisdiction: $JurisdictionUS
+    ) { by : $registry }
+
+    // 6. US transfer with Res. CD/ANPD 19/2024 integral Annex II SCCs + admissible underlying op -> GRANTED
+    assert claim t6_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $school_ctrl, privacy_role: $role_controller, operation: $op_us_scc
+    ) { by : $registry }
+    assert claim t6_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_us_scc, purpose: $purp_cloud_hosting
+    ) { by : $registry }
+    assert claim t6_c_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_scc, universe: $UniverseOperationData, authority: $dpo_and_legal_committee, closure_basis: $closure_data_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t6_c_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_scc, universe: $UniverseOperationSubjects, authority: $dpo_and_legal_committee, closure_basis: $closure_subject_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t6_c_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_scc, universe: $UniverseOperationPurposes, authority: $dpo_and_legal_committee, closure_basis: $closure_purpose_inventory
+    ) { by : $dpo_and_legal_committee }
+    assert claim t6_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_us_scc, basis: $basis_tr_6, permission: $perm_tr_6
+    ) { by : $compliance }
+    assert claim t6_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_tr_6, kind: $LgpdArt7ContractExecution
+    ) { by : $compliance }
+    assert claim t6_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_tr_6, operation: $op_us_scc, assessment: $ass_t6_basis
+    ) { by : $dpo_and_legal_committee }
+    assert claim t6_sup_by : std::world::observation::AssessedBy(assessment: $ass_t6_basis, assessor: $dpo_and_legal_committee) { by : $dpo_and_legal_committee }
+    assert claim t6_sup_val : std::world::observation::AssessmentValue(assessment: $ass_t6_basis, assessment_value: $AssessmentFavorable) { by : $dpo_and_legal_committee }
+    assert claim t6_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_us_scc,
+        operation: $op_us_scc
+    ) { by : $registry }
+    assert claim t6_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_us_scc,
+        occurred_at: $t_2026_03_01
+    ) { by : $transfer_log }
+    assert claim t6_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_us_scc,
+        universe: $UniverseTransferConditions,
+        authority: $dpo_and_legal_committee,
+        closure_basis: $closure_transfer_audit
+    ) { by : $dpo_and_legal_committee }
+    assert claim t6_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_us_scc,
+        jurisdiction: $JurisdictionUS
+    ) { by : $registry }
+    assert claim t6_scc : forma::privacy::br::anpd::cd_19_2024::Anpd19SccAdopted(
+        transfer: $tr_us_scc,
+        mechanism: $cpc_standard_set_1
+    ) { by : $legal_ops }
+    assert claim t6_scc_int : forma::privacy::br::anpd::cd_19_2024::Anpd19SccIntegralAnnexIIAttested(
+        transfer: $tr_us_scc,
+        mechanism: $cpc_standard_set_1
+    ) { by : $legal_ops }
+
+    // Minor goals
+    infer MinorOkBi() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorProcessingAdmissible(
+            operation: "op_minor_ok",
+            minor_subject: "minor_lucas",
+            basis: ?b
+        )
+    }
+    infer MinorOkOp() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(
+            operation: "op_minor_ok",
+            minor_subject: "minor_lucas",
+            basis: ?b
+        )
+    }
+
+    infer MinorNoBiBi() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorProcessingAdmissible(
+            operation: "op_minor_no_bi",
+            minor_subject: "minor_lucas",
+            basis: ?b
+        )
+    }
+    infer MinorNoBiOp() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(
+            operation: "op_minor_no_bi",
+            minor_subject: "minor_lucas",
+            basis: ?b
+        )
+    }
+
+    infer MinorUnfavBiOp() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissible(
+            operation: "op_minor_unfav_bi",
+            minor_subject: "minor_lucas",
+            basis: ?b
+        )
+    }
+
+    // Transfer goals (S-04: LgpdTransferOperationAdmissible composes Chapter V + LgpdOperationAdmissible)
+    infer EuCommercialAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_eu_commercial",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+    infer EuPreEffectiveAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_eu_pre_effective",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+    infer EuCrimAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_eu_crim",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+    infer UsBareAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_us_bare",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+    infer UsSccAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_us_scc",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+    authorize AuthorizeMinorOk($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeMinorNoBi($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeMinorUnfavorableBi($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::anpd::enunciado_01_2023::AnpdMinorOperationAdmissiblePolicy {
+        authority : forma::privacy::br::anpd::enunciado_01_2023::AnpdEnunciado01Context
+        minor_operation_admissible : forma::privacy::br::anpd::enunciado_01_2023::CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeEuCommercialTransfer($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : forma::privacy::br::anpd::cd_19_2024::CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+
+    authorize AuthorizeEuPreEffectiveTransfer($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : forma::privacy::br::anpd::cd_19_2024::CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+
+    authorize AuthorizeEuCrimTransfer($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : forma::privacy::br::anpd::cd_19_2024::CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+
+    authorize AuthorizeUsBareTransfer($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : forma::privacy::br::anpd::cd_19_2024::CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+
+    authorize AuthorizeUsSccTransfer($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : forma::privacy::br::anpd::cd_19_2024::CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+}

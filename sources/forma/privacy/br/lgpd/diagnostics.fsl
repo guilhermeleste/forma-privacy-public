@@ -1,0 +1,404 @@
+/// FormaPrivacy BR LGPD situated portfolio diagnostics: extends core diagnostics with
+/// LGPD Art. 7 vs. Art. 11 eligibility, Art. 14 minor best-interest & child consent checks,
+/// homogeneous mixed-data checks, and Art. 11 anti-smuggling violation ($V_LGPD) in a
+/// strictly mutually exclusive & exhaustive tripartition over declared operations.
+module forma::privacy::br::lgpd::diagnostics {
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+
+    content LgpdDiagnosticsContext
+
+    // LGPD-specific deficiency kinds
+    relation LgpdDeficiencySensitivityMismatchKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation LgpdDeficiencyChildParentalMissingKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+    relation LgpdDeficiencyHeterogeneityUnassessedKind {
+        role kind: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+    }
+
+    assert claim lgpd_def_sens : LgpdDeficiencySensitivityMismatchKind(
+        kind: $DeficiencyLgpdSensitivityBasisMismatch
+    ) { by : $LgpdNormativeRegistry }
+    assert claim lgpd_def_child : LgpdDeficiencyChildParentalMissingKind(
+        kind: $DeficiencyLgpdChildParentalConsentMissing
+    ) { by : $LgpdNormativeRegistry }
+    assert claim lgpd_def_het : LgpdDeficiencyHeterogeneityUnassessedKind(
+        kind: $DeficiencyLgpdHeterogeneousSensitivityUnassessed
+    ) { by : $LgpdNormativeRegistry }
+
+    relation LgpdBasisIneligibleForDatumSensitivity {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdMinorBestInterestHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdMinorBestInterestHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdMinorBestInterestRefutedForSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdMinorBestInterestSubstantivelyRefuted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdHomogeneityHasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdHomogeneityHasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdHomogeneitySubstantivelyRefuted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdBasisCandidateDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role deficiency: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation LgpdOperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. LGPD statutory sensitivity eligibility check
+    rule DetectLgpdNonArt11OnSensitiveDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::br::lgpd::legal_bases::LgpdOperationHasSensitiveDatum(operation: ?op)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        naf forma::privacy::br::lgpd::legal_bases::LgpdArt11AllowedKind(kind: ?k)
+        derive positive LgpdBasisIneligibleForDatumSensitivity(operation: ?op, basis: ?b)
+    }
+
+    rule DetectLgpdNonArt7OnCommonDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        naf forma::privacy::br::lgpd::legal_bases::LgpdOperationHasSensitiveDatum(operation: ?op)
+        naf forma::privacy::br::lgpd::legal_bases::LgpdArt7AllowedKind(kind: ?k)
+        derive positive LgpdBasisIneligibleForDatumSensitivity(operation: ?op, basis: ?b)
+    }
+
+    // 2. Minor best-interest & homogeneity outcome helpers (scoped per minor so an unfavorable
+    // assessment for minor_2 is never masked by a favorable outcome for minor_1)
+    rule MarkMinorBestInterestFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsMinorBestInterest(scope: ?sc)
+        when forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: ?op, subject: ?minor, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive LgpdMinorBestInterestHasFavorableOutcome(operation: ?op, subject: ?minor)
+    }
+
+    rule MarkMinorBestInterestUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsMinorBestInterest(scope: ?sc)
+        when forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: ?op, subject: ?minor, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive LgpdMinorBestInterestHasUnfavorableOutcome(operation: ?op, subject: ?minor)
+    }
+
+    rule DeriveMinorBestInterestRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdMinorBestInterestHasUnfavorableOutcome(operation: ?op, subject: ?minor)
+        naf LgpdMinorBestInterestHasFavorableOutcome(operation: ?op, subject: ?minor)
+        derive positive LgpdMinorBestInterestRefutedForSubject(operation: ?op, subject: ?minor)
+    }
+
+    rule ProjectMinorBestInterestRefutedOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdMinorBestInterestRefutedForSubject(operation: ?op, subject: ?minor)
+        derive positive LgpdMinorBestInterestSubstantivelyRefuted(operation: ?op)
+    }
+
+    rule MarkHomogeneityFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::br::lgpd::legal_bases::LgpdMixedDataHomogeneityAssessed(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive LgpdHomogeneityHasFavorableOutcome(operation: ?op, basis: ?b)
+    }
+
+    rule MarkHomogeneityUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::br::lgpd::legal_bases::LgpdMixedDataHomogeneityAssessed(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive LgpdHomogeneityHasUnfavorableOutcome(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveHomogeneityRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdHomogeneityHasUnfavorableOutcome(operation: ?op, basis: ?b)
+        naf LgpdHomogeneityHasFavorableOutcome(operation: ?op, basis: ?b)
+        derive positive LgpdHomogeneitySubstantivelyRefuted(operation: ?op, basis: ?b)
+    }
+
+    // 3. LGPD per-basis deficiency attribution
+    rule ProjectCoreDeficiencyToLgpd using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::BasisCandidateDeficiency(
+            operation: ?op, basis: ?b, deficiency: ?dk
+        )
+        derive positive LgpdBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagLgpdSensitivityMismatch using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdDeficiencySensitivityMismatchKind(kind: ?dk)
+        when LgpdBasisIneligibleForDatumSensitivity(operation: ?op, basis: ?b)
+        derive positive LgpdBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagLgpdChildParentalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdDeficiencyChildParentalMissingKind(kind: ?dk)
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdOperationHasChildConsentViolation(operation: ?op, basis: ?b)
+        derive positive LgpdBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagLgpdHeterogeneityUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when LgpdDeficiencyHeterogeneityUnassessedKind(kind: ?dk)
+        when forma::privacy::br::lgpd::legal_bases::LgpdUnassessedHeterogeneousOperation(operation: ?op, basis: ?b)
+        derive positive LgpdBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    // 4. Operation-level LGPD Boolean signals: A_LGPD, V_LGPD, E_LGPD
+    rule DeriveLgpdDiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: ?op, controller: ?ctrl, basis: ?b
+        )
+        derive positive LgpdOperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    rule InheritCoreViolationToLgpd using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::CoreOperationHasUnconditionalViolation(operation: ?op)
+        derive positive LgpdOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // Art. 11 anti-smuggling violation intentionally remains operation-level ($V_LGPD)
+    rule DeriveLgpdSensitiveSmugglingViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::br::lgpd::legal_bases::LgpdOperationHasSensitiveViolation(operation: ?op)
+        derive positive LgpdOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveLgpdViolationFromMinorRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when LgpdMinorBestInterestSubstantivelyRefuted(operation: ?op)
+        derive positive LgpdOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // LGPD epistemic pendency ($E_LGPD)
+    rule DeriveLgpdEpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicEvalTimeClosedMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicBasisConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+        naf LgpdBasisIneligibleForDatumSensitivity(operation: ?op, basis: ?b)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicMissingNonConsentOutcome using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::BasisHasAnyAdmittedOutcome(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf LgpdBasisIneligibleForDatumSensitivity(operation: ?op, basis: ?b)
+        naf forma::privacy::br::lgpd::minors_rights_transfers::LgpdOperationHasChildConsentViolation(operation: ?op, basis: ?b)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicUncoveredMinorPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdOperationHasUncoveredMinor(operation: ?op)
+        naf LgpdMinorBestInterestSubstantivelyRefuted(operation: ?op)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveLgpdEpistemicHeterogeneityPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::br::lgpd::legal_bases::LgpdUnassessedHeterogeneousOperation(operation: ?op, basis: ?b)
+        naf LgpdHomogeneitySubstantivelyRefuted(operation: ?op, basis: ?b)
+        derive positive LgpdOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 5. Exhaustive & mutually exclusive LGPD tripartition
+    rule DeriveLgpdImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when LgpdOperationHasUnconditionalViolation(operation: ?op)
+        naf LgpdOperationDiagnosedAdmissible(operation: ?op)
+        derive positive LgpdOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveLgpdImpededViaClosedNoBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf LgpdOperationDiagnosedAdmissible(operation: ?op)
+        naf LgpdOperationHasEpistemicPendency(operation: ?op)
+        derive positive LgpdOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveLgpdIndeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when LgpdOperationHasEpistemicPendency(operation: ?op)
+        naf LgpdOperationDiagnosedAdmissible(operation: ?op)
+        naf LgpdOperationHasUnconditionalViolation(operation: ?op)
+        derive positive LgpdOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    // Reusable Amendment 51 parameterized LGPD diagnostic gates
+    infer CheckLgpdOperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdOperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckLgpdOperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdOperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckLgpdOperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdOperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckLgpdBasisCandidateDeficiency($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal LgpdBasisCandidateDeficiency(operation: $op, basis: $basis, deficiency: ?deficiency)
+    }
+
+    export {
+        LgpdDiagnosticsContext,
+        LgpdDeficiencySensitivityMismatchKind,
+        LgpdDeficiencyChildParentalMissingKind,
+        LgpdDeficiencyHeterogeneityUnassessedKind,
+        LgpdBasisIneligibleForDatumSensitivity,
+        LgpdMinorBestInterestHasFavorableOutcome,
+        LgpdMinorBestInterestHasUnfavorableOutcome,
+        LgpdMinorBestInterestRefutedForSubject,
+        LgpdMinorBestInterestSubstantivelyRefuted,
+        LgpdHomogeneityHasFavorableOutcome,
+        LgpdHomogeneityHasUnfavorableOutcome,
+        LgpdHomogeneitySubstantivelyRefuted,
+        LgpdBasisCandidateDeficiency,
+        LgpdOperationDiagnosedAdmissible,
+        LgpdOperationHasUnconditionalViolation,
+        LgpdOperationHasEpistemicPendency,
+        LgpdOperationSubstantivelyImpeded,
+        LgpdOperationEpistemicallyIndeterminate,
+        DetectLgpdNonArt11OnSensitiveDatum,
+        DetectLgpdNonArt7OnCommonDatum,
+        MarkMinorBestInterestFavorable,
+        MarkMinorBestInterestUnfavorable,
+        DeriveMinorBestInterestRefuted,
+        ProjectMinorBestInterestRefutedOp,
+        MarkHomogeneityFavorable,
+        MarkHomogeneityUnfavorable,
+        DeriveHomogeneityRefuted,
+        ProjectCoreDeficiencyToLgpd,
+        DiagLgpdSensitivityMismatch,
+        DiagLgpdChildParentalMissing,
+        DiagLgpdHeterogeneityUnassessed,
+        DeriveLgpdDiagnosedAdmissible,
+        InheritCoreViolationToLgpd,
+        DeriveLgpdSensitiveSmugglingViolation,
+        DeriveLgpdViolationFromMinorRefuted,
+        DeriveLgpdEpistemicMissingClosures,
+        DeriveLgpdEpistemicMissingDatumClosure,
+        DeriveLgpdEpistemicLacksAttribution,
+        DeriveLgpdEpistemicAmbiguousEvalTime,
+        DeriveLgpdEpistemicPendingDatum,
+        DeriveLgpdEpistemicEvalTimeClosedMissing,
+        DeriveLgpdEpistemicBasisConflict,
+        DeriveLgpdEpistemicMissingNonConsentOutcome,
+        DeriveLgpdEpistemicUncoveredMinorPending,
+        DeriveLgpdEpistemicHeterogeneityPending,
+        DeriveLgpdImpededViaViolation,
+        DeriveLgpdImpededViaClosedNoBasis,
+        DeriveLgpdIndeterminate,
+        CheckLgpdOperationAdmissibleDiag,
+        CheckLgpdOperationSubstantivelyImpeded,
+        CheckLgpdOperationEpistemicallyIndeterminate,
+        CheckLgpdBasisCandidateDeficiency
+    }
+}

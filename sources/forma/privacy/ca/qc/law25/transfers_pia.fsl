@@ -1,0 +1,413 @@
+/// FormaPrivacy Quebec Law 25 Mandatory PIAs (Secs. 3.3, 17, 21), Out-of-Quebec Transfers
+/// (Sec. 17: even to other Canadian provinces), and Serious-Injury Confidentiality Incident
+/// Reporting (Sec. 3.5 to CAI & affected persons):
+///   - Secs. 3.3 / 17 / 21 triggers derive BOTH QcLaw25PiaLegallyRequired and universal
+///     ImpactAssessmentLegallyRequired;
+///   - Sec. 17 transfer outside Quebec mandates BOTH an admitted favorable Adequacy PIA
+///     (`QcLaw25Sec17PiaClaimed`) AND a binding written agreement (`QcLaw25Sec17WrittenAgreementExecuted`)
+///     AND closed `$UniverseTransferConditions`.
+module forma::privacy::ca::qc::law25::transfers_pia {
+    import std::world::party
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::ca::qc::law25::sources
+    import forma::privacy::ca::qc::law25::governance
+
+    content QcLaw25TransfersPiaContext
+
+    // Mandatory PIA (Secs. 3.3, 17, 21)
+    relation QcLaw25PiaStatutoryTriggerPresent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role trigger_kind: forma::privacy::ca::qc::law25::sources::QcLaw25PiaTriggerKind
+    }
+
+    relation QcLaw25PiaLegallyRequired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Sec. 17 Out-of-Quebec Transfers (Adequacy PIA + Written Agreement + $UniverseTransferConditions)
+    relation QcLaw25Sec17PiaClaimed {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedQcLaw25Sec17Pia {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25Sec17PiaContradicted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25Sec17PiaAdequate {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25Sec17WrittenAgreementExecuted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: forma::privacy::core::disclosure::TransferMechanism
+    }
+
+    relation QcLaw25Sec17TransferMechanismEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25TransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role enterprise: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25TransferManifestConsentCoversSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25TransferExpressConsentCoversSubject {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25TransferConsentInvalidForTransfer {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Sec. 3.5 Serious-Injury Confidentiality Incident Reporting
+    relation QcLaw25SeriousInjuryRiskClaimed {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedQcLaw25IncidentAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25IncidentRiskContradicted {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25IncidentNotificationRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    // --- PIA rules ---
+    rule DeriveQcLaw25PiaFromTrigger using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25PiaStatutoryTriggerPresent(operation: ?op, trigger_kind: ?tk)
+        when forma::privacy::ca::qc::law25::sources::QcLaw25PiaTriggerMarker(trigger_kind: ?tk)
+        derive positive QcLaw25PiaLegallyRequired(operation: ?op)
+    }
+
+    rule FeedQcLaw25PiaToUniversalMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25PiaLegallyRequired(operation: ?op)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedQcLaw25PiaToRegimeMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25PiaLegallyRequired(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsCaQcLaw25(regime: ?reg)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentMandateForRegime(
+            operation: ?op,
+            regime: ?reg
+        )
+    }
+
+    // --- Sec. 17 Out-of-Quebec Transfer rules ---
+    rule DetectReusedQcLaw25Sec17Pia using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25Sec17PiaClaimed(transfer: ?tr1, assessment: ?ass)
+        when QcLaw25Sec17PiaClaimed(transfer: ?tr2, assessment: ?ass)
+        where ?tr1 != ?tr2
+        derive positive AmbiguousReusedQcLaw25Sec17Pia(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundQcLaw25Sec17Pia using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25Sec17PiaClaimed(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?tr
+        derive positive AmbiguousReusedQcLaw25Sec17Pia(assessment: ?ass)
+    }
+
+    rule DetectContradictedQcLaw25Sec17Unf using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25Sec17PiaClaimed(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive QcLaw25Sec17PiaContradicted(transfer: ?tr)
+    }
+
+    rule DetectContradictedQcLaw25Sec17Inc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25Sec17PiaClaimed(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        derive positive QcLaw25Sec17PiaContradicted(transfer: ?tr)
+    }
+
+    rule EstablishQcLaw25Sec17PiaAdequate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25Sec17PiaClaimed(transfer: ?tr, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?tr, scope: ?sc)
+        naf AmbiguousReusedQcLaw25Sec17Pia(assessment: ?ass)
+        naf QcLaw25Sec17PiaContradicted(transfer: ?tr)
+        derive positive QcLaw25Sec17PiaAdequate(transfer: ?tr)
+    }
+
+    rule EstablishQcLaw25Sec17TransferMechanism using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25Sec17PiaAdequate(transfer: ?tr)
+        when QcLaw25Sec17WrittenAgreementExecuted(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        derive positive QcLaw25Sec17TransferMechanismEstablished(transfer: ?tr)
+    }
+
+    rule DeriveQcLaw25TransferManifestConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(
+            operation: ?op, consent: ?c, subject: ?subj
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::rules::lifecycle_governance::TransferConsentGrantedByTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b
+        )
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentInvalidAtTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj
+        )
+        derive positive QcLaw25TransferManifestConsentCoversSubject(transfer: ?tr, subject: ?subj)
+    }
+
+    rule DeriveQcLaw25TransferExpressConsentCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ExpressConsentRecorded(
+            operation: ?op, consent: ?c, subject: ?subj
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::rules::lifecycle_governance::TransferConsentGrantedByTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b
+        )
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentInvalidAtTransferTime(
+            transfer: ?tr, consent: ?c, subject: ?subj
+        )
+        derive positive QcLaw25TransferExpressConsentCoversSubject(transfer: ?tr, subject: ?subj)
+    }
+
+    rule DetectQcLaw25TransferManifestConsentInvalid using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentEstablished(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25ExpressConsentEstablished(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25StatutoryExceptionEstablished(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        naf QcLaw25TransferManifestConsentCoversSubject(transfer: ?tr, subject: ?subj)
+        derive positive QcLaw25TransferConsentInvalidForTransfer(transfer: ?tr, operation: ?op)
+    }
+
+    rule DetectQcLaw25TransferExpressConsentInvalid using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ExpressConsentEstablished(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25StatutoryExceptionEstablished(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        naf QcLaw25TransferExpressConsentCoversSubject(transfer: ?tr, subject: ?subj)
+        derive positive QcLaw25TransferConsentInvalidForTransfer(transfer: ?tr, operation: ?op)
+    }
+
+    rule DeriveQcLaw25TransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25OperationAdmissible(operation: ?op, enterprise: ?ent)
+        when QcLaw25Sec17TransferMechanismEstablished(transfer: ?tr)
+        naf QcLaw25TransferConsentInvalidForTransfer(transfer: ?tr, operation: ?op)
+        derive positive QcLaw25TransferOperationAdmissible(transfer: ?tr, operation: ?op, enterprise: ?ent)
+    }
+
+    // --- Sec. 3.5 Serious Injury Confidentiality Incident rules ---
+    rule DetectReusedQcLaw25Incident using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25SeriousInjuryRiskClaimed(incident: ?i1, assessment: ?ass)
+        when QcLaw25SeriousInjuryRiskClaimed(incident: ?i2, assessment: ?ass)
+        where ?i1 != ?i2
+        derive positive AmbiguousReusedQcLaw25IncidentAssessment(assessment: ?ass)
+    }
+
+    rule DetectContradictedQcLaw25IncidentUnf using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsIncidentRisk(scope: ?sc)
+        when QcLaw25SeriousInjuryRiskClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        derive positive QcLaw25IncidentRiskContradicted(incident: ?inc)
+    }
+
+    rule DetectContradictedQcLaw25IncidentInc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsIncidentRisk(scope: ?sc)
+        when QcLaw25SeriousInjuryRiskClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        derive positive QcLaw25IncidentRiskContradicted(incident: ?inc)
+    }
+
+    rule DeriveQcLaw25IncidentFromClaim using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsIncidentRisk(scope: ?sc)
+        when QcLaw25SeriousInjuryRiskClaimed(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        naf AmbiguousReusedQcLaw25IncidentAssessment(assessment: ?ass)
+        naf QcLaw25IncidentRiskContradicted(incident: ?inc)
+        derive positive QcLaw25IncidentNotificationRequired(incident: ?inc)
+    }
+
+    rule DeriveQcLaw25IncidentFromCore using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::IncidentRequiresNotification(
+            incident: ?inc, knowledge_time: ?kt, assessment: ?ass
+        )
+        derive positive QcLaw25IncidentNotificationRequired(incident: ?inc)
+    }
+
+    relation GateTagIsQcSec17Pia {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsQcSeriousInjury {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_qc_sec17_pia : GateTagIsQcSec17Pia(
+        gate_tag: $GateQcSec17Pia
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_qc_serious_injury : GateTagIsQcSeriousInjury(
+        gate_tag: $GateQcSeriousInjury
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkQcSec17PiaAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25Sec17PiaClaimed(transfer: ?tr, assessment: ?ass)
+        when GateTagIsQcSec17Pia(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkQcSeriousInjuryAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25SeriousInjuryRiskClaimed(incident: ?inc, assessment: ?ass)
+        when GateTagIsQcSeriousInjury(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 Policies & Gates
+    policy QcLaw25PiaRequiredPolicy using QcLaw25TransfersPiaContext {
+        clause allow {
+            where $qc_law25_pia_required
+            note: "Quebec Law 25 Secs. 3.3, 17, 21 mandate prior Privacy Impact Assessment"
+        }
+    }
+
+    policy QcLaw25TransferOperationPolicy using QcLaw25TransfersPiaContext {
+        clause allow {
+            where $qc_law25_transfer_admissible
+            note: "Quebec Law 25 Sec. 17 out-of-Quebec communication requires admissible operation + adequate Sec. 17 PIA + written agreement + closed $UniverseTransferConditions"
+        }
+    }
+
+    policy QcLaw25IncidentNotificationPolicy using QcLaw25TransfersPiaContext {
+        clause allow {
+            where $qc_law25_incident_notify
+            note: "Quebec Law 25 Sec. 3.5 mandates CAI and individual notification on confidentiality incidents presenting a risk of serious injury"
+        }
+    }
+
+    infer CheckQcLaw25PiaLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25PiaLegallyRequired(operation: $op)
+    }
+
+    infer CheckQcLaw25TransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25TransferOperationAdmissible(transfer: $transfer, operation: ?op, enterprise: ?ent)
+    }
+
+    infer CheckQcLaw25IncidentNotificationRequired($incident: forma::privacy::core::lifecycle::SecurityIncident) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25IncidentNotificationRequired(incident: $incident)
+    }
+
+    authorize AuthorizeQcLaw25PiaLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using QcLaw25PiaRequiredPolicy {
+        authority : QcLaw25TransfersPiaContext
+        qc_law25_pia_required : CheckQcLaw25PiaLegallyRequired(op: $op)
+    }
+
+    authorize AuthorizeQcLaw25TransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using QcLaw25TransferOperationPolicy {
+        authority : QcLaw25TransfersPiaContext
+        qc_law25_transfer_admissible : CheckQcLaw25TransferOperationAdmissible(transfer: $transfer)
+    }
+
+    authorize AuthorizeQcLaw25IncidentNotification($incident: forma::privacy::core::lifecycle::SecurityIncident) using QcLaw25IncidentNotificationPolicy {
+        authority : QcLaw25TransfersPiaContext
+        qc_law25_incident_notify : CheckQcLaw25IncidentNotificationRequired(incident: $incident)
+    }
+
+    export {
+        QcLaw25TransfersPiaContext,
+        QcLaw25PiaStatutoryTriggerPresent,
+        QcLaw25PiaLegallyRequired,
+        QcLaw25Sec17PiaClaimed,
+        AmbiguousReusedQcLaw25Sec17Pia,
+        QcLaw25Sec17PiaContradicted,
+        QcLaw25Sec17PiaAdequate,
+        QcLaw25Sec17WrittenAgreementExecuted,
+        QcLaw25Sec17TransferMechanismEstablished,
+        QcLaw25TransferOperationAdmissible,
+        QcLaw25TransferManifestConsentCoversSubject,
+        QcLaw25TransferExpressConsentCoversSubject,
+        QcLaw25TransferConsentInvalidForTransfer,
+        QcLaw25SeriousInjuryRiskClaimed,
+        AmbiguousReusedQcLaw25IncidentAssessment,
+        QcLaw25IncidentRiskContradicted,
+        QcLaw25IncidentNotificationRequired,
+        DeriveQcLaw25PiaFromTrigger,
+        FeedQcLaw25PiaToUniversalMandate,
+        FeedQcLaw25PiaToRegimeMandate,
+        DetectReusedQcLaw25Sec17Pia,
+        DetectMismatchedBoundQcLaw25Sec17Pia,
+        DetectContradictedQcLaw25Sec17Unf,
+        DetectContradictedQcLaw25Sec17Inc,
+        EstablishQcLaw25Sec17PiaAdequate,
+        EstablishQcLaw25Sec17TransferMechanism,
+        DeriveQcLaw25TransferManifestConsentCovers,
+        DeriveQcLaw25TransferExpressConsentCovers,
+        DetectQcLaw25TransferManifestConsentInvalid,
+        DetectQcLaw25TransferExpressConsentInvalid,
+        DeriveQcLaw25TransferOperationAdmissible,
+        DetectReusedQcLaw25Incident,
+        DetectContradictedQcLaw25IncidentUnf,
+        DetectContradictedQcLaw25IncidentInc,
+        DeriveQcLaw25IncidentFromClaim,
+        DeriveQcLaw25IncidentFromCore,
+        GateTagIsQcSec17Pia,
+        GateTagIsQcSeriousInjury,
+        MarkQcSec17PiaAssessmentGate,
+        MarkQcSeriousInjuryAssessmentGate,
+        QcLaw25PiaRequiredPolicy,
+        QcLaw25TransferOperationPolicy,
+        QcLaw25IncidentNotificationPolicy,
+        CheckQcLaw25PiaLegallyRequired,
+        CheckQcLaw25TransferOperationAdmissible,
+        CheckQcLaw25IncidentNotificationRequired,
+        AuthorizeQcLaw25PiaLegallyRequired,
+        AuthorizeQcLaw25TransferOperation,
+        AuthorizeQcLaw25IncidentNotification
+    }
+}

@@ -1,0 +1,237 @@
+format = 1
+name = "p10"
+
+[world]
+roots = ["forma::privacy::examples::p10_us_ca_ccpa_optout"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "p10_covered_business_single_threshold"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaBusinessSingleThreshold"
+gas = 300000
+args = { business = "$ca_retail_co" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaBusinessSingleThreshold"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaBusinessDependsOnSingleThreshold"
+exact = 1
+
+[[case]]
+name = "p10_checkout_granted_without_euro_basis"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 300000
+args = { op = "$op_ca_checkout" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p10_checkout_zero_deficiency_zero_optout"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationDeficiency"
+gas = 300000
+args = { op = "$op_ca_checkout" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationDeficiency"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationDeficiency"
+exact = 0
+
+[[case]]
+name = "p10_gpc_blocked_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 300000
+args = { op = "$op_ca_gpc_blocked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "p10_gpc_blocked_substantively_impeded"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+gas = 300000
+args = { op = "$op_ca_gpc_blocked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::diagnostics::CheckCcpaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "p10_gpc_restored_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 300000
+args = { op = "$op_ca_gpc_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p10_gpc_restored_depends_on_optin_override"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaDependsOnOptInOverride"
+gas = 300000
+args = { op = "$op_ca_gpc_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaDependsOnOptInOverride"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationDependsOnOptInOverride"
+exact = 1
+
+[[case]]
+name = "p10_spi_permitted_security_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 300000
+args = { op = "$op_ca_spi_security" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p10_spi_unpermitted_ads_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 300000
+args = { op = "$op_ca_spi_ads_blocked" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "p10_spi_restored_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 300000
+args = { op = "$op_ca_spi_ads_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p10_spi_restored_depends_on_consent"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaDependsOnSpiConsentOverride"
+gas = 300000
+args = { op = "$op_ca_spi_ads_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::resilience::CheckCcpaDependsOnSpiConsentOverride"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "CcpaOperationDependsOnSpiConsentOverride"
+exact = 1
+
+[[case]]
+name = "p10_spi_risk_assessment_required_and_universal"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpaRiskAssessmentRequired"
+gas = 300000
+args = { op = "$op_ca_spi_ads_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpaRiskAssessmentRequired"
+status = "GRANTED"
+
+[[case]]
+name = "p10_spi_universal_impact_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 300000
+args = { op = "$op_ca_spi_ads_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+[[case]]
+name = "p10_admt_missing_preuse_notice_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 300000
+args = { op = "$op_ca_admt_no_notice" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "p10_admt_ok_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 300000
+args = { op = "$op_ca_admt_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "p10_low_gas_unresolved"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 50
+args = { op = "$op_ca_checkout" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "UNRESOLVED"

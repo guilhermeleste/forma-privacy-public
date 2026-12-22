@@ -1,0 +1,88 @@
+/// FormaPrivacy Canada Federal PIPEDA static structural resilience analysis:
+///   - Sole dependence on Implied Consent (breaks if data sensitivity increases or reasonable
+///     expectations shift without Express Consent or Sec. 7 backup);
+///   - Sole dependence on Express Consent without a Sec. 7 statutory backup.
+module forma::privacy::ca::pipeda::resilience {
+    import forma::privacy::core::foundation
+    import forma::privacy::ca::pipeda::governance
+
+    content PipedaResilienceContext
+
+    relation PipedaOperationHasNonImpliedAuth {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationHasNonExpressAuth {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationDependsSolelyOnImpliedConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation PipedaOperationDependsSolelyOnExpressConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    rule MarkPipedaNonImpliedFromExpress using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaExpressConsentEstablished(operation: ?op)
+        derive positive PipedaOperationHasNonImpliedAuth(operation: ?op)
+    }
+
+    rule MarkPipedaNonImpliedFromSec7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaSec7ExceptionEstablished(operation: ?op)
+        derive positive PipedaOperationHasNonImpliedAuth(operation: ?op)
+    }
+
+    rule MarkPipedaNonExpressFromImplied using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaImpliedConsentEstablished(operation: ?op)
+        derive positive PipedaOperationHasNonExpressAuth(operation: ?op)
+    }
+
+    rule MarkPipedaNonExpressFromSec7 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaSec7ExceptionEstablished(operation: ?op)
+        derive positive PipedaOperationHasNonExpressAuth(operation: ?op)
+    }
+
+    rule DerivePipedaSolelyImpliedConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaOperationAdmissible(operation: ?op, organization: ?org)
+        when forma::privacy::ca::pipeda::governance::PipedaImpliedConsentEstablished(operation: ?op)
+        naf PipedaOperationHasNonImpliedAuth(operation: ?op)
+        derive positive PipedaOperationDependsSolelyOnImpliedConsent(operation: ?op)
+    }
+
+    rule DerivePipedaSolelyExpressConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::pipeda::governance::PipedaOperationAdmissible(operation: ?op, organization: ?org)
+        when forma::privacy::ca::pipeda::governance::PipedaExpressConsentEstablished(operation: ?op)
+        naf PipedaOperationHasNonExpressAuth(operation: ?op)
+        derive positive PipedaOperationDependsSolelyOnExpressConsent(operation: ?op)
+    }
+
+    infer CheckPipedaSolelyImpliedConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaOperationDependsSolelyOnImpliedConsent(operation: $op)
+    }
+
+    infer CheckPipedaSolelyExpressConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal PipedaOperationDependsSolelyOnExpressConsent(operation: $op)
+    }
+
+    export {
+        PipedaResilienceContext,
+        PipedaOperationHasNonImpliedAuth,
+        PipedaOperationHasNonExpressAuth,
+        PipedaOperationDependsSolelyOnImpliedConsent,
+        PipedaOperationDependsSolelyOnExpressConsent,
+        MarkPipedaNonImpliedFromExpress,
+        MarkPipedaNonImpliedFromSec7,
+        MarkPipedaNonExpressFromImplied,
+        MarkPipedaNonExpressFromSec7,
+        DerivePipedaSolelyImpliedConsent,
+        DerivePipedaSolelyExpressConsent,
+        CheckPipedaSolelyImpliedConsent,
+        CheckPipedaSolelyExpressConsent
+    }
+}

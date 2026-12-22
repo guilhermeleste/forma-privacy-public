@@ -1,0 +1,116 @@
+/// FormaPrivacy BR ANPD: Resolution CD/ANPD No. 19/2024 (with Rectification of 2025-08-18),
+/// governing international data transfers vs. direct collection (Arts. 3 & 6), integral
+/// unmodified Annex II Standard Contractual Clauses (Art. 16), BCRs (NCGs), and target-bound
+/// transfer operation authorization (Art. 4, III).
+module forma::privacy::br::anpd::cd_19_2024 {
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::legal_bases
+
+    content Anpd19Context
+
+    type AnpdStandardContractualClauses specializes forma::privacy::core::disclosure::TransferMechanism
+    type AnpdBindingCorporateRules specializes forma::privacy::core::disclosure::TransferMechanism
+
+    subtype AnpdStandardContractualClauses <: forma::privacy::core::disclosure::TransferMechanism
+    subtype AnpdBindingCorporateRules <: forma::privacy::core::disclosure::TransferMechanism
+
+    assert claim anpd_19_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $AnpdRes19_2024,
+        normative_revision: $rev_rectified_2025_08_18,
+        publication_time: $t_2024_08_23,
+        validity_interval: $interval_2024_08_23_onward_cpc_deadline_2025_08_23,
+        applicability_scope: $scope_br_international_transfers,
+        review_obligation: $review_anpd19_regulatory
+    ) { by : $LgpdNormativeRegistry }
+
+    relation Anpd19SccAdopted {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: AnpdStandardContractualClauses
+    }
+
+    // Art. 16 of Res. CD/ANPD No. 19/2024: Annex II CPCs must be adopted integrally without modification.
+    relation Anpd19SccIntegralAnnexIIAttested {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: AnpdStandardContractualClauses
+    }
+
+    relation Anpd19SccClauseModified {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: AnpdStandardContractualClauses
+    }
+
+    relation Anpd19BcrApproved {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role mechanism: AnpdBindingCorporateRules
+    }
+
+    rule DeriveMechanismFromScc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd19SccAdopted(transfer: ?tr, mechanism: ?mech)
+        when Anpd19SccIntegralAnnexIIAttested(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        naf Anpd19SccClauseModified(transfer: ?tr, mechanism: ?mech)
+        derive positive forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DeriveLgpdArt33FromScc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd19SccAdopted(transfer: ?tr, mechanism: ?mech)
+        when Anpd19SccIntegralAnnexIIAttested(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        naf Anpd19SccClauseModified(transfer: ?tr, mechanism: ?mech)
+        derive positive forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt33StandardClauses(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DeriveMechanismFromBcr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd19BcrApproved(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+    }
+
+    rule DeriveLgpdArt33FromBcr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd19BcrApproved(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt33GlobalCorporateRules(transfer: ?tr, mechanism: ?mech)
+    }
+
+    policy AnpdTransferCompliancePolicy using Anpd19Context {
+        clause allow {
+            where $lgpd_transfer_admissible
+            note: "Res. CD/ANPD 19/2024 Art. 4, III requires both an admissible underlying LGPD processing operation and a valid Art. 33 transfer mechanism bound to the target transfer"
+        }
+    }
+
+    infer CheckAnpdTransferCompliance($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(transfer: $transfer, operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    authorize AuthorizeAnpdTransferCompliance($transfer: forma::privacy::core::disclosure::DataTransfer) using AnpdTransferCompliancePolicy {
+        authority : Anpd19Context
+        lgpd_transfer_admissible : CheckAnpdTransferCompliance(transfer: $transfer)
+    }
+
+    export {
+        Anpd19Context,
+        AnpdStandardContractualClauses,
+        AnpdBindingCorporateRules,
+        Anpd19SccAdopted,
+        Anpd19SccIntegralAnnexIIAttested,
+        Anpd19SccClauseModified,
+        Anpd19BcrApproved,
+        DeriveMechanismFromScc,
+        DeriveLgpdArt33FromScc,
+        DeriveMechanismFromBcr,
+        DeriveLgpdArt33FromBcr,
+        AnpdTransferCompliancePolicy,
+        CheckAnpdTransferCompliance,
+        AuthorizeAnpdTransferCompliance
+    }
+}

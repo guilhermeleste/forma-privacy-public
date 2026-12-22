@@ -1,0 +1,162 @@
+/// E0 modular composition witness: imports std::world::* and
+/// forma::privacy::core::foundation from an external package/module,
+/// exercising exported rule inference and policy evaluation without
+/// redeclaring library rules or policies, including authority-admitted
+/// assessments vs. unilateral basis claims.
+module forma::privacy::witness::e0_modular_composition {
+    import std::world::party
+    import std::world::normative
+    import std::world::observation
+    import forma::privacy::core::foundation
+
+    assert claim role_ctrl_def : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $witness_authority }
+
+    assert claim competent_board : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $dpo_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $witness_authority }
+
+    assert claim competent_board_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $dpo_board,
+        scope: $ScopeWorldClosure
+    ) { by : $witness_authority }
+
+    assert claim competent_board_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $dpo_board,
+        governed_party: $org_alpha
+    ) { by : $witness_authority }
+
+    // Positive case: org_alpha acts as controller for op_admitted with a
+    // substantiated basis assessed favorably by a competent authority -> GRANTED.
+    assert claim op_admitted_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_alpha,
+        privacy_role: $role_controller,
+        operation: $op_admitted
+    ) { by : $witness_authority }
+
+    assert claim op_admitted_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_admitted,
+        basis: $basis_contract,
+        permission: $perm_1
+    ) { by : $witness_authority }
+
+    assert claim op_admitted_subst : forma::privacy::core::foundation::BasisClaimSubstantiated(
+        operation: $op_admitted,
+        basis: $basis_contract,
+        assessment: $ass_admitted_1
+    ) { by : $witness_authority }
+
+    assert claim op_admitted_ass_by : std::world::observation::AssessedBy(
+        assessment: $ass_admitted_1,
+        assessor: $dpo_board
+    ) { by : $dpo_board }
+
+    assert claim op_admitted_ass_val : std::world::observation::AssessmentValue(
+        assessment: $ass_admitted_1,
+        assessment_value: $AssessmentFavorable
+    ) { by : $dpo_board }
+
+    assert claim op_admitted_cl_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_admitted,
+        universe: $UniverseOperationData,
+        authority: $dpo_board,
+        closure_basis: $closure_inv
+    ) { by : $dpo_board }
+
+    assert claim op_admitted_cl_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_admitted,
+        universe: $UniverseOperationSubjects,
+        authority: $dpo_board,
+        closure_basis: $closure_inv
+    ) { by : $dpo_board }
+
+    assert claim op_admitted_cl_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_admitted,
+        universe: $UniverseOperationPurposes,
+        authority: $dpo_board,
+        closure_basis: $closure_inv
+    ) { by : $dpo_board }
+
+    // Negative case 1: unilateral BasisClaimedForOperation without admitted assessment -> DENIED.
+    assert claim op_unilateral_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_alpha,
+        privacy_role: $role_controller,
+        operation: $op_unilateral
+    ) { by : $witness_authority }
+
+    assert claim op_unilateral_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_unilateral,
+        basis: $basis_unilateral,
+        permission: $perm_unilat
+    ) { by : $unilateral_claimant }
+
+    // Negative case 2: org_alpha acts as controller for op_ungrounded, but no basis is claimed -> DENIED.
+    assert claim op_ungrounded_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_alpha,
+        privacy_role: $role_controller,
+        operation: $op_ungrounded
+    ) { by : $witness_authority }
+
+    // Negative case 3: org_alpha holds a non-controller scoped role for op_processor_only -> DENIED.
+    assert claim op_processor_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_alpha,
+        privacy_role: $role_processor,
+        operation: $op_processor_only
+    ) { by : $witness_authority }
+
+    assert claim op_processor_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_processor_only,
+        basis: $basis_contract,
+        permission: $perm_2
+    ) { by : $witness_authority }
+
+    assert claim op_processor_subst : forma::privacy::core::foundation::BasisClaimSubstantiated(
+        operation: $op_processor_only,
+        basis: $basis_contract,
+        assessment: $ass_processor_1
+    ) { by : $witness_authority }
+
+    assert claim op_processor_ass_by : std::world::observation::AssessedBy(
+        assessment: $ass_processor_1,
+        assessor: $dpo_board
+    ) { by : $dpo_board }
+
+    assert claim op_processor_ass_val : std::world::observation::AssessmentValue(
+        assessment: $ass_processor_1,
+        assessment_value: $AssessmentFavorable
+    ) { by : $dpo_board }
+
+    infer AdmittedOpBasisEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::core::foundation::BasisApplicableForOperation(
+            operation: "op_admitted",
+            controller: "org_alpha",
+            basis: ?b
+        )
+    }
+
+    infer UnilateralOpBasisEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::core::foundation::BasisApplicableForOperation(
+            operation: "op_unilateral",
+            controller: "org_alpha",
+            basis: ?b
+        )
+    }
+
+    infer UngroundedOpBasisEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::core::foundation::BasisApplicableForOperation(
+            operation: "op_ungrounded",
+            controller: "org_alpha",
+            basis: ?b
+        )
+    }
+
+    infer ProcessorOnlyOpBasisEvidence() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::core::foundation::BasisApplicableForOperation(
+            operation: "op_processor_only",
+            controller: "org_alpha",
+            basis: ?b
+        )
+    }
+}

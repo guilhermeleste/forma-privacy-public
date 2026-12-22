@@ -1,0 +1,1186 @@
+/// FormaPrivacy general rules: temporally situated retention vs. established erasure grounds
+/// under closed datum operations (FP-R02), universal multi-datum erasure request admissibility
+/// preventing existential partial-erasure bypass (FP-R03), exclusive vs. mixed purpose adequacy
+/// exclusions under closed purposes, modular transfer governance, and stratified incident statutes.
+module forma::privacy::rules::lifecycle_governance {
+    import std::world::party
+    import std::world::information
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+
+    content PrivacyLifecycleRulesContext
+
+    relation RetentionExceptionBoundToRule {
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        role rule: forma::privacy::core::lifecycle::RetentionRule
+        premise_origin : $consequence_only
+    }
+
+    relation RetentionExceptionActiveAtRequest {
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        role datum: forma::privacy::core::data::PersonalDatum
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        premise_origin : $consequence_only
+    }
+
+    relation DatumHasRetentionExceptionAtRequest {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        premise_origin : $consequence_only
+    }
+
+    relation ErasureGroundIsEndOfProcessing {
+        role ground: forma::privacy::core::lifecycle::ErasureGround
+    }
+
+    relation ErasureGroundIsUnnecessaryExcessiveUnlawful {
+        role ground: forma::privacy::core::lifecycle::ErasureGround
+    }
+
+    relation ErasureGroundIsRevokedConsent {
+        role ground: forma::privacy::core::lifecycle::ErasureGround
+    }
+
+    relation AmbiguousReusedErasureAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedCrossPartyErasureAssessment {
+        role authority: std::world::party::Party
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role scope: forma::privacy::core::foundation::AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation ErasureGroundContradicted {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentRevokedStrictlyAfterErasureEval {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role revoked_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentRevokedActiveAtErasureEval {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation DatumCurrentlyNeededByActiveNonConsentOperation {
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    relation DatumCurrentlyNeededByActiveConsentOperationAtTime {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation ValidErasureGroundForRequest {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role ground: forma::privacy::core::lifecycle::ErasureGround
+        premise_origin : $consequence_only
+    }
+
+    relation ErasureAdmissibleForDatum {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        premise_origin : $consequence_only
+    }
+
+    // FP-R03: Universal multi-datum request admissibility (blocks existential projection when
+    // a single ErasureRequest mixes an erasable datum with a retention-blocked or unestablished datum).
+    relation ErasureRequestHasTargetDatum {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        premise_origin : $consequence_only
+    }
+
+    relation ErasureRequestHasInadmissibleDatum {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        premise_origin : $consequence_only
+    }
+
+    relation ErasureRequestFullyAdmissible {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        premise_origin : $consequence_only
+    }
+
+    relation ErasureBlockedByRetention {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role exception: forma::privacy::core::lifecycle::RetentionException
+        premise_origin : $consequence_only
+    }
+
+    // J-01 + S-04: Distinguish exclusive-purpose inapplicability vs. mixed-purpose conflict.
+    relation OperationUsesAdequacyInstrument {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasAdequacyExcludedPurpose {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasNonExcludedAdequacyPurpose {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation AdequacyExclusivelyInapplicable {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation AdequacyMixedExcludedPurposeConflict {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation AdequacyExcludedForOperation {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation TransferDestinationAdequacyCandidate {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        role jurisdiction: forma::privacy::core::disclosure::TransferJurisdiction
+        premise_origin : $consequence_only
+    }
+
+    relation TransferDestinationCoveredByAdequacy {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role jurisdiction: forma::privacy::core::disclosure::TransferJurisdiction
+        premise_origin : $consequence_only
+    }
+
+    relation TransferHasInadequateDestination {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation TransferAdequacyValid {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        role jurisdiction: forma::privacy::core::disclosure::TransferJurisdiction
+        premise_origin : $consequence_only
+    }
+
+    relation TransferSafeguardEstablished {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation TransferConsentGrantedByTransferTime {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation TransferConsentRevokedStrictlyAfterTransfer {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation TransferConsentInvalidAtTransferTime {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation TransferConsentBasisInvalidAtTransferTime {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation CoreTransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // S-05 + FP-R01: Stratified security-incident statuses with target uniqueness and precautionary safety.
+    relation AmbiguousReusedIncidentAssessment {
+        role assessment: forma::privacy::core::lifecycle::IncidentRiskAssessment
+        premise_origin : $consequence_only
+    }
+
+    relation IncidentHasFavorableRiskAssessment {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    relation IncidentInvestigationRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    relation IncidentRiskRefuted {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role assessment: forma::privacy::core::lifecycle::IncidentRiskAssessment
+        premise_origin : $consequence_only
+    }
+
+    relation IncidentRiskUncertaintyPreserved {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role assessment: forma::privacy::core::lifecycle::IncidentRiskAssessment
+        premise_origin : $consequence_only
+    }
+
+    relation IncidentRequiresNotification {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        role knowledge_time: std::world::time::Instant
+        role assessment: forma::privacy::core::lifecycle::IncidentRiskAssessment
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedSelectiveErasureAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedCrossPartySelectiveErasure {
+        role authority: std::world::party::Party
+        role datum: forma::privacy::core::data::PersonalDatum
+        role scope: forma::privacy::core::foundation::AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation SelectiveErasureIncompatContradicted {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role artifact: std::world::information::InformationArtifact
+        premise_origin : $consequence_only
+    }
+
+    relation SelectiveErasureTechnicallyIncompatible {
+        role request: forma::privacy::core::lifecycle::ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role artifact: std::world::information::InformationArtifact
+        premise_origin : $consequence_only
+    }
+
+    // Canonical erasure-ground markers (Arts. 15 and 18 IV/VI).
+    assert claim erasure_ground_end : ErasureGroundIsEndOfProcessing(
+        ground: $ErasureGroundEndOfProcessing
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim erasure_ground_excessive : ErasureGroundIsUnnecessaryExcessiveUnlawful(
+        ground: $ErasureGroundUnnecessaryExcessiveUnlawful
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim erasure_ground_revoked_consent : ErasureGroundIsRevokedConsent(
+        ground: $ErasureGroundConsentRevoked
+    ) { by : $PrivacyCoreRegistry }
+
+    // FP-R01: Propagate controller party from operation to transfer so cross-party authorities
+    // cannot attest transfer world closures for another organization's operation.
+    rule PropagateTransferEffectiveParty using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?r, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?r)
+        derive positive forma::privacy::core::foundation::TargetEffectiveParty(
+            target: ?tr,
+            governed_party: ?ctrl
+        )
+    }
+
+    rule PropagateErasureRequestEffectiveParty using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?d, governed_party: ?ctrl)
+        derive positive forma::privacy::core::foundation::TargetEffectiveParty(
+            target: ?req,
+            governed_party: ?ctrl
+        )
+    }
+
+    rule DeriveAuthorityCompetentForErasureViaSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req, datum: ?d, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        naf forma::privacy::core::foundation::AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+    }
+
+    rule DeriveAuthorityCompetentForSelectiveErasureViaSupervisory using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d, artifact: ?art, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::IndependentSupervisoryAuthority(authority: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        naf forma::privacy::core::foundation::AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+    }
+
+    // J-06: Retention exception activates at request time ONLY when its validity_interval
+    // contains the erasure evaluation instant (expired retention periods never block erasure).
+    rule DeriveTemporallyActiveRetentionException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when RetentionExceptionBoundToRule(exception: ?exc, rule: ?rule)
+        when forma::privacy::core::lifecycle::RetentionDurationForDatum(rule: ?rule, datum: ?d, duration: ?dur)
+        when forma::privacy::core::lifecycle::RetentionValidityIntervalForDatum(
+            rule: ?rule,
+            datum: ?d,
+            validity_interval: ?vi
+        )
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        when std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive RetentionExceptionActiveAtRequest(exception: ?exc, datum: ?d, request: ?req)
+    }
+
+    rule ProjectDirectActiveRetentionAtRequest using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::RetentionExceptionActiveForDatum(exception: ?exc, datum: ?d)
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        derive positive RetentionExceptionActiveAtRequest(exception: ?exc, datum: ?d, request: ?req)
+    }
+
+    rule ProjectRetentionExceptionAtRequest using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when RetentionExceptionActiveAtRequest(exception: ?exc, datum: ?d, request: ?req)
+        derive positive DatumHasRetentionExceptionAtRequest(datum: ?d, request: ?req)
+    }
+
+    rule DetectDatumNeededByActiveNonConsentOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b,
+            kind: ?k
+        )
+        when forma::privacy::rules::basis_evaluation::CoreOperationAdmissible(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+        derive positive DatumCurrentlyNeededByActiveNonConsentOperation(datum: ?d)
+    }
+
+    rule ProjectRevocationAfterErasureEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentRevoked(consent: ?c, subject: ?subj, revoked_at: ?rt)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        when std::world::time::Before(earlier: ?et, later: ?rt)
+        derive positive ConsentRevokedStrictlyAfterErasureEval(
+            consent: ?c,
+            subject: ?subj,
+            request: ?req,
+            revoked_at: ?rt,
+            evaluated_at: ?et
+        )
+    }
+
+    rule ProjectRevokedConsentAtErasureEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentRevoked(consent: ?c, subject: ?subj, revoked_at: ?rt)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        naf ConsentRevokedStrictlyAfterErasureEval(
+            consent: ?c,
+            subject: ?subj,
+            request: ?req,
+            revoked_at: ?rt,
+            evaluated_at: ?et
+        )
+        derive positive ConsentRevokedActiveAtErasureEval(
+            consent: ?c,
+            subject: ?subj,
+            request: ?req,
+            evaluated_at: ?et
+        )
+    }
+
+    rule DetectDatumNeededByActiveConsentOpAtTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj,
+            consent: ?c,
+            basis: ?b
+        )
+        when forma::privacy::rules::basis_evaluation::CoreOperationAdmissible(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        naf ConsentRevokedActiveAtErasureEval(
+            consent: ?c,
+            subject: ?subj,
+            request: ?req,
+            evaluated_at: ?et
+        )
+        derive positive DatumCurrentlyNeededByActiveConsentOperationAtTime(datum: ?d, evaluated_at: ?et)
+    }
+
+    // FP-R02: Erasure-ground substantiation guards (DeclaredErasureGround != EstablishedErasureGround).
+    rule DetectReusedErasureAssessmentAcrossRequests using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req1, datum: ?d1, assessment: ?ass)
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req2, datum: ?d2, assessment: ?ass)
+        where ?req1 != ?req2
+        derive positive AmbiguousReusedErasureAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedErasureAssessmentAcrossData using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req1, datum: ?d1, assessment: ?ass)
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req2, datum: ?d2, assessment: ?ass)
+        where ?d1 != ?d2
+        derive positive AmbiguousReusedErasureAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundErasureAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req, datum: ?d, assessment: ?ass)
+        where ?req != ?t_bound
+        derive positive AmbiguousReusedErasureAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnauthorizedCrossPartyErasureAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req, datum: ?d, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?req, governed_party: ?ctrl)
+        naf forma::privacy::core::foundation::AuthorityCompetentForParty(
+            authority: ?auth,
+            governed_party: ?ctrl,
+            scope: ?sc
+        )
+        derive positive UnauthorizedCrossPartyErasureAssessment(authority: ?auth, request: ?req, scope: ?sc)
+    }
+
+    rule DetectUnfavorableErasureGroundContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req, datum: ?d, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf UnauthorizedCrossPartyErasureAssessment(authority: ?auth, request: ?req, scope: ?sc)
+        derive positive ErasureGroundContradicted(request: ?req, datum: ?d)
+    }
+
+    rule DetectInconclusiveErasureGroundContradiction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: ?req, datum: ?d, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf UnauthorizedCrossPartyErasureAssessment(authority: ?auth, request: ?req, scope: ?sc)
+        derive positive ErasureGroundContradicted(request: ?req, datum: ?d)
+    }
+
+    // Art. 15, I / Art. 16 caput: requires closed $UniverseDatumOperations on ?d so an active
+    // operation cannot be hidden by partial-world omission.
+    rule ValidateEndOfProcessingGround using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        when forma::privacy::core::lifecycle::ErasureRequestHasGround(request: ?req, ground: ?g)
+        when ErasureGroundIsEndOfProcessing(ground: ?g)
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsDatumOperations(universe: ?udo)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?d, universe: ?udo)
+        naf DatumCurrentlyNeededByActiveNonConsentOperation(datum: ?d)
+        naf DatumCurrentlyNeededByActiveConsentOperationAtTime(datum: ?d, evaluated_at: ?et)
+        derive positive ValidErasureGroundForRequest(request: ?req, datum: ?d, ground: ?g)
+    }
+
+    // Art. 18, IV: unilateral ErasureRequestHasGround($ErasureGroundUnnecessaryExcessiveUnlawful)
+    // never self-establishes without an admitted $ScopeBasisAssessment assessment.
+    rule ValidateUnnecessaryExcessiveUnlawfulGround using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        when forma::privacy::core::lifecycle::ErasureRequestHasGround(request: ?req, ground: ?g)
+        when ErasureGroundIsUnnecessaryExcessiveUnlawful(ground: ?g)
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(
+            request: ?req,
+            datum: ?d,
+            assessment: ?ass
+        )
+        when forma::privacy::core::foundation::AdmittedAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?req, scope: ?sc)
+        naf AmbiguousReusedErasureAssessment(assessment: ?ass)
+        naf UnauthorizedCrossPartyErasureAssessment(authority: ?auth, request: ?req, scope: ?sc)
+        naf ErasureGroundContradicted(request: ?req, datum: ?d)
+        derive positive ValidErasureGroundForRequest(request: ?req, datum: ?d, ground: ?g)
+    }
+
+    // Art. 18, VI: consent-revocation erasure requires a concrete revoked consent covering ?d
+    // and its subject ?subj on an operation processing ?d, plus closed $UniverseDatumOperations
+    // proving no active non-consent lawful operation still requires ?d.
+    rule ValidateRevokedConsentErasureGround using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        when forma::privacy::core::lifecycle::ErasureRequestHasGround(request: ?req, ground: ?g)
+        when ErasureGroundIsRevokedConsent(ground: ?g)
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::rules::lineage_continuity::EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c,
+            grantor: ?gr,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        when ConsentRevokedActiveAtErasureEval(
+            consent: ?c,
+            subject: ?subj,
+            request: ?req,
+            evaluated_at: ?et
+        )
+        when forma::privacy::core::foundation::UniverseIsDatumOperations(universe: ?udo)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?d, universe: ?udo)
+        naf DatumCurrentlyNeededByActiveNonConsentOperation(datum: ?d)
+        derive positive ValidErasureGroundForRequest(request: ?req, datum: ?d, ground: ?g)
+    }
+
+    rule DeriveErasureAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        when ValidErasureGroundForRequest(request: ?req, datum: ?d, ground: ?g)
+        when forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: ?req, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsRetentionExceptions(universe: ?u)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?d, universe: ?u)
+        naf DatumHasRetentionExceptionAtRequest(datum: ?d, request: ?req)
+        derive positive ErasureAdmissibleForDatum(request: ?req, datum: ?d)
+    }
+
+    // FP-R03: Universal coverage over all data requested in ?req under $UniverseErasureRequestData.
+    rule ProjectErasureRequestHasTargetDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        derive positive ErasureRequestHasTargetDatum(request: ?req)
+    }
+
+    rule DetectErasureRequestInadmissibleDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        naf ErasureAdmissibleForDatum(request: ?req, datum: ?d)
+        derive positive ErasureRequestHasInadmissibleDatum(request: ?req)
+    }
+
+    rule DeriveErasureRequestFullyAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ErasureRequestHasTargetDatum(request: ?req)
+        when forma::privacy::core::foundation::UniverseIsErasureRequestData(universe: ?urd)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?req, universe: ?urd)
+        naf ErasureRequestHasInadmissibleDatum(request: ?req)
+        derive positive ErasureRequestFullyAdmissible(request: ?req)
+    }
+
+    rule DeriveErasureBlocked using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when RetentionExceptionActiveAtRequest(exception: ?exc, datum: ?d, request: ?req)
+        derive positive ErasureBlockedByRetention(request: ?req, datum: ?d, exception: ?exc)
+    }
+
+    // J-01 + T-03: Separate exclusive-purpose exclusion from mixed-purpose conflict under closed purposes.
+    rule ProjectOperationUsesAdequacyInstrument using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: ?tr, jurisdiction: ?jur)
+        when forma::privacy::core::disclosure::AdequacyCoversJurisdiction(instrument: ?inst, jurisdiction: ?jur)
+        derive positive OperationUsesAdequacyInstrument(operation: ?op, instrument: ?inst)
+    }
+
+    rule DetectOperationAdequacyExcludedPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationUsesAdequacyInstrument(operation: ?op, instrument: ?inst)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::core::disclosure::AdequacyExcludesPurpose(instrument: ?inst, purpose: ?p)
+        derive positive OperationHasAdequacyExcludedPurpose(instrument: ?inst, operation: ?op)
+    }
+
+    rule DetectOperationNonExcludedAdequacyPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationUsesAdequacyInstrument(operation: ?op, instrument: ?inst)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::core::disclosure::AdequacyInstrumentSource(instrument: ?inst, source: ?src)
+        naf forma::privacy::core::disclosure::AdequacyExcludesPurpose(instrument: ?inst, purpose: ?p)
+        derive positive OperationHasNonExcludedAdequacyPurpose(instrument: ?inst, operation: ?op)
+    }
+
+    rule DeriveAdequacyExclusivelyInapplicable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationHasAdequacyExcludedPurpose(instrument: ?inst, operation: ?op)
+        when forma::privacy::core::foundation::UniverseIsOperationPurposes(universe: ?up)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?up)
+        naf OperationHasNonExcludedAdequacyPurpose(instrument: ?inst, operation: ?op)
+        derive positive AdequacyExclusivelyInapplicable(instrument: ?inst, operation: ?op)
+    }
+
+    rule DeriveAdequacyMixedPurposeConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationHasAdequacyExcludedPurpose(instrument: ?inst, operation: ?op)
+        when OperationHasNonExcludedAdequacyPurpose(instrument: ?inst, operation: ?op)
+        derive positive AdequacyMixedExcludedPurposeConflict(instrument: ?inst, operation: ?op)
+    }
+
+    rule ProjectAdequacyExclusionFromExclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AdequacyExclusivelyInapplicable(instrument: ?inst, operation: ?op)
+        derive positive AdequacyExcludedForOperation(instrument: ?inst, operation: ?op)
+    }
+
+    rule ProjectAdequacyExclusionFromMixedConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AdequacyMixedExcludedPurposeConflict(instrument: ?inst, operation: ?op)
+        derive positive AdequacyExcludedForOperation(instrument: ?inst, operation: ?op)
+    }
+
+    rule DeriveTransferDestinationAdequacyCandidate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationPurposes(universe: ?up)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u)
+        when forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: ?tr, jurisdiction: ?jur)
+        when forma::privacy::core::disclosure::AdequacyCoversJurisdiction(instrument: ?inst, jurisdiction: ?jur)
+        when forma::privacy::core::disclosure::AdequacyInstrumentSource(instrument: ?inst, source: ?src)
+        when forma::privacy::core::basis::NormativeSourceMetadata(
+            normative_identity: ?src,
+            normative_revision: ?rev,
+            publication_time: ?pub,
+            validity_interval: ?vi,
+            applicability_scope: ?scope,
+            review_obligation: ?ro
+        )
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when std::world::time::TemporalContains(container: ?vi, contained: ?tr_time)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?up)
+        naf forma::privacy::core::disclosure::AdequacyRevoked(instrument: ?inst)
+        naf AdequacyExcludedForOperation(instrument: ?inst, operation: ?op)
+        derive positive TransferDestinationAdequacyCandidate(transfer: ?tr, instrument: ?inst, jurisdiction: ?jur)
+    }
+
+    rule ProjectTransferDestinationCoveredByAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when TransferDestinationAdequacyCandidate(transfer: ?tr, instrument: ?inst, jurisdiction: ?jur)
+        derive positive TransferDestinationCoveredByAdequacy(transfer: ?tr, jurisdiction: ?jur)
+    }
+
+    rule DetectTransferHasInadequateDestination using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: ?tr, jurisdiction: ?jur)
+        naf TransferDestinationCoveredByAdequacy(transfer: ?tr, jurisdiction: ?jur)
+        derive positive TransferHasInadequateDestination(transfer: ?tr)
+    }
+
+    rule DeriveTransferAdequacyValid using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when TransferDestinationAdequacyCandidate(transfer: ?tr, instrument: ?inst, jurisdiction: ?jur)
+        naf TransferHasInadequateDestination(transfer: ?tr)
+        derive positive TransferAdequacyValid(transfer: ?tr, instrument: ?inst, jurisdiction: ?jur)
+    }
+
+    rule EstablishSafeguardFromAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when TransferAdequacyValid(transfer: ?tr, instrument: ?inst, jurisdiction: ?jur)
+        derive positive TransferSafeguardEstablished(transfer: ?tr)
+    }
+
+    rule EstablishSafeguardFromMechanism using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?utc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?utc)
+        derive positive TransferSafeguardEstablished(transfer: ?tr)
+    }
+
+    rule MarkTransferConsentGrantedBeforeTransfer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrantForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        when std::world::time::Before(earlier: ?gt, later: ?tr_time)
+        derive positive TransferConsentGrantedByTransferTime(transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b)
+    }
+
+    rule MarkTransferConsentGrantedAtTransfer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrantForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?t
+        )
+        derive positive TransferConsentGrantedByTransferTime(transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b)
+    }
+
+    rule MarkTransferConsentRevokedAfterTransfer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::basis::ConsentRevoked(consent: ?c, subject: ?subj, revoked_at: ?rt)
+        when std::world::time::Before(earlier: ?tr_time, later: ?rt)
+        derive positive TransferConsentRevokedStrictlyAfterTransfer(transfer: ?tr, consent: ?c, subject: ?subj)
+    }
+
+    rule DetectTransferConsentRevokedAtTransfer using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::basis::ConsentRevoked(consent: ?c, subject: ?subj, revoked_at: ?rt)
+        naf TransferConsentRevokedStrictlyAfterTransfer(transfer: ?tr, consent: ?c, subject: ?subj)
+        derive positive TransferConsentInvalidAtTransferTime(transfer: ?tr, consent: ?c, subject: ?subj)
+    }
+
+    rule DetectTransferConsentPreGrantBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj,
+            consent: ?c,
+            basis: ?b
+        )
+        naf TransferConsentGrantedByTransferTime(transfer: ?tr, consent: ?c, subject: ?subj, basis: ?b)
+        derive positive TransferConsentBasisInvalidAtTransferTime(transfer: ?tr, operation: ?op, basis: ?b)
+    }
+
+    rule DetectTransferConsentRevokedBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj,
+            consent: ?c,
+            basis: ?b
+        )
+        when TransferConsentInvalidAtTransferTime(transfer: ?tr, consent: ?c, subject: ?subj)
+        derive positive TransferConsentBasisInvalidAtTransferTime(transfer: ?tr, operation: ?op, basis: ?b)
+    }
+
+    rule DeriveCoreTransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?tr_time)
+        when TransferSafeguardEstablished(transfer: ?tr)
+        when forma::privacy::rules::basis_evaluation::CoreOperationAdmissible(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+        naf TransferConsentBasisInvalidAtTransferTime(transfer: ?tr, operation: ?op, basis: ?b)
+        derive positive CoreTransferOperationAdmissible(
+            transfer: ?tr,
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+
+    // S-05 + FP-R01: Stratified incident statuses with target uniqueness and precautionary priority.
+    rule DetectReusedIncidentAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::IncidentAssessedRelevantRisk(incident: ?inc1, assessment: ?ass)
+        when forma::privacy::core::lifecycle::IncidentAssessedRelevantRisk(incident: ?inc2, assessment: ?ass)
+        where ?inc1 != ?inc2
+        derive positive AmbiguousReusedIncidentAssessment(assessment: ?ass)
+    }
+
+    rule ProjectIncidentFavorableRiskAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::IncidentAssessedRelevantRisk(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsIncidentRisk(scope: ?sc)
+        naf AmbiguousReusedIncidentAssessment(assessment: ?ass)
+        derive positive IncidentHasFavorableRiskAssessment(incident: ?inc)
+    }
+
+    rule ProjectIncidentSuspicionInvestigation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::IncidentSuspicionRaised(
+            incident: ?inc,
+            indicator: ?ind,
+            observed_at: ?obst
+        )
+        derive positive IncidentInvestigationRequired(incident: ?inc)
+    }
+
+    rule DeriveIncidentRiskRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::IncidentAssessedRelevantRisk(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsIncidentRisk(scope: ?sc)
+        naf AmbiguousReusedIncidentAssessment(assessment: ?ass)
+        naf IncidentHasFavorableRiskAssessment(incident: ?inc)
+        derive positive IncidentRiskRefuted(incident: ?inc, assessment: ?ass)
+    }
+
+    rule DeriveIncidentRiskInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::IncidentAssessedRelevantRisk(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsIncidentRisk(scope: ?sc)
+        naf AmbiguousReusedIncidentAssessment(assessment: ?ass)
+        derive positive IncidentRiskUncertaintyPreserved(incident: ?inc, assessment: ?ass)
+    }
+
+    rule ProjectInconclusiveIncidentInvestigation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when IncidentRiskUncertaintyPreserved(incident: ?inc, assessment: ?ass)
+        derive positive IncidentInvestigationRequired(incident: ?inc)
+    }
+
+    rule DeriveIncidentNotification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::IncidentTimeline(
+            incident: ?inc,
+            occurrence_time: ?ot,
+            observation_time: ?obst,
+            knowledge_time: ?kt,
+            decision_time: ?dt,
+            recording_time: ?rt
+        )
+        when forma::privacy::core::lifecycle::IncidentAssessedRelevantRisk(incident: ?inc, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::ScopeIsIncidentRisk(scope: ?sc)
+        naf AmbiguousReusedIncidentAssessment(assessment: ?ass)
+        derive positive IncidentRequiresNotification(incident: ?inc, knowledge_time: ?kt, assessment: ?ass)
+    }
+
+    rule DetectReusedSelectiveErasureAssessmentAcrossData using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d1, artifact: ?a1, assessment: ?ass)
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d2, artifact: ?a2, assessment: ?ass)
+        where ?d1 != ?d2
+        derive positive AmbiguousReusedSelectiveErasureAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedSelectiveErasureAssessmentAcrossArtifacts using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d1, artifact: ?a1, assessment: ?ass)
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d2, artifact: ?a2, assessment: ?ass)
+        where ?a1 != ?a2
+        derive positive AmbiguousReusedSelectiveErasureAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnauthorizedCrossPartySelectiveErasure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d, artifact: ?art, assessment: ?ass)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::TargetEffectiveParty(target: ?d, governed_party: ?ctrl)
+        naf forma::privacy::core::foundation::AuthorityCompetentForParty(authority: ?auth, governed_party: ?ctrl, scope: ?sc)
+        derive positive UnauthorizedCrossPartySelectiveErasure(authority: ?auth, datum: ?d, scope: ?sc)
+    }
+
+    rule DetectUnfavorableSelectiveErasureIncompat using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d, artifact: ?art, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf UnauthorizedCrossPartySelectiveErasure(authority: ?auth, datum: ?d, scope: ?sc)
+        derive positive SelectiveErasureIncompatContradicted(datum: ?d, artifact: ?art)
+    }
+
+    rule DetectInconclusiveSelectiveErasureIncompat using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d, artifact: ?art, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf UnauthorizedCrossPartySelectiveErasure(authority: ?auth, datum: ?d, scope: ?sc)
+        derive positive SelectiveErasureIncompatContradicted(datum: ?d, artifact: ?art)
+    }
+
+    rule DeriveSelectiveErasureTechnicallyIncompatible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: ?req, datum: ?d)
+        when forma::privacy::core::data::DatumCarriedByArtifact(datum: ?d, artifact: ?art)
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(datum: ?d, artifact: ?art, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForTarget(authority: ?auth, target: ?d, scope: ?sc)
+        naf AmbiguousReusedSelectiveErasureAssessment(assessment: ?ass)
+        naf UnauthorizedCrossPartySelectiveErasure(authority: ?auth, datum: ?d, scope: ?sc)
+        naf SelectiveErasureIncompatContradicted(datum: ?d, artifact: ?art)
+        derive positive SelectiveErasureTechnicallyIncompatible(request: ?req, datum: ?d, artifact: ?art)
+    }
+
+    relation GateTagIsErasureGround {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsIncidentRisk {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsSelectiveErasure {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_erasure_ground : GateTagIsErasureGround(
+        gate_tag: $GateErasureGround
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_incident_risk : GateTagIsIncidentRisk(
+        gate_tag: $GateIncidentRisk
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_selective_erasure : GateTagIsSelectiveErasure(
+        gate_tag: $GateSelectiveErasure
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkErasureGroundAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(
+            request: ?req,
+            datum: ?d,
+            assessment: ?ass
+        )
+        when GateTagIsErasureGround(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkIncidentRiskAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::IncidentAssessedRelevantRisk(
+            incident: ?inc,
+            assessment: ?ass
+        )
+        when GateTagIsIncidentRisk(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkSelectiveErasureAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::lifecycle::ArtifactSelectiveErasureIncompatible(
+            datum: ?d,
+            artifact: ?art,
+            assessment: ?ass
+        )
+        when GateTagIsSelectiveErasure(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    policy CoreErasureAdmissionPolicy using PrivacyLifecycleRulesContext {
+        clause allow {
+            where $erasure_request_admissible
+            note: "target-bound erasure request is admissible only under closed requested data ($UniverseErasureRequestData) when every requested datum has an established ground under closed datum operations and no active non-expired retention exception"
+        }
+    }
+
+    policy CoreTransferSafeguardPolicy using PrivacyLifecycleRulesContext {
+        clause allow {
+            where $transfer_safeguard
+            note: "target-bound transfer mechanism evaluation (safeguard alone != full transfer operation authorization)"
+        }
+    }
+
+    policy CoreTransferOperationAdmissiblePolicy using PrivacyLifecycleRulesContext {
+        clause allow {
+            where $transfer_operation_admissible
+            note: "target-bound cross-border data transfer requires both an admissible underlying processing operation and an established transfer safeguard"
+        }
+    }
+
+    infer CheckErasureRequestAdmissible($request: forma::privacy::core::lifecycle::ErasureRequest) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal ErasureRequestFullyAdmissible(request: $request)
+    }
+
+    infer CheckErasureAdmissibleForDatum($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal ErasureAdmissibleForDatum(request: $request, datum: $datum)
+    }
+
+    infer CheckTransferSafeguard($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal TransferSafeguardEstablished(transfer: $transfer)
+    }
+
+    infer CheckCoreTransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CoreTransferOperationAdmissible(transfer: $transfer, operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    authorize AuthorizeErasureRequest($request: forma::privacy::core::lifecycle::ErasureRequest) using CoreErasureAdmissionPolicy {
+        authority : PrivacyLifecycleRulesContext
+        erasure_request_admissible : CheckErasureRequestAdmissible(request: $request)
+    }
+
+    authorize AuthorizeErasureForDatum($request: forma::privacy::core::lifecycle::ErasureRequest, $datum: forma::privacy::core::data::PersonalDatum) using CoreErasureAdmissionPolicy {
+        authority : PrivacyLifecycleRulesContext
+        erasure_request_admissible : CheckErasureAdmissibleForDatum(request: $request, datum: $datum)
+    }
+
+    authorize AuthorizeTransferSafeguard($transfer: forma::privacy::core::disclosure::DataTransfer) using CoreTransferSafeguardPolicy {
+        authority : PrivacyLifecycleRulesContext
+        transfer_safeguard : CheckTransferSafeguard(transfer: $transfer)
+    }
+
+    authorize AuthorizeCoreTransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using CoreTransferOperationAdmissiblePolicy {
+        authority : PrivacyLifecycleRulesContext
+        transfer_operation_admissible : CheckCoreTransferOperationAdmissible(transfer: $transfer)
+    }
+
+    export {
+        PrivacyLifecycleRulesContext,
+        RetentionExceptionBoundToRule,
+        RetentionExceptionActiveAtRequest,
+        DatumHasRetentionExceptionAtRequest,
+        ErasureGroundIsEndOfProcessing,
+        ErasureGroundIsUnnecessaryExcessiveUnlawful,
+        ErasureGroundIsRevokedConsent,
+        AmbiguousReusedErasureAssessment,
+        UnauthorizedCrossPartyErasureAssessment,
+        ErasureGroundContradicted,
+        ConsentRevokedStrictlyAfterErasureEval,
+        ConsentRevokedActiveAtErasureEval,
+        DatumCurrentlyNeededByActiveNonConsentOperation,
+        DatumCurrentlyNeededByActiveConsentOperationAtTime,
+        ValidErasureGroundForRequest,
+        ErasureAdmissibleForDatum,
+        ErasureRequestHasTargetDatum,
+        ErasureRequestHasInadmissibleDatum,
+        ErasureRequestFullyAdmissible,
+        ErasureBlockedByRetention,
+        OperationUsesAdequacyInstrument,
+        OperationHasAdequacyExcludedPurpose,
+        OperationHasNonExcludedAdequacyPurpose,
+        AdequacyExclusivelyInapplicable,
+        AdequacyMixedExcludedPurposeConflict,
+        AdequacyExcludedForOperation,
+        TransferDestinationAdequacyCandidate,
+        TransferDestinationCoveredByAdequacy,
+        TransferHasInadequateDestination,
+        TransferAdequacyValid,
+        TransferSafeguardEstablished,
+        TransferConsentGrantedByTransferTime,
+        TransferConsentRevokedStrictlyAfterTransfer,
+        TransferConsentInvalidAtTransferTime,
+        TransferConsentBasisInvalidAtTransferTime,
+        CoreTransferOperationAdmissible,
+        AmbiguousReusedIncidentAssessment,
+        IncidentHasFavorableRiskAssessment,
+        IncidentInvestigationRequired,
+        IncidentRiskRefuted,
+        IncidentRiskUncertaintyPreserved,
+        IncidentRequiresNotification,
+        AmbiguousReusedSelectiveErasureAssessment,
+        UnauthorizedCrossPartySelectiveErasure,
+        SelectiveErasureIncompatContradicted,
+        SelectiveErasureTechnicallyIncompatible,
+        PropagateTransferEffectiveParty,
+        PropagateErasureRequestEffectiveParty,
+        DeriveAuthorityCompetentForErasureViaSupervisory,
+        DeriveAuthorityCompetentForSelectiveErasureViaSupervisory,
+        DeriveTemporallyActiveRetentionException,
+        ProjectDirectActiveRetentionAtRequest,
+        ProjectRetentionExceptionAtRequest,
+        DetectDatumNeededByActiveNonConsentOp,
+        ProjectRevocationAfterErasureEval,
+        ProjectRevokedConsentAtErasureEval,
+        DetectDatumNeededByActiveConsentOpAtTime,
+        DetectReusedErasureAssessmentAcrossRequests,
+        DetectReusedErasureAssessmentAcrossData,
+        DetectMismatchedBoundErasureAssessment,
+        DetectUnauthorizedCrossPartyErasureAssessment,
+        DetectUnfavorableErasureGroundContradiction,
+        DetectInconclusiveErasureGroundContradiction,
+        ValidateEndOfProcessingGround,
+        ValidateUnnecessaryExcessiveUnlawfulGround,
+        ValidateRevokedConsentErasureGround,
+        DeriveErasureAdmissible,
+        ProjectErasureRequestHasTargetDatum,
+        DetectErasureRequestInadmissibleDatum,
+        DeriveErasureRequestFullyAdmissible,
+        DeriveErasureBlocked,
+        ProjectOperationUsesAdequacyInstrument,
+        DetectOperationAdequacyExcludedPurpose,
+        DetectOperationNonExcludedAdequacyPurpose,
+        DeriveAdequacyExclusivelyInapplicable,
+        DeriveAdequacyMixedPurposeConflict,
+        ProjectAdequacyExclusionFromExclusive,
+        ProjectAdequacyExclusionFromMixedConflict,
+        DeriveTransferDestinationAdequacyCandidate,
+        ProjectTransferDestinationCoveredByAdequacy,
+        DetectTransferHasInadequateDestination,
+        DeriveTransferAdequacyValid,
+        EstablishSafeguardFromAdequacy,
+        EstablishSafeguardFromMechanism,
+        MarkTransferConsentGrantedBeforeTransfer,
+        MarkTransferConsentGrantedAtTransfer,
+        MarkTransferConsentRevokedAfterTransfer,
+        DetectTransferConsentRevokedAtTransfer,
+        DetectTransferConsentPreGrantBasis,
+        DetectTransferConsentRevokedBasis,
+        DeriveCoreTransferOperationAdmissible,
+        DetectReusedIncidentAssessment,
+        ProjectIncidentFavorableRiskAssessment,
+        ProjectIncidentSuspicionInvestigation,
+        DeriveIncidentRiskRefuted,
+        DeriveIncidentRiskInconclusive,
+        ProjectInconclusiveIncidentInvestigation,
+        DeriveIncidentNotification,
+        DetectReusedSelectiveErasureAssessmentAcrossData,
+        DetectReusedSelectiveErasureAssessmentAcrossArtifacts,
+        DetectUnauthorizedCrossPartySelectiveErasure,
+        DetectUnfavorableSelectiveErasureIncompat,
+        DetectInconclusiveSelectiveErasureIncompat,
+        DeriveSelectiveErasureTechnicallyIncompatible,
+        CoreErasureAdmissionPolicy,
+        GateTagIsErasureGround,
+        GateTagIsIncidentRisk,
+        GateTagIsSelectiveErasure,
+        MarkErasureGroundAssessmentGate,
+        MarkIncidentRiskAssessmentGate,
+        MarkSelectiveErasureAssessmentGate,
+        CoreTransferSafeguardPolicy,
+        CoreTransferOperationAdmissiblePolicy,
+        CheckErasureRequestAdmissible,
+        CheckErasureAdmissibleForDatum,
+        CheckTransferSafeguard,
+        CheckCoreTransferOperationAdmissible,
+        AuthorizeErasureRequest,
+        AuthorizeErasureForDatum,
+        AuthorizeTransferSafeguard,
+        AuthorizeCoreTransferOperation
+    }
+}

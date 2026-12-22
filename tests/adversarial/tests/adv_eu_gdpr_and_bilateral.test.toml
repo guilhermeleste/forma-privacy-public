@@ -1,0 +1,200 @@
+format = 1
+name = "adv_eu_gdpr_and_bilateral"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_eu_gdpr_and_bilateral"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# 1. Dual-regime evaluation on exact same declared operation
+[[case]]
+name = "dual_regime_shared_op_granted_under_br_lgpd"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 250000
+args = { op = "$op_shared_dual" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "dual_regime_shared_op_granted_under_eu_gdpr"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 250000
+args = { op = "$op_shared_dual" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "GRANTED"
+
+# 2. Art. 9 special categories (direct & emergent)
+[[case]]
+name = "gdpr_art6f_on_special_category_without_art9_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 250000
+args = { op = "$op_eu_no_art9" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "gdpr_art6c_with_art9h_public_health_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 250000
+args = { op = "$op_eu_with_art9" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "GRANTED"
+
+[[case]]
+name = "gdpr_emergent_special_sensitivity_without_art9_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 250000
+args = { op = "$op_eu_emergent_no9" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "DENIED"
+
+# 3. Art. 8 child consent
+[[case]]
+name = "gdpr_art8_child_self_consent_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 250000
+args = { op = "$op_eu_child_self" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "gdpr_art8_child_verified_parental_consent_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 250000
+args = { op = "$op_eu_child_parent" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+status = "GRANTED"
+
+# 4. Art. 35 mandatory DPIA
+[[case]]
+name = "gdpr_art35_trigger_derives_legally_required_dpia_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprDpiaLegallyRequired"
+gas = 250000
+args = { op = "$op_shared_dual" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprDpiaLegallyRequired"
+status = "GRANTED"
+
+[[case]]
+name = "gdpr_art35_trigger_feeds_universal_statutory_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 250000
+args = { op = "$op_shared_dual" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+# 5. Bilateral BR <-> EU adequacy corridor & Ch. V
+[[case]]
+name = "bilateral_br_to_eu_anpd32_granted"
+operation = "run"
+application = "forma::privacy::br::anpd::cd_19_2024::AuthorizeAnpdTransferCompliance"
+gas = 250000
+args = { transfer = "$tr_br_to_eu" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::anpd::cd_19_2024::AuthorizeAnpdTransferCompliance"
+status = "GRANTED"
+
+[[case]]
+name = "bilateral_eu_to_br_decision_2026_179_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+gas = 250000
+args = { transfer = "$tr_eu_to_br" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "gdpr_eu_to_us_bare_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+gas = 250000
+args = { transfer = "$tr_eu_to_us_bare" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "gdpr_eu_to_us_art46_scc_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+gas = 250000
+args = { transfer = "$tr_eu_to_us_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+status = "GRANTED"
+
+[[case]]
+name = "gdpr_scenario_decision_2026_179_suspension_instantiated_and_isolated"
+operation = "run"
+application = "SimulateEuDecision2026_179Suspension"
+gas = 250000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "SimulateEuDecision2026_179Suspension"
+status = "INSTANTIATED"

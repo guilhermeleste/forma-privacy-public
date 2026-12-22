@@ -1,0 +1,90 @@
+/// FormaPrivacy Quebec Law 25 static structural resilience analysis:
+///   - Sole dependence on Consent without Sec. 12/18 statutory backup,
+///   - Sec. 8.1 Tracking/Profiling opt-in exposure,
+///   - Sec. 17 out-of-Quebec transfer single-PIA reliance risk.
+module forma::privacy::ca::qc::law25::resilience {
+    import forma::privacy::core::foundation
+    import forma::privacy::core::disclosure
+    import forma::privacy::ca::qc::law25::governance
+    import forma::privacy::ca::qc::law25::transfers_pia
+
+    content QcLaw25ResilienceContext
+
+    relation QcLaw25OperationHasStatutoryBackup {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25OperationDependsSolelyOnConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25TrackingExposedToOptInWithdrawal {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25TransferHasSecondarySafeguard {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+    }
+
+    relation QcLaw25TransferReliesOnSingleSec17Pia {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    rule MarkQcLaw25HasStatutoryBackup using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25StatutoryExceptionEstablished(operation: ?op)
+        derive positive QcLaw25OperationHasStatutoryBackup(operation: ?op)
+    }
+
+    rule DeriveQcLaw25SolelyConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25OperationAdmissible(operation: ?op, enterprise: ?ent)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25AuthorityEstablished(operation: ?op)
+        naf QcLaw25OperationHasStatutoryBackup(operation: ?op)
+        derive positive QcLaw25OperationDependsSolelyOnConsent(operation: ?op)
+    }
+
+    rule DeriveQcLaw25TrackingWithdrawalRisk using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25OperationAdmissible(operation: ?op, enterprise: ?ent)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25UsesTrackingLocationProfiling(operation: ?op)
+        derive positive QcLaw25TrackingExposedToOptInWithdrawal(operation: ?op)
+    }
+
+    rule DeriveQcLaw25TransferSingleSec17Pia using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17TransferMechanismEstablished(transfer: ?tr)
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        naf QcLaw25TransferHasSecondarySafeguard(transfer: ?tr)
+        derive positive QcLaw25TransferReliesOnSingleSec17Pia(transfer: ?tr)
+    }
+
+    infer CheckQcLaw25SolelyConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25OperationDependsSolelyOnConsent(operation: $op)
+    }
+
+    infer CheckQcLaw25TrackingWithdrawalRisk($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25TrackingExposedToOptInWithdrawal(operation: $op)
+    }
+
+    infer CheckQcLaw25TransferSinglePia($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25TransferReliesOnSingleSec17Pia(transfer: $transfer)
+    }
+
+    export {
+        QcLaw25ResilienceContext,
+        QcLaw25OperationHasStatutoryBackup,
+        QcLaw25OperationDependsSolelyOnConsent,
+        QcLaw25TrackingExposedToOptInWithdrawal,
+        QcLaw25TransferHasSecondarySafeguard,
+        QcLaw25TransferReliesOnSingleSec17Pia,
+        MarkQcLaw25HasStatutoryBackup,
+        DeriveQcLaw25SolelyConsent,
+        DeriveQcLaw25TrackingWithdrawalRisk,
+        DeriveQcLaw25TransferSingleSec17Pia,
+        CheckQcLaw25SolelyConsent,
+        CheckQcLaw25TrackingWithdrawalRisk,
+        CheckQcLaw25TransferSinglePia
+    }
+}

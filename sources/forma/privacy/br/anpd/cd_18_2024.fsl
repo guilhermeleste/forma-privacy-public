@@ -1,0 +1,98 @@
+/// FormaPrivacy BR ANPD: Resolution CD/ANPD No. 18/2024 (Data Protection Officer / Encarregado),
+/// harmonized with Lei 15.352/2026 and connected to Res. CD/ANPD No. 2/2022 small-scale exemption
+/// with mandatory alternative communication channel (Art. 3, § 3).
+module forma::privacy::br::anpd::cd_18_2024 {
+    import std::world::party
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::anpd::cd_02_2022
+
+    content Anpd18Context
+
+    assert claim anpd_18_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $AnpdRes18_2024,
+        normative_revision: $rev_2024_07_17_with_lei_15352_2026_terminology,
+        publication_time: $t_2024_07_17,
+        validity_interval: $interval_2024_07_17_onward,
+        applicability_scope: $scope_br_dpo_regulation,
+        review_obligation: $review_anpd18_none
+    ) { by : $LgpdNormativeRegistry }
+
+    relation Anpd18DpoDesignationValid {
+        role controller: std::world::party::Party
+        role officer: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation Anpd18DpoConflictRecorded {
+        role officer: std::world::party::Party
+        role controller: std::world::party::Party
+    }
+
+    relation Anpd18AlternativeChannelPublished {
+        role controller: std::world::party::Party
+        role contact_channel: forma::privacy::core::disclosure::PublishedContactChannel
+    }
+
+    relation Anpd18SmallScaleChannelSatisfied {
+        role controller: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation Anpd18OfficerGovernanceSatisfied {
+        role controller: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveValidDpo using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdDpoAppointed(
+            controller: ?ctrl,
+            officer: ?dpo,
+            designation_act: ?act
+        )
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdDpoContactPublished(
+            controller: ?ctrl,
+            officer: ?dpo,
+            contact_channel: ?ch
+        )
+        naf Anpd18DpoConflictRecorded(officer: ?dpo, controller: ?ctrl)
+        derive positive Anpd18DpoDesignationValid(controller: ?ctrl, officer: ?dpo)
+    }
+
+    rule DeriveSmallScaleAlternativeChannelSatisfied using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::br::anpd::cd_02_2022::AnpdSmallScaleFlexApplicable(operation: ?op, agent: ?ctrl)
+        when Anpd18AlternativeChannelPublished(controller: ?ctrl, contact_channel: ?ch)
+        derive positive Anpd18SmallScaleChannelSatisfied(controller: ?ctrl, operation: ?op)
+    }
+
+    rule SatisfyOfficerGovernanceViaDpo using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?r, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?r)
+        when Anpd18DpoDesignationValid(controller: ?ctrl, officer: ?dpo)
+        derive positive Anpd18OfficerGovernanceSatisfied(controller: ?ctrl, operation: ?op)
+    }
+
+    rule SatisfyOfficerGovernanceViaSmallScaleExemption using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when Anpd18SmallScaleChannelSatisfied(controller: ?ctrl, operation: ?op)
+        derive positive Anpd18OfficerGovernanceSatisfied(controller: ?ctrl, operation: ?op)
+    }
+
+    export {
+        Anpd18Context,
+        Anpd18DpoDesignationValid,
+        Anpd18DpoConflictRecorded,
+        Anpd18AlternativeChannelPublished,
+        Anpd18SmallScaleChannelSatisfied,
+        Anpd18OfficerGovernanceSatisfied,
+        DeriveValidDpo,
+        DeriveSmallScaleAlternativeChannelSatisfied,
+        SatisfyOfficerGovernanceViaDpo,
+        SatisfyOfficerGovernanceViaSmallScaleExemption
+    }
+}

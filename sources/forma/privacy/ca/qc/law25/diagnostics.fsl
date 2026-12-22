@@ -1,0 +1,516 @@
+/// FormaPrivacy Quebec Law 25 situated portfolio diagnostics:
+/// classifies every DeclaredProcessingOperation under Sec. 14 separate/express/minor-<14 consent,
+/// Sec. 9.1 privacy by default, Sec. 8.1 tracking/profiling opt-in, and Sec. 12.1 ADM safeguards
+/// into a strictly mutually exclusive & exhaustive Boolean tripartition:
+///   - QcLaw25OperationDiagnosedAdmissible (A_QC)
+///   - QcLaw25OperationSubstantivelyImpeded (~A_QC & (V_QC | ~E_QC))
+///   - QcLaw25OperationEpistemicallyIndeterminate (~A_QC & ~V_QC & E_QC)
+module forma::privacy::ca::qc::law25::diagnostics {
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::ca::qc::law25::sources
+    import forma::privacy::ca::qc::law25::governance
+
+    content QcLaw25DiagnosticsContext
+
+    // Helper projections
+    relation QcLaw25OperationHasEnterprise {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::qc::law25::sources::QcLaw25ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::qc::law25::sources::QcLaw25ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::qc::law25::sources::QcLaw25ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExHasReused {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::qc::law25::sources::QcLaw25ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExPendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25PbdPendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25AdmPendingOrConflicting {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Derived verdict relations ($consequence_only)
+    relation QcLaw25OperationDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role deficiency: forma::privacy::ca::qc::law25::sources::QcLaw25OperationDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25OperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25OperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25OperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25OperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25OperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. Helper tracking
+    rule MarkQcLaw25HasEnterprise using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ent, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        derive positive QcLaw25OperationHasEnterprise(operation: ?op)
+    }
+
+    rule MarkQcLaw25ExFav using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25ExHasFavorable(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkQcLaw25ExUnf using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25ExHasUnfavorable(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkQcLaw25ExInc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25ExHasInconclusive(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkQcLaw25ExReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::ca::qc::law25::governance::AmbiguousReusedQcLaw25ExAssessment(assessment: ?ass)
+        derive positive QcLaw25ExHasReused(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DeriveQcLaw25ExPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::ca::qc::law25::sources::QcLaw25AllowedExceptionKind(exception_kind: ?k)
+        naf QcLaw25ExHasFavorable(operation: ?op, exception_kind: ?k)
+        naf QcLaw25ExHasUnfavorable(operation: ?op, exception_kind: ?k)
+        derive positive QcLaw25ExPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25ExPendingInc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExHasInconclusive(operation: ?op, exception_kind: ?k)
+        when forma::privacy::ca::qc::law25::sources::QcLaw25AllowedExceptionKind(exception_kind: ?k)
+        derive positive QcLaw25ExPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25ExPendingConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExHasFavorable(operation: ?op, exception_kind: ?k)
+        when QcLaw25ExHasUnfavorable(operation: ?op, exception_kind: ?k)
+        when forma::privacy::ca::qc::law25::sources::QcLaw25AllowedExceptionKind(exception_kind: ?k)
+        derive positive QcLaw25ExPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25ExPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExHasReused(operation: ?op, exception_kind: ?k)
+        when forma::privacy::ca::qc::law25::sources::QcLaw25AllowedExceptionKind(exception_kind: ?k)
+        derive positive QcLaw25ExPendingOrConflicting(operation: ?op)
+    }
+
+    // Sec. 9.1 Privacy by Default pending tracking
+    rule DeriveQcLaw25PbdPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25PrivacyByDefaultClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25PbdHasFavorable(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25PbdHasUnfavorable(operation: ?op)
+        derive positive QcLaw25PbdPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25PbdPendingInc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25PbdHasInconclusive(operation: ?op)
+        derive positive QcLaw25PbdPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25PbdPendingConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25PbdHasFavorable(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25PbdHasUnfavorable(operation: ?op)
+        derive positive QcLaw25PbdPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25PbdPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25PrivacyByDefaultClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::ca::qc::law25::governance::AmbiguousReusedQcLaw25PbdAssessment(assessment: ?ass)
+        derive positive QcLaw25PbdPendingOrConflicting(operation: ?op)
+    }
+
+    // Sec. 12.1 ADM safeguards pending tracking
+    rule DeriveQcLaw25AdmPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25Sec12_1SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25AdmHasFavorable(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25AdmHasUnfavorable(operation: ?op)
+        derive positive QcLaw25AdmPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25AdmPendingInc using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25AdmHasInconclusive(operation: ?op)
+        derive positive QcLaw25AdmPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25AdmPendingConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25AdmHasFavorable(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25AdmHasUnfavorable(operation: ?op)
+        derive positive QcLaw25AdmPendingOrConflicting(operation: ?op)
+    }
+
+    rule DeriveQcLaw25AdmPendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25Sec12_1SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::ca::qc::law25::governance::AmbiguousReusedQcLaw25AdmAssessment(assessment: ?ass)
+        derive positive QcLaw25AdmPendingOrConflicting(operation: ?op)
+    }
+
+    // 2. Deficiencies
+    rule DiagQcLaw25NoEnterprise using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyNoEnterpriseKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf QcLaw25OperationHasEnterprise(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25MissingOrUnsepConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyConsentNotSeparateOrMissingKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25AuthorityEstablished(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25UnsepConsentExplicit using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyConsentNotSeparateOrMissingKind(kind: ?dk)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25UnseparatedConsentViolation(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25SensitiveExpressMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencySensitiveExpressMissingKind(kind: ?dk)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25SensitiveNonExpressViolation(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25MinorUnder14Missing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyMinorUnder14ParentalMissingKind(kind: ?dk)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25MinorUnder14ConsentViolation(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25PrivacyByDefaultMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyPrivacyByDefaultMissingKind(kind: ?dk)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25MissingPrivacyByDefaultViolation(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25TrackingOptInMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyTrackingOptInMissingKind(kind: ?dk)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25MissingTrackingOptInViolation(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25AdmSafeguardsMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyAdmSafeguardsMissingKind(kind: ?dk)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25MissingSec12_1SafeguardsViolation(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25CoreClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyCoreIntegrityOrClosedWorldKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    rule DiagQcLaw25ProcessorGov using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::sources::QcLaw25DeficiencyProcessorGovernanceKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive QcLaw25OperationDeficiency(operation: ?op, deficiency: ?dk)
+    }
+
+    // 3. Signals A_QC, V_QC, E_QC
+    rule DeriveQcLaw25DiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ca::qc::law25::governance::QcLaw25OperationAdmissible(operation: ?op, enterprise: ?ent)
+        derive positive QcLaw25OperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    rule InheritCoreProhibitionToQcLaw25 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        derive positive QcLaw25OperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritProcessorViolationToQcLaw25 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive QcLaw25OperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveQcLaw25UnsepViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25UnseparatedConsentViolation(operation: ?op)
+        derive positive QcLaw25OperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveQcLaw25PurposeCreepUnconditionalViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        derive positive QcLaw25OperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritStatutoryMandateViolationToQcLaw25 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsCaQcLaw25(regime: ?mreg)
+        when forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        derive positive QcLaw25OperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritExplicitStatutoryMandateViolationToQcLaw25 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive QcLaw25OperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // Epistemic pendency (E_QC)
+    rule DeriveQcLaw25EpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicManifestEvalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25AuthorityEstablished(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicExpressEvalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25AuthorityEstablished(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ExpressConsentRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicParentalEvalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25MinorUnder14ConsentViolation(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25ParentalConsentRecorded(
+            operation: ?op, minor_subject: ?m, guardian: ?g,
+            representation_authority: ?ra, consent: ?c, recorded_at: ?t
+        )
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicTrackingEvalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25MissingTrackingOptInViolation(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25TrackingOptInRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicExPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ca::qc::law25::governance::QcLaw25AuthorityEstablished(operation: ?op)
+        when QcLaw25ExPendingOrConflicting(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicPbdPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25MissingPrivacyByDefaultViolation(operation: ?op)
+        when QcLaw25PbdPendingOrConflicting(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveQcLaw25EpistemicAdmPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::ca::qc::law25::governance::QcLaw25MissingSec12_1SafeguardsViolation(operation: ?op)
+        when QcLaw25AdmPendingOrConflicting(operation: ?op)
+        derive positive QcLaw25OperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 4. Exhaustive & mutually exclusive Boolean tripartition
+    rule DeriveQcLaw25ImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when QcLaw25OperationHasUnconditionalViolation(operation: ?op)
+        naf QcLaw25OperationDiagnosedAdmissible(operation: ?op)
+        derive positive QcLaw25OperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveQcLaw25ImpededViaClosedNoAuth using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf QcLaw25OperationDiagnosedAdmissible(operation: ?op)
+        naf QcLaw25OperationHasEpistemicPendency(operation: ?op)
+        derive positive QcLaw25OperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveQcLaw25Indeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when QcLaw25OperationHasEpistemicPendency(operation: ?op)
+        naf QcLaw25OperationDiagnosedAdmissible(operation: ?op)
+        naf QcLaw25OperationHasUnconditionalViolation(operation: ?op)
+        derive positive QcLaw25OperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    infer CheckQcLaw25OperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25OperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckQcLaw25OperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25OperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckQcLaw25OperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25OperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckQcLaw25OperationDeficiency($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25OperationDeficiency(operation: $op, deficiency: ?deficiency)
+    }
+
+    export {
+        QcLaw25DiagnosticsContext,
+        QcLaw25OperationHasEnterprise,
+        QcLaw25ExHasFavorable,
+        QcLaw25ExHasUnfavorable,
+        QcLaw25ExHasInconclusive,
+        QcLaw25ExHasReused,
+        QcLaw25ExPendingOrConflicting,
+        QcLaw25PbdPendingOrConflicting,
+        QcLaw25AdmPendingOrConflicting,
+        QcLaw25OperationDeficiency,
+        QcLaw25OperationDiagnosedAdmissible,
+        QcLaw25OperationHasUnconditionalViolation,
+        QcLaw25OperationHasEpistemicPendency,
+        QcLaw25OperationSubstantivelyImpeded,
+        QcLaw25OperationEpistemicallyIndeterminate,
+        MarkQcLaw25HasEnterprise,
+        MarkQcLaw25ExFav,
+        MarkQcLaw25ExUnf,
+        MarkQcLaw25ExInc,
+        MarkQcLaw25ExReused,
+        DeriveQcLaw25ExPendingUnassessed,
+        DeriveQcLaw25ExPendingInc,
+        DeriveQcLaw25ExPendingConflict,
+        DeriveQcLaw25ExPendingReused,
+        DeriveQcLaw25PbdPendingUnassessed,
+        DeriveQcLaw25PbdPendingInc,
+        DeriveQcLaw25PbdPendingConflict,
+        DeriveQcLaw25PbdPendingReused,
+        DeriveQcLaw25AdmPendingUnassessed,
+        DeriveQcLaw25AdmPendingInc,
+        DeriveQcLaw25AdmPendingConflict,
+        DeriveQcLaw25AdmPendingReused,
+        DiagQcLaw25NoEnterprise,
+        DiagQcLaw25MissingOrUnsepConsent,
+        DiagQcLaw25UnsepConsentExplicit,
+        DiagQcLaw25SensitiveExpressMissing,
+        DiagQcLaw25MinorUnder14Missing,
+        DiagQcLaw25PrivacyByDefaultMissing,
+        DiagQcLaw25TrackingOptInMissing,
+        DiagQcLaw25AdmSafeguardsMissing,
+        DiagQcLaw25CoreClosures,
+        DiagQcLaw25ProcessorGov,
+        DeriveQcLaw25DiagnosedAdmissible,
+        InheritCoreProhibitionToQcLaw25,
+        InheritProcessorViolationToQcLaw25,
+        DeriveQcLaw25UnsepViolation,
+        DeriveQcLaw25PurposeCreepUnconditionalViolation,
+        InheritStatutoryMandateViolationToQcLaw25,
+        InheritExplicitStatutoryMandateViolationToQcLaw25,
+        DeriveQcLaw25EpistemicMissingClosures,
+        DeriveQcLaw25EpistemicMissingDatumClosure,
+        DeriveQcLaw25EpistemicLacksAttribution,
+        DeriveQcLaw25EpistemicAmbiguousEvalTime,
+        DeriveQcLaw25EpistemicPendingDatum,
+        DeriveQcLaw25EpistemicManifestEvalMissing,
+        DeriveQcLaw25EpistemicExpressEvalMissing,
+        DeriveQcLaw25EpistemicParentalEvalMissing,
+        DeriveQcLaw25EpistemicTrackingEvalMissing,
+        DeriveQcLaw25EpistemicExPending,
+        DeriveQcLaw25EpistemicPbdPending,
+        DeriveQcLaw25EpistemicAdmPending,
+        DeriveQcLaw25ImpededViaViolation,
+        DeriveQcLaw25ImpededViaClosedNoAuth,
+        DeriveQcLaw25Indeterminate,
+        CheckQcLaw25OperationAdmissibleDiag,
+        CheckQcLaw25OperationSubstantivelyImpeded,
+        CheckQcLaw25OperationEpistemicallyIndeterminate,
+        CheckQcLaw25OperationDeficiency
+    }
+}

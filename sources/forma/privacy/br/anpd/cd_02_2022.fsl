@@ -1,0 +1,50 @@
+/// FormaPrivacy BR ANPD: Resolution CD/ANPD No. 2/2022 (small-scale processing agents,
+/// preserving amendment by Resolution CD/ANPD No. 15/2024).
+module forma::privacy::br::anpd::cd_02_2022 {
+    import std::world::party
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::br::lgpd::sources
+
+    content Anpd02Context
+
+    assert claim anpd_02_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $AnpdRes02_2022,
+        normative_revision: $rev_2022_01_27_amended_by_res_15_2024,
+        publication_time: $t_2022_01_27,
+        validity_interval: $interval_2022_01_28_onward,
+        applicability_scope: $scope_br_small_scale_agents,
+        review_obligation: $review_anpd02_regulatory
+    ) { by : $LgpdNormativeRegistry }
+
+    relation AnpdSmallScaleAgent {
+        role agent: std::world::party::Party
+    }
+
+    relation AnpdSmallScaleHighRiskTrigger {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role agent: std::world::party::Party
+    }
+
+    relation AnpdSmallScaleFlexApplicable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role agent: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveSmallScaleFlex using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?agent, privacy_role: ?r, operation: ?op)
+        when AnpdSmallScaleAgent(agent: ?agent)
+        naf AnpdSmallScaleHighRiskTrigger(operation: ?op, agent: ?agent)
+        derive positive AnpdSmallScaleFlexApplicable(operation: ?op, agent: ?agent)
+    }
+
+    export {
+        Anpd02Context,
+        AnpdSmallScaleAgent,
+        AnpdSmallScaleHighRiskTrigger,
+        AnpdSmallScaleFlexApplicable,
+        DeriveSmallScaleFlex
+    }
+}

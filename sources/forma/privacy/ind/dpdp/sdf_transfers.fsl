@@ -1,0 +1,367 @@
+/// FormaPrivacy India DPDP Act 2023 Significant Data Fiduciaries (Sec. 10),
+/// Cross-Border Negative-List Restrictions (Sec. 16), and Universal Breach Notification (Sec. 8(6)):
+///   - Sec. 10 SDF triggers InDpdpSdfDpiaLegallyRequired + universal ImpactAssessmentLegallyRequired,
+///     and verifies India-resident DPO, independent Data Auditor, and periodic DPIA;
+///   - Sec. 16 allows cross-border transfer under $UniverseTransferConditions UNLESS destination
+///     jurisdiction is blacklisted (`InDpdpRestrictedDestinationJurisdiction`) or stricter sectoral
+///     localization override (`InDpdpSectoralLocalizationOverride`) applies;
+///   - Sec. 8(6) & Rules 2025 mandate universal DPBI + Data Principal notification on any breach.
+module forma::privacy::ind::dpdp::sdf_transfers {
+    import std::world::party
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::lifecycle
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::ind::dpdp::sources
+    import forma::privacy::ind::dpdp::governance
+
+    content InDpdpSdfTransfersContext
+
+    type InDpdpDataAuditor
+
+    // Sec. 10 Significant Data Fiduciary
+    relation InDpdpSignificantDataFiduciary {
+        role fiduciary: std::world::party::Party
+    }
+
+    relation InDpdpIndiaDpoAppointed {
+        role fiduciary: std::world::party::Party
+        role officer: std::world::party::Party
+    }
+
+    relation InDpdpIndependentDataAuditorAppointed {
+        role fiduciary: std::world::party::Party
+        role auditor: InDpdpDataAuditor
+    }
+
+    relation InDpdpSdfDpiaClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedInDpdpSdfDpia {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpSdfDpiaContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpSdfDpiaLegallyRequired {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpSdfDpiaEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpSdfCompliant {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role fiduciary: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // Sec. 16 Negative-list Transfer Restriction
+    relation InDpdpRestrictedDestinationJurisdiction {
+        role jurisdiction: forma::privacy::core::disclosure::TransferJurisdiction
+    }
+
+    relation InDpdpSectoralLocalizationOverride {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+    }
+
+    relation InDpdpTransferHasRestrictedDestination {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpTransferPermittedBySec16 {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation InDpdpTransferOperationAdmissible {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role fiduciary: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // Sec. 8(6) Universal Breach Notification
+    relation InDpdpPersonalDataBreachDetected {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+    }
+
+    relation InDpdpBreachNotificationRequired {
+        role incident: forma::privacy::core::lifecycle::SecurityIncident
+        premise_origin : $consequence_only
+    }
+
+    // --- Sec. 10 SDF rules ---
+    rule DeriveInDpdpSdfDpiaRequired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSignificantDataFiduciary(fiduciary: ?fid)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?fid, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        derive positive InDpdpSdfDpiaLegallyRequired(operation: ?op)
+    }
+
+    rule FeedInDpdpSdfDpiaToUniversalMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSdfDpiaLegallyRequired(operation: ?op)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentLegallyRequired(operation: ?op)
+    }
+
+    rule FeedInDpdpSdfDpiaToRegimeMandate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSdfDpiaLegallyRequired(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsInDpdp(regime: ?reg)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentMandateForRegime(
+            operation: ?op,
+            regime: ?reg
+        )
+    }
+
+    rule FeedInDpdpSdfDpiaToUniversalCompletion using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSdfDpiaEstablished(operation: ?op)
+        derive positive forma::privacy::obligations::lifecycle::ImpactAssessmentCompleted(operation: ?op)
+    }
+
+    rule DetectInDpdpSdfMandateUnmet using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSignificantDataFiduciary(fiduciary: ?fid)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?fid, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        naf InDpdpSdfCompliant(operation: ?op, fiduciary: ?fid)
+        derive positive forma::privacy::obligations::lifecycle::StatutoryGovernanceMandateViolation(operation: ?op)
+    }
+
+    rule DetectInDpdpSdfRegimeMandateUnmet using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSignificantDataFiduciary(fiduciary: ?fid)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?fid, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsInDpdp(regime: ?reg)
+        naf InDpdpSdfCompliant(operation: ?op, fiduciary: ?fid)
+        derive positive forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(
+            operation: ?op,
+            regime: ?reg
+        )
+    }
+
+    rule DetectReusedInDpdpSdfDpia using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSdfDpiaClaimed(operation: ?op1, assessment: ?ass)
+        when InDpdpSdfDpiaClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedInDpdpSdfDpia(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundInDpdpSdfDpia using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSdfDpiaClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedInDpdpSdfDpia(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableInDpdpSdfDpia using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when InDpdpSdfDpiaClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive InDpdpSdfDpiaContradicted(operation: ?op)
+    }
+
+    rule DetectInconclusiveInDpdpSdfDpia using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when InDpdpSdfDpiaClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive InDpdpSdfDpiaContradicted(operation: ?op)
+    }
+
+    rule EstablishInDpdpSdfDpia using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when InDpdpSdfDpiaClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedInDpdpSdfDpia(assessment: ?ass)
+        naf InDpdpSdfDpiaContradicted(operation: ?op)
+        derive positive InDpdpSdfDpiaEstablished(operation: ?op)
+    }
+
+    rule DeriveInDpdpSdfCompliant using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSignificantDataFiduciary(fiduciary: ?fid)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?fid, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when InDpdpIndiaDpoAppointed(fiduciary: ?fid, officer: ?dpo)
+        when InDpdpIndependentDataAuditorAppointed(fiduciary: ?fid, auditor: ?aud)
+        when InDpdpSdfDpiaEstablished(operation: ?op)
+        derive positive InDpdpSdfCompliant(operation: ?op, fiduciary: ?fid)
+    }
+
+    // --- Sec. 16 Negative-List Transfer rules ---
+    rule DetectInDpdpTransferRestrictedDestination using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: ?tr, jurisdiction: ?jur)
+        when InDpdpRestrictedDestinationJurisdiction(jurisdiction: ?jur)
+        derive positive InDpdpTransferHasRestrictedDestination(transfer: ?tr)
+    }
+
+    rule DeriveInDpdpTransferPermitted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: ?tr, jurisdiction: ?jur)
+        when forma::privacy::core::foundation::UniverseIsTransferConditions(universe: ?u_tc)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?tr, universe: ?u_tc)
+        naf InDpdpTransferHasRestrictedDestination(transfer: ?tr)
+        naf InDpdpSectoralLocalizationOverride(transfer: ?tr)
+        derive positive InDpdpTransferPermittedBySec16(transfer: ?tr)
+    }
+
+    rule DeriveInDpdpTransferOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferForOperation(transfer: ?tr, operation: ?op)
+        when forma::privacy::core::disclosure::TransferOccurredAt(transfer: ?tr, occurred_at: ?t)
+        when forma::privacy::ind::dpdp::governance::InDpdpOperationAdmissible(
+            operation: ?op, fiduciary: ?fid, basis: ?b
+        )
+        when InDpdpTransferPermittedBySec16(transfer: ?tr)
+        naf forma::privacy::rules::lifecycle_governance::TransferConsentBasisInvalidAtTransferTime(
+            transfer: ?tr,
+            operation: ?op,
+            basis: ?b
+        )
+        derive positive InDpdpTransferOperationAdmissible(transfer: ?tr, operation: ?op, fiduciary: ?fid, basis: ?b)
+    }
+
+    // --- Sec. 8(6) Universal Breach Notification rules ---
+    rule DeriveInDpdpBreachFromDetected using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpPersonalDataBreachDetected(incident: ?inc)
+        derive positive InDpdpBreachNotificationRequired(incident: ?inc)
+    }
+
+    rule DeriveInDpdpBreachFromCore using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::IncidentRequiresNotification(
+            incident: ?inc, knowledge_time: ?kt, assessment: ?ass
+        )
+        derive positive InDpdpBreachNotificationRequired(incident: ?inc)
+    }
+
+    relation GateTagIsInDpdpSdfDpia {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_in_dpdp_sdf_dpia : GateTagIsInDpdpSdfDpia(
+        gate_tag: $GateInDpdpSdfDpia
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkInDpdpSdfDpiaAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when InDpdpSdfDpiaClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsInDpdpSdfDpia(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    // Amendment 51 Policies & Gates
+    policy InDpdpSdfCompliancePolicy using InDpdpSdfTransfersContext {
+        clause allow {
+            where $in_dpdp_sdf_compliant
+            note: "DPDP Sec. 10 requires Significant Data Fiduciaries to appoint an India-based DPO, independent Data Auditor, and conduct periodic DPIAs"
+        }
+    }
+
+    policy InDpdpTransferOperationPolicy using InDpdpSdfTransfersContext {
+        clause allow {
+            where $in_dpdp_transfer_admissible
+            note: "DPDP Sec. 16 requires admissible underlying operation + closed $UniverseTransferConditions + destination not blacklisted or sectorally localized"
+        }
+    }
+
+    policy InDpdpBreachNotificationPolicy using InDpdpSdfTransfersContext {
+        clause allow {
+            where $in_dpdp_breach_notify
+            note: "DPDP Sec. 8(6) mandates universal reporting to DPBI and affected Data Principals upon personal data breach"
+        }
+    }
+
+    infer CheckInDpdpSdfDpiaLegallyRequired($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpSdfDpiaLegallyRequired(operation: $op)
+    }
+
+    infer CheckInDpdpSdfCompliant($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpSdfCompliant(operation: $op, fiduciary: ?fid)
+    }
+
+    infer CheckInDpdpTransferOperationAdmissible($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpTransferOperationAdmissible(transfer: $transfer, operation: ?op, fiduciary: ?fid, basis: ?b)
+    }
+
+    infer CheckInDpdpBreachNotificationRequired($incident: forma::privacy::core::lifecycle::SecurityIncident) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpBreachNotificationRequired(incident: $incident)
+    }
+
+    authorize AuthorizeInDpdpSdfCompliance($op: forma::privacy::core::foundation::ProcessingOperation) using InDpdpSdfCompliancePolicy {
+        authority : InDpdpSdfTransfersContext
+        in_dpdp_sdf_compliant : CheckInDpdpSdfCompliant(op: $op)
+    }
+
+    authorize AuthorizeInDpdpTransferOperation($transfer: forma::privacy::core::disclosure::DataTransfer) using InDpdpTransferOperationPolicy {
+        authority : InDpdpSdfTransfersContext
+        in_dpdp_transfer_admissible : CheckInDpdpTransferOperationAdmissible(transfer: $transfer)
+    }
+
+    authorize AuthorizeInDpdpBreachNotification($incident: forma::privacy::core::lifecycle::SecurityIncident) using InDpdpBreachNotificationPolicy {
+        authority : InDpdpSdfTransfersContext
+        in_dpdp_breach_notify : CheckInDpdpBreachNotificationRequired(incident: $incident)
+    }
+
+    export {
+        InDpdpSdfTransfersContext,
+        InDpdpDataAuditor,
+        InDpdpSignificantDataFiduciary,
+        InDpdpIndiaDpoAppointed,
+        InDpdpIndependentDataAuditorAppointed,
+        InDpdpSdfDpiaClaimed,
+        AmbiguousReusedInDpdpSdfDpia,
+        InDpdpSdfDpiaContradicted,
+        InDpdpSdfDpiaLegallyRequired,
+        InDpdpSdfDpiaEstablished,
+        InDpdpSdfCompliant,
+        InDpdpRestrictedDestinationJurisdiction,
+        InDpdpSectoralLocalizationOverride,
+        InDpdpTransferHasRestrictedDestination,
+        InDpdpTransferPermittedBySec16,
+        InDpdpTransferOperationAdmissible,
+        InDpdpPersonalDataBreachDetected,
+        InDpdpBreachNotificationRequired,
+        DeriveInDpdpSdfDpiaRequired,
+        FeedInDpdpSdfDpiaToUniversalMandate,
+        FeedInDpdpSdfDpiaToRegimeMandate,
+        FeedInDpdpSdfDpiaToUniversalCompletion,
+        DetectInDpdpSdfMandateUnmet,
+        DetectInDpdpSdfRegimeMandateUnmet,
+        DetectReusedInDpdpSdfDpia,
+        DetectMismatchedBoundInDpdpSdfDpia,
+        DetectUnfavorableInDpdpSdfDpia,
+        DetectInconclusiveInDpdpSdfDpia,
+        EstablishInDpdpSdfDpia,
+        DeriveInDpdpSdfCompliant,
+        DetectInDpdpTransferRestrictedDestination,
+        DeriveInDpdpTransferPermitted,
+        DeriveInDpdpTransferOperationAdmissible,
+        DeriveInDpdpBreachFromDetected,
+        DeriveInDpdpBreachFromCore,
+        GateTagIsInDpdpSdfDpia,
+        MarkInDpdpSdfDpiaAssessmentGate,
+        InDpdpSdfCompliancePolicy,
+        InDpdpTransferOperationPolicy,
+        InDpdpBreachNotificationPolicy,
+        CheckInDpdpSdfDpiaLegallyRequired,
+        CheckInDpdpSdfCompliant,
+        CheckInDpdpTransferOperationAdmissible,
+        CheckInDpdpBreachNotificationRequired,
+        AuthorizeInDpdpSdfCompliance,
+        AuthorizeInDpdpTransferOperation,
+        AuthorizeInDpdpBreachNotification
+    }
+}

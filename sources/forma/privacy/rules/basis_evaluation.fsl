@@ -1,0 +1,1149 @@
+/// FormaPrivacy general rules: normative basis evaluation with party-situated and
+/// target-unique assessments, automatic contradiction detection (FP-R01), concrete
+/// scope checking (T-02), exact temporal-coordinate preservation on consent & revocation
+/// (S-01), R2 inequality cardinality guard on OperationEvaluationTime, verified legal
+/// representation (J-03), datum-to-subject completeness (S-06.1), basis vs. operation
+/// prohibition non-collapse (S-06.2), and target-bound policies only (CL-05 / FP-R05).
+module forma::privacy::rules::basis_evaluation {
+    import std::world::party
+    import std::world::normative
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::processor_governance
+
+    content PrivacyBasisRulesContext
+
+    relation BasisAssessmentAttached {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedBasisAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation BasisAssessmentExpiredAtOperationTime {
+        role assessment: std::world::observation::Assessment
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation AdmittedBasisAssessment {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AmbiguousReusedRepresentationAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AdmittedBasisAssessmentForController {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation RepresentationVerificationContradicted {
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        premise_origin : $consequence_only
+    }
+
+    relation RepresentationVerificationContradictedForOperation {
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation VerifiedLegalRepresentation {
+        role representative: std::world::party::Party
+        role subject: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        premise_origin : $consequence_only
+    }
+
+    relation VerifiedLegalRepresentationForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role representative: std::world::party::Party
+        role subject: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentEffectiveGrant {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role grantor: std::world::party::Party
+        role subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        role granted_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentEffectiveGrantForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role grantor: std::world::party::Party
+        role subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        role granted_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentIsSelfGranted {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentIsRepresentativeGranted {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role grantor: std::world::party::Party
+        role subject: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentIsRepresentativeGrantedForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role grantor: std::world::party::Party
+        role subject: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        premise_origin : $consequence_only
+    }
+
+    relation GateTagIsRepresentationVerification {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_rep_verif : GateTagIsRepresentationVerification(
+        gate_tag: $GateRepresentationVerification
+    ) { by : $PrivacyCoreRegistry }
+
+    relation AmbiguousOperationEvaluationTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasEvalTime {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentGrantedByEvalTime {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role grantor: std::world::party::Party
+        role subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    // S-01: Preserves both revoked_at and evaluated_at so a later revocation can NEVER
+    // mask an earlier or unordered revocation on the same consent/operation.
+    relation ConsentRevokedStrictlyAfterEval {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role revoked_at: std::world::time::Instant
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentRevokedActive {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation ConsentRevokedActiveForOp {
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation OperationRequiredSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation SubjectCoveredByConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role evaluated_at: std::world::time::Instant
+        premise_origin : $consequence_only
+    }
+
+    relation OperationSubjectConsentCovered {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation OperationSubjectPurposeConsentCovered {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasUncoveredSubjectForConsentBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasUncoveredPurposeForConsentBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation ActiveConsentBasisForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role subject: std::world::party::Party
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation ActiveNonConsentBasisForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+        premise_origin : $consequence_only
+    }
+
+    relation NormativeBasisEstablishedForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation BasisEpistemicDisputeForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation BasisHasAdmittedFavorableAssessment {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation BasisHasAdmittedUnfavorableAssessment {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation BasisEpistemicConflictForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation BasisSubstantivelyRefutedForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasAnyBasisDispute {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation NormativeProhibitionAppliesForOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation OperationIsProhibited {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    // FP-R01: Project attached basis assessments, forbid cross-operation reuse, check temporal
+    // validity at operation evaluation time, and require controller-situated authority standing.
+    rule ProjectAttachedSupportedAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::BasisSupportedByAssessment(basis: ?b, operation: ?op, assessment: ?ass)
+        derive positive BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+    }
+
+    rule ProjectAttachedFoundationSubstantiation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::BasisClaimSubstantiated(operation: ?op, basis: ?b, assessment: ?ass)
+        derive positive BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+    }
+
+    rule DetectReusedBasisAssessmentAcrossOperations using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisAssessmentAttached(operation: ?op1, basis: ?b1, assessment: ?ass)
+        when BasisAssessmentAttached(operation: ?op2, basis: ?b2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedBasisAssessment(assessment: ?ass)
+    }
+
+    rule DetectReusedBasisAssessmentAcrossBases using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisAssessmentAttached(operation: ?op1, basis: ?b1, assessment: ?ass)
+        when BasisAssessmentAttached(operation: ?op2, basis: ?b2, assessment: ?ass)
+        where ?b1 != ?b2
+        derive positive AmbiguousReusedBasisAssessment(assessment: ?ass)
+    }
+
+    rule MarkBasisSupportedAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::GateTagIsBasisSupport(gate_tag: ?gt)
+        when forma::privacy::core::basis::BasisSupportedByAssessment(basis: ?b, operation: ?op, assessment: ?ass)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkRepresentationAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when GateTagIsRepresentationVerification(gate_tag: ?gt)
+        when forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: ?ra, assessment: ?ass)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule DetectMismatchedBoundBasisAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        where ?op != ?t_bound
+        derive positive AmbiguousReusedBasisAssessment(assessment: ?ass)
+    }
+
+    rule MarkOperationHasEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        derive positive OperationHasEvalTime(operation: ?op)
+    }
+
+    rule DetectBasisAssessmentValidityMissingOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        naf OperationHasEvalTime(operation: ?op)
+        derive positive BasisAssessmentExpiredAtOperationTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectBasisAssessmentAuthTermMissingOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(
+            authority: ?auth,
+            scope: ?sc,
+            validity_interval: ?vi
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        naf OperationHasEvalTime(operation: ?op)
+        derive positive BasisAssessmentExpiredAtOperationTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectBasisAssessmentOutsideValidityAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive BasisAssessmentExpiredAtOperationTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DetectBasisAssessmentOutsideAuthorityTermAtOpTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::AuthorityCompetenceInterval(
+            authority: ?auth,
+            scope: ?sc,
+            validity_interval: ?vi
+        )
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive BasisAssessmentExpiredAtOperationTime(assessment: ?ass, operation: ?op)
+    }
+
+    rule DeriveAdmittedBasisAssessmentForController using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::AuthorityCompetentForParty(
+            authority: ?auth,
+            governed_party: ?ctrl,
+            scope: ?sc
+        )
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        naf AmbiguousReusedBasisAssessment(assessment: ?ass)
+        naf BasisAssessmentExpiredAtOperationTime(assessment: ?ass, operation: ?op)
+        derive positive AdmittedBasisAssessmentForController(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b,
+            assessment: ?ass
+        )
+    }
+
+    // J-03 + T-02 + FP-R01: Verified legal representation for non-self consent grantors.
+    rule DetectReusedRepresentationAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: ?ra1, assessment: ?ass)
+        when forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: ?ra2, assessment: ?ass)
+        where ?ra1 != ?ra2
+        derive positive AmbiguousReusedRepresentationAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableRepresentationVerificationForOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: ?ra, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsRepresentationVerification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        derive positive RepresentationVerificationContradictedForOperation(
+            representation_authority: ?ra,
+            operation: ?op
+        )
+    }
+
+    rule DetectInconclusiveRepresentationVerificationForOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: ?ra, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsRepresentationVerification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        derive positive RepresentationVerificationContradictedForOperation(
+            representation_authority: ?ra,
+            operation: ?op
+        )
+    }
+
+    rule DeriveVerifiedLegalRepresentationForOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentGrantedByRepresentative(
+            consent: ?c,
+            grantor: ?rep,
+            subject: ?subj,
+            representation_authority: ?ra,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::roles::LegalRepresentativeOfSubject(
+            representative: ?rep,
+            subject: ?subj,
+            representation_authority: ?ra
+        )
+        when forma::privacy::core::roles::RepresentationAuthorityVerified(
+            representation_authority: ?ra,
+            assessment: ?ass
+        )
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::ScopeIsRepresentationVerification(scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        naf AmbiguousReusedRepresentationAssessment(assessment: ?ass)
+        naf RepresentationVerificationContradictedForOperation(
+            representation_authority: ?ra,
+            operation: ?op
+        )
+        derive positive VerifiedLegalRepresentationForOperation(
+            operation: ?op,
+            representative: ?rep,
+            subject: ?subj,
+            representation_authority: ?ra
+        )
+    }
+
+    rule ProjectDirectSubjectConsentGrantForOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentGrantedBySubject(
+            consent: ?c,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        derive positive ConsentEffectiveGrantForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?subj,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+    }
+
+    rule MarkSelfGrantedConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentGrantedBySubject(
+            consent: ?c,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        derive positive ConsentIsSelfGranted(consent: ?c, subject: ?subj)
+    }
+
+    rule ProjectRepresentativeConsentGrantForOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentGrantedByRepresentative(
+            consent: ?c,
+            grantor: ?rep,
+            subject: ?subj,
+            representation_authority: ?ra,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when VerifiedLegalRepresentationForOperation(
+            operation: ?op,
+            representative: ?rep,
+            subject: ?subj,
+            representation_authority: ?ra
+        )
+        derive positive ConsentEffectiveGrantForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?rep,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+    }
+
+    rule ProjectConsentEffectiveGrant using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ConsentEffectiveGrantForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        derive positive ConsentEffectiveGrant(
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+    }
+
+    rule MarkRepresentativeGrantedConsentForOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentGrantedByRepresentative(
+            consent: ?c,
+            grantor: ?rep,
+            subject: ?subj,
+            representation_authority: ?ra,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when VerifiedLegalRepresentationForOperation(
+            operation: ?op,
+            representative: ?rep,
+            subject: ?subj,
+            representation_authority: ?ra
+        )
+        derive positive ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?rep,
+            subject: ?subj,
+            representation_authority: ?ra
+        )
+    }
+
+    // S-01 Vector B: Detect ANY two distinct OperationEvaluationTime instants on the same
+    // operation (ordered or unordered) via R2 inequality, independent of Before.
+    rule DetectAmbiguousOperationEvaluationTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et1)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et2)
+        where ?et1 != ?et2
+        derive positive AmbiguousOperationEvaluationTime(operation: ?op)
+    }
+
+    rule ConsentGrantedStrictlyBeforeEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ConsentEffectiveGrantForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?gt
+        )
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when std::world::time::Before(earlier: ?gt, later: ?et)
+        derive positive ConsentGrantedByEvalTime(
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            operation: ?op,
+            evaluated_at: ?et
+        )
+    }
+
+    rule ConsentGrantedAtExactEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ConsentEffectiveGrantForOperation(
+            operation: ?op,
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            granted_at: ?t
+        )
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?t)
+        derive positive ConsentGrantedByEvalTime(
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            operation: ?op,
+            evaluated_at: ?t
+        )
+    }
+
+    rule ProjectRevocationAfterEval using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentRevoked(consent: ?c, subject: ?subj, revoked_at: ?rt)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when std::world::time::Before(earlier: ?et, later: ?rt)
+        derive positive ConsentRevokedStrictlyAfterEval(
+            consent: ?c,
+            subject: ?subj,
+            operation: ?op,
+            revoked_at: ?rt,
+            evaluated_at: ?et
+        )
+    }
+
+    rule ProjectRevokedConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentRevoked(consent: ?c, subject: ?subj, revoked_at: ?rt)
+        derive positive ConsentRevokedActive(consent: ?c, subject: ?subj)
+    }
+
+    // Any revocation ?rt NOT demonstrably strictly after ?et (whether ?rt <= ?et or
+    // of unknown temporal order relative to ?et) activates ConsentRevokedActiveForOp.
+    rule ProjectRevokedConsentForOp using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentRevoked(consent: ?c, subject: ?subj, revoked_at: ?rt)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        naf ConsentRevokedStrictlyAfterEval(
+            consent: ?c,
+            subject: ?subj,
+            operation: ?op,
+            revoked_at: ?rt,
+            evaluated_at: ?et
+        )
+        derive positive ConsentRevokedActiveForOp(
+            consent: ?c,
+            subject: ?subj,
+            operation: ?op,
+            evaluated_at: ?et
+        )
+    }
+
+    rule RequireSubjectFromProcessedDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectivePersonalDatumSubject(datum: ?d, subject: ?subj)
+        derive positive OperationRequiredSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule RequireSubjectFromDeclaredRole using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::DataSubjectOfOperation(subject: ?subj, operation: ?op)
+        derive positive OperationRequiredSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule DeriveSubjectCoveredByConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when ConsentGrantedByEvalTime(
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            operation: ?op,
+            evaluated_at: ?et
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::core::basis::BasisKindIsConsent(kind: ?k)
+        naf AmbiguousOperationEvaluationTime(operation: ?op)
+        naf ConsentRevokedActiveForOp(consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        derive positive SubjectCoveredByConsent(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj,
+            consent: ?c,
+            basis: ?b,
+            evaluated_at: ?et
+        )
+    }
+
+    rule ProjectOperationSubjectConsentCovered using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when SubjectCoveredByConsent(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj,
+            consent: ?c,
+            basis: ?b,
+            evaluated_at: ?et
+        )
+        derive positive OperationSubjectConsentCovered(operation: ?op, subject: ?subj, basis: ?b)
+    }
+
+    rule ProjectOperationSubjectPurposeConsentCovered using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when ConsentGrantedByEvalTime(
+            consent: ?c,
+            grantor: ?g,
+            subject: ?subj,
+            basis: ?b,
+            purpose: ?p,
+            operation: ?op,
+            evaluated_at: ?et
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::core::basis::BasisKindIsConsent(kind: ?k)
+        naf AmbiguousOperationEvaluationTime(operation: ?op)
+        naf ConsentRevokedActiveForOp(consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        derive positive OperationSubjectPurposeConsentCovered(operation: ?op, subject: ?subj, basis: ?b, purpose: ?p)
+    }
+
+    rule DetectUncoveredSubjectForConsentBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when SubjectCoveredByConsent(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?other,
+            consent: ?c,
+            basis: ?b,
+            evaluated_at: ?et
+        )
+        naf OperationSubjectConsentCovered(operation: ?op, subject: ?subj, basis: ?b)
+        derive positive OperationHasUncoveredSubjectForConsentBasis(operation: ?op, basis: ?b)
+    }
+
+    rule DetectUncoveredPurposeForConsentBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when SubjectCoveredByConsent(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?other,
+            consent: ?c,
+            basis: ?b,
+            evaluated_at: ?et
+        )
+        naf OperationSubjectPurposeConsentCovered(operation: ?op, subject: ?subj, basis: ?b, purpose: ?p)
+        derive positive OperationHasUncoveredPurposeForConsentBasis(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveActiveConsentBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when SubjectCoveredByConsent(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj,
+            consent: ?c,
+            basis: ?b,
+            evaluated_at: ?et
+        )
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        naf AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf OperationHasUncoveredSubjectForConsentBasis(operation: ?op, basis: ?b)
+        naf OperationHasUncoveredPurposeForConsentBasis(operation: ?op, basis: ?b)
+        derive positive ActiveConsentBasisForOperation(
+            operation: ?op,
+            controller: ?ctrl,
+            subject: ?subj,
+            consent: ?c,
+            basis: ?b
+        )
+    }
+
+    rule DeriveActiveNonConsentBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AdmittedBasisAssessmentForController(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b,
+            assessment: ?ass
+        )
+        when forma::privacy::core::foundation::BasisClaimedForOperation(operation: ?op, basis: ?b, permission: ?perm)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?role, operation: ?op)
+        naf forma::privacy::core::basis::BasisKindIsConsent(kind: ?k)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        derive positive ActiveNonConsentBasisForOperation(operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k)
+    }
+
+    // S-06.2: BasisProhibitedForOperation blocks only ?b; OperationIsProhibited blocks ?op across all bases.
+    rule ProjectOperationIsProhibited using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::OperationProhibited(operation: ?op, prohibition_basis: ?pb)
+        derive positive OperationIsProhibited(operation: ?op)
+    }
+
+    // FP-R01: Automatic inter-assessment contradiction on (?op, ?b) surfaces epistemic dispute
+    // without requiring manual BasisDisputedClaim.
+    rule SurfaceExplicitEpistemicDispute using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::BasisDisputedClaim(basis: ?b, operation: ?op)
+        derive positive BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule DetectUnfavorableBasisAssessmentDispute using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        derive positive BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule DetectInconclusiveBasisAssessmentDispute using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        derive positive BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule ProjectBasisHasAdmittedFavorableAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AdmittedBasisAssessmentForController(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b,
+            assessment: ?ass
+        )
+        derive positive BasisHasAdmittedFavorableAssessment(operation: ?op, basis: ?b)
+    }
+
+    rule ProjectBasisHasAdmittedUnfavorableAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        derive positive BasisHasAdmittedUnfavorableAssessment(operation: ?op, basis: ?b)
+    }
+
+    rule SurfaceExplicitBasisEpistemicConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::BasisDisputedClaim(basis: ?b, operation: ?op)
+        derive positive BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule DetectInconclusiveBasisEpistemicConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(
+            assessment: ?ass,
+            assessor: ?auth,
+            scope: ?sc
+        )
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+        derive positive BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule DetectFavorableVsUnfavorableBasisConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisHasAdmittedFavorableAssessment(operation: ?op, basis: ?b)
+        when BasisHasAdmittedUnfavorableAssessment(operation: ?op, basis: ?b)
+        derive positive BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule DetectDisputedAssessmentBasisConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentDisputed(assessment: ?ass)
+        derive positive BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule DetectReusedAssessmentBasisConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when AmbiguousReusedBasisAssessment(assessment: ?ass)
+        derive positive BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveBasisSubstantivelyRefutedForOperation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisHasAdmittedUnfavorableAssessment(operation: ?op, basis: ?b)
+        naf BasisHasAdmittedFavorableAssessment(operation: ?op, basis: ?b)
+        naf BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+        derive positive BasisSubstantivelyRefutedForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule ProjectOperationHasAnyBasisDispute using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        derive positive OperationHasAnyBasisDispute(operation: ?op)
+    }
+
+    rule EstablishBasisFromConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ActiveConsentBasisForOperation(operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b)
+        naf BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf OperationIsProhibited(operation: ?op)
+        derive positive NormativeBasisEstablishedForOperation(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    rule EstablishBasisFromNonConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ActiveNonConsentBasisForOperation(operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k)
+        naf BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf OperationIsProhibited(operation: ?op)
+        derive positive NormativeBasisEstablishedForOperation(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    rule SurfaceNormativeProhibition using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive NormativeProhibitionAppliesForOperation(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveCoreOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when NormativeBasisEstablishedForOperation(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf AmbiguousOperationEvaluationTime(operation: ?op)
+        naf BasisEpistemicDisputeForOperation(operation: ?op, basis: ?b)
+        naf NormativeProhibitionAppliesForOperation(operation: ?op, basis: ?b)
+        naf OperationIsProhibited(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        naf forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive CoreOperationAdmissible(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    policy CoreRequireBasisEstablishedPolicy using PrivacyBasisRulesContext {
+        clause allow {
+            where $basis_established
+            note: "operation requires an established normative basis bound to the exact governed operation"
+        }
+    }
+
+    policy CoreOperationAdmissiblePolicy using PrivacyBasisRulesContext {
+        clause allow {
+            where $core_operation_admissible
+            note: "target-bound operation admissibility requires declared closed purposes, closed subjects/data, established basis, and no dispute, prohibition, or purpose creep"
+        }
+    }
+
+    infer CheckNormativeBasisEstablished($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal NormativeBasisEstablishedForOperation(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    infer CheckCoreOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CoreOperationAdmissible(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    authorize AuthorizeNormativeBasisEstablished($op: forma::privacy::core::foundation::ProcessingOperation) using CoreRequireBasisEstablishedPolicy {
+        authority : PrivacyBasisRulesContext
+        basis_established : CheckNormativeBasisEstablished(op: $op)
+    }
+
+    authorize AuthorizeCoreOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using CoreOperationAdmissiblePolicy {
+        authority : PrivacyBasisRulesContext
+        core_operation_admissible : CheckCoreOperationAdmissible(op: $op)
+    }
+
+    export {
+        PrivacyBasisRulesContext,
+        BasisAssessmentAttached,
+        AmbiguousReusedBasisAssessment,
+        BasisAssessmentExpiredAtOperationTime,
+        AdmittedBasisAssessment,
+        AdmittedBasisAssessmentForController,
+        AmbiguousReusedRepresentationAssessment,
+        RepresentationVerificationContradicted,
+        RepresentationVerificationContradictedForOperation,
+        VerifiedLegalRepresentation,
+        VerifiedLegalRepresentationForOperation,
+        ConsentEffectiveGrant,
+        ConsentEffectiveGrantForOperation,
+        ConsentIsSelfGranted,
+        ConsentIsRepresentativeGranted,
+        ConsentIsRepresentativeGrantedForOperation,
+        GateTagIsRepresentationVerification,
+        AmbiguousOperationEvaluationTime,
+        OperationHasEvalTime,
+        ConsentGrantedByEvalTime,
+        ConsentRevokedStrictlyAfterEval,
+        ConsentRevokedActive,
+        ConsentRevokedActiveForOp,
+        OperationRequiredSubject,
+        SubjectCoveredByConsent,
+        OperationSubjectConsentCovered,
+        OperationSubjectPurposeConsentCovered,
+        OperationHasUncoveredSubjectForConsentBasis,
+        OperationHasUncoveredPurposeForConsentBasis,
+        ActiveConsentBasisForOperation,
+        ActiveNonConsentBasisForOperation,
+        NormativeBasisEstablishedForOperation,
+        BasisEpistemicDisputeForOperation,
+        BasisHasAdmittedFavorableAssessment,
+        BasisHasAdmittedUnfavorableAssessment,
+        BasisEpistemicConflictForOperation,
+        BasisSubstantivelyRefutedForOperation,
+        OperationHasAnyBasisDispute,
+        NormativeProhibitionAppliesForOperation,
+        OperationIsProhibited,
+        CoreOperationAdmissible,
+        ProjectAttachedSupportedAssessment,
+        ProjectAttachedFoundationSubstantiation,
+        DetectReusedBasisAssessmentAcrossOperations,
+        DetectReusedBasisAssessmentAcrossBases,
+        MarkBasisSupportedAssessmentGate,
+        MarkRepresentationAssessmentGate,
+        DetectMismatchedBoundBasisAssessment,
+        MarkOperationHasEvalTime,
+        DetectBasisAssessmentValidityMissingOpTime,
+        DetectBasisAssessmentAuthTermMissingOpTime,
+        DetectBasisAssessmentOutsideValidityAtOpTime,
+        DetectBasisAssessmentOutsideAuthorityTermAtOpTime,
+        DeriveAdmittedBasisAssessmentForController,
+        DetectReusedRepresentationAssessment,
+        DetectUnfavorableRepresentationVerificationForOperation,
+        DetectInconclusiveRepresentationVerificationForOperation,
+        DeriveVerifiedLegalRepresentationForOperation,
+        ProjectDirectSubjectConsentGrantForOp,
+        MarkSelfGrantedConsent,
+        ProjectRepresentativeConsentGrantForOp,
+        ProjectConsentEffectiveGrant,
+        MarkRepresentativeGrantedConsentForOperation,
+        DetectAmbiguousOperationEvaluationTime,
+        ConsentGrantedStrictlyBeforeEval,
+        ConsentGrantedAtExactEval,
+        ProjectRevocationAfterEval,
+        ProjectRevokedConsent,
+        ProjectRevokedConsentForOp,
+        RequireSubjectFromProcessedDatum,
+        RequireSubjectFromDeclaredRole,
+        DeriveSubjectCoveredByConsent,
+        ProjectOperationSubjectConsentCovered,
+        ProjectOperationSubjectPurposeConsentCovered,
+        DetectUncoveredSubjectForConsentBasis,
+        DetectUncoveredPurposeForConsentBasis,
+        DeriveActiveConsentBasis,
+        DeriveActiveNonConsentBasis,
+        ProjectOperationIsProhibited,
+        SurfaceExplicitEpistemicDispute,
+        DetectUnfavorableBasisAssessmentDispute,
+        DetectInconclusiveBasisAssessmentDispute,
+        ProjectBasisHasAdmittedFavorableAssessment,
+        ProjectBasisHasAdmittedUnfavorableAssessment,
+        SurfaceExplicitBasisEpistemicConflict,
+        DetectInconclusiveBasisEpistemicConflict,
+        DetectFavorableVsUnfavorableBasisConflict,
+        DetectDisputedAssessmentBasisConflict,
+        DetectReusedAssessmentBasisConflict,
+        DeriveBasisSubstantivelyRefutedForOperation,
+        ProjectOperationHasAnyBasisDispute,
+        EstablishBasisFromConsent,
+        EstablishBasisFromNonConsent,
+        SurfaceNormativeProhibition,
+        DeriveCoreOperationAdmissible,
+        CoreRequireBasisEstablishedPolicy,
+        CoreOperationAdmissiblePolicy,
+        CheckNormativeBasisEstablished,
+        CheckCoreOperationAdmissible,
+        AuthorizeNormativeBasisEstablished,
+        AuthorizeCoreOperationAdmissible
+    }
+}

@@ -1,0 +1,130 @@
+/// FormaPrivacy BR ANPD: Enunciado CD/ANPD No. 1/2023 interpretative profile complementing
+/// LGPD Art. 14 (non-consent and consent bases under Arts. 7/11 coupled with universal
+/// minor best-interest in $ScopeMinorBestInterest and Art. 14 § 1 parental representation).
+module forma::privacy::br::anpd::enunciado_01_2023 {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::basis
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+
+    content AnpdEnunciado01Context
+
+    assert claim anpd_enunciado_01_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $AnpdEnunciado01_2023,
+        normative_revision: $rev_2023_05_24_original,
+        publication_time: $t_2023_05_24,
+        validity_interval: $interval_2023_05_24_onward,
+        applicability_scope: $scope_br_art14_minors,
+        review_obligation: $review_anpd_interpretative
+    ) { by : $LgpdNormativeRegistry }
+
+    relation AnpdMinorProcessingAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation AnpdMinorOperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveAnpdMinorProcessingAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?minor)
+        when forma::privacy::br::lgpd::minors_rights_transfers::MinorDataSubject(subject: ?minor)
+        when forma::privacy::br::lgpd::minors_rights_transfers::LgpdMinorBestInterestCovered(
+            operation: ?op,
+            minor_subject: ?minor
+        )
+        when forma::privacy::core::foundation::UniverseIsOperationSubjects(universe: ?us)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?us)
+        when forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+        naf forma::privacy::br::lgpd::minors_rights_transfers::LgpdOperationHasUncoveredMinor(operation: ?op)
+        naf forma::privacy::br::lgpd::minors_rights_transfers::LgpdOperationHasChildConsentViolation(
+            operation: ?op,
+            basis: ?b
+        )
+        derive positive AnpdMinorProcessingAdmissible(operation: ?op, minor_subject: ?minor, basis: ?b)
+    }
+
+    rule DeriveAnpdMinorOperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AnpdMinorProcessingAdmissible(operation: ?op, minor_subject: ?minor, basis: ?b)
+        when forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+        derive positive AnpdMinorOperationAdmissible(operation: ?op, minor_subject: ?minor, basis: ?b)
+    }
+
+    policy AnpdMinorBestInterestPolicy using AnpdEnunciado01Context {
+        clause allow {
+            where $minor_processing_admissible
+            note: "target-bound Enunciado CD/ANPD 01/2023 requires an applicable Art. 7/11 basis, universal competent best-interest assessment, and Art. 14 § 1 parental representation for children"
+        }
+    }
+
+    policy AnpdMinorOperationAdmissiblePolicy using AnpdEnunciado01Context {
+        clause allow {
+            where $minor_operation_admissible
+            note: "target-bound operation-joined minor processing requires admitted best-interest assessment, Art. 14 § 1 compliance, and dispute/creep/violation-free LGPD admissibility"
+        }
+    }
+
+    infer CheckAnpdMinorProcessingAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal AnpdMinorProcessingAdmissible(operation: $op, minor_subject: ?minor, basis: ?b)
+    }
+
+    infer CheckAnpdMinorOperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal AnpdMinorOperationAdmissible(operation: $op, minor_subject: ?minor, basis: ?b)
+    }
+
+    infer CheckAnpdMinorOperationForSubject($op: forma::privacy::core::foundation::ProcessingOperation, $minor: std::world::party::Party) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal AnpdMinorOperationAdmissible(operation: $op, minor_subject: $minor, basis: ?b)
+    }
+
+    authorize AuthorizeAnpdMinorProcessing($op: forma::privacy::core::foundation::ProcessingOperation) using AnpdMinorBestInterestPolicy {
+        authority : AnpdEnunciado01Context
+        minor_processing_admissible : CheckAnpdMinorProcessingAdmissible(op: $op)
+    }
+
+    authorize AuthorizeAnpdMinorOperation($op: forma::privacy::core::foundation::ProcessingOperation) using AnpdMinorOperationAdmissiblePolicy {
+        authority : AnpdEnunciado01Context
+        minor_operation_admissible : CheckAnpdMinorOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeAnpdMinorOperationForSubject($op: forma::privacy::core::foundation::ProcessingOperation, $minor: std::world::party::Party) using AnpdMinorOperationAdmissiblePolicy {
+        authority : AnpdEnunciado01Context
+        minor_operation_admissible : CheckAnpdMinorOperationForSubject(op: $op, minor: $minor)
+    }
+
+    export {
+        AnpdEnunciado01Context,
+        AnpdMinorProcessingAdmissible,
+        AnpdMinorOperationAdmissible,
+        DeriveAnpdMinorProcessingAdmissible,
+        DeriveAnpdMinorOperationAdmissible,
+        AnpdMinorBestInterestPolicy,
+        AnpdMinorOperationAdmissiblePolicy,
+        CheckAnpdMinorProcessingAdmissible,
+        CheckAnpdMinorOperationAdmissible,
+        CheckAnpdMinorOperationForSubject,
+        AuthorizeAnpdMinorProcessing,
+        AuthorizeAnpdMinorOperation,
+        AuthorizeAnpdMinorOperationForSubject
+    }
+}

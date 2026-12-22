@@ -1,0 +1,316 @@
+format = 1
+name = "adv_v071_hardening"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_v071_hardening"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# V7-01: Cross-org & orphan protection
+[[case]]
+name = "v701_rival_org_b_blocked_on_org_a_datum"
+operation = "run"
+application = "InferRivalAnonOrgA"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InferRivalAnonOrgA"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DatumAnonymized"
+exact = 0
+[[case.expect.goal]]
+name = "AdmittedEmergentSensitivity"
+exact = 0
+[[case.expect.goal]]
+name = "DatumReidentificationConfirmed"
+exact = 0
+
+[[case]]
+name = "v701_rival_org_b_blocked_on_derived_lineage_and_closure"
+operation = "run"
+application = "InferRivalAnonDerivedAndClosure"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InferRivalAnonDerivedAndClosure"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DatumAnonymized"
+exact = 0
+[[case.expect.goal]]
+name = "ValidWorldClosure"
+exact = 0
+
+[[case]]
+name = "v701_orphan_datum_internal_board_fails_closed"
+operation = "run"
+application = "InferOrphanFailClosed"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InferOrphanFailClosed"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DatumAnonymized"
+exact = 0
+[[case.expect.goal]]
+name = "ValidWorldClosure"
+exact = 0
+
+[[case]]
+name = "v701_orphan_datum_supervisory_authority_succeeds"
+operation = "run"
+application = "InferSupervisoryOrphanSucceeds"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InferSupervisoryOrphanSucceeds"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "DatumAnonymized"
+exact = 1
+[[case.expect.goal]]
+name = "ValidWorldClosure"
+exact = 1
+
+[[case]]
+name = "v701_org_a_operation_survives_rival_emergent_sensitivity_sabotage"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+args = { op = "$op_a" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLgpdOperation"
+status = "GRANTED"
+
+# V7-02: Open-world transfer mechanism closure
+[[case]]
+name = "v702_anpd_scc_without_transfer_closure_denied"
+operation = "run"
+application = "forma::privacy::br::anpd::cd_19_2024::AuthorizeAnpdTransferCompliance"
+args = { transfer = "$tr_anpd_scc_open" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeAnpdTransferCompliance"
+status = "DENIED"
+
+[[case]]
+name = "v702_anpd_scc_with_transfer_closure_granted"
+operation = "run"
+application = "forma::privacy::br::anpd::cd_19_2024::AuthorizeAnpdTransferCompliance"
+args = { transfer = "$tr_anpd_scc_closed" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeAnpdTransferCompliance"
+status = "GRANTED"
+
+[[case]]
+name = "v702_gdpr_bcr_without_transfer_closure_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+args = { transfer = "$tr_gdpr_bcr_open" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprTransferOperation"
+status = "DENIED"
+
+# V7-03: GDPR Art. 9(2)(a) multi-subject explicit consent coverage
+[[case]]
+name = "v703_gdpr_partial_explicit_consent_missing_art9_exception"
+operation = "run"
+application = "InspectGdprExplicitConsentMissingArt9"
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InspectGdprExplicitConsentMissingArt9"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationMissingArt9Exception"
+exact = 1
+[[case.expect.goal]]
+name = "GdprArt9ExceptionEstablished"
+exact = 0
+
+[[case]]
+name = "v703_gdpr_partial_explicit_consent_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+args = { op = "$op_gdpr_a9_partial" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "v703_gdpr_full_explicit_consent_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+args = { op = "$op_gdpr_a9_full" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprOperation"
+status = "GRANTED"
+
+# V7-04: Processor governance connected to main doors & open-world deviation detection
+[[case]]
+name = "v704_lgpd_processor_deviation_denied_main_gate"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+args = { op = "$op_lgpd_proc_dev" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLgpdOperation"
+status = "DENIED"
+
+[[case]]
+name = "v704_lgpd_processor_deviation_substantively_impeded"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationSubstantivelyImpeded"
+args = { op = "$op_lgpd_proc_dev" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckLgpdOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "v704_open_world_processor_deviation_still_triggers_art42_exposure"
+operation = "run"
+application = "forma::privacy::br::lgpd::obligations::CheckLgpdProcessorDeFactoExposure"
+args = { op = "$op_lgpd_proc_open_dev" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckLgpdProcessorDeFactoExposure"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdProcessorDeFactoControllerExposure"
+exact = 1
+
+[[case]]
+name = "v704_gdpr_unauthorized_subprocessor_denied_main_gate"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+args = { op = "$op_gdpr_sub_viol" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprOperation"
+status = "DENIED"
+
+# V7-05: Multi-minor refutation & Decision (EU) 2026/179 exclusions + Art. 9(2)(e)
+[[case]]
+name = "v705a_multi_minor_unfavorable_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+args = { op = "$op_multi_minor" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLgpdOperation"
+status = "DENIED"
+
+[[case]]
+name = "v705a_multi_minor_unfavorable_substantively_impeded"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationSubstantivelyImpeded"
+args = { op = "$op_multi_minor" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckLgpdOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "v705a_multi_minor_unfavorable_not_indeterminate"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+args = { op = "$op_multi_minor" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckLgpdOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationEpistemicallyIndeterminate"
+exact = 0
+
+[[case]]
+name = "v705b_eu_decision_2026_179_public_security_excluded_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::rights_transfers_dpia::AuthorizeGdprTransferOperation"
+args = { transfer = "$tr_eu_br_pubsec" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprTransferOperation"
+status = "DENIED"
+
+[[case]]
+name = "v705c_gdpr_art9_2e_manifestly_public_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+args = { op = "$op_gdpr_a9e" }
+gas = 600000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprOperation"
+status = "GRANTED"

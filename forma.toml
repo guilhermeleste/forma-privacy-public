@@ -1,0 +1,233 @@
+format = 1
+
+[package]
+reference = "forma.privacy"
+version = "1.1.1"
+source-roots = ["sources"]
+test-source-roots = ["tests"]
+default-target = "all"
+
+[targets.core]
+roots = [
+    "forma::privacy::core::foundation",
+    "forma::privacy::core::roles",
+    "forma::privacy::core::data",
+    "forma::privacy::core::processing",
+    "forma::privacy::core::basis",
+    "forma::privacy::core::disclosure",
+    "forma::privacy::core::lifecycle",
+]
+
+[targets.rules]
+roots = [
+    "forma::privacy::rules::basis_evaluation",
+    "forma::privacy::rules::lineage_continuity",
+    "forma::privacy::rules::lifecycle_governance",
+    "forma::privacy::rules::processor_governance",
+]
+
+[targets.br]
+roots = [
+    "forma::privacy::br::lgpd::sources",
+    "forma::privacy::br::lgpd::legal_bases",
+    "forma::privacy::br::lgpd::minors_rights_transfers",
+    "forma::privacy::br::anpd::cd_02_2022",
+    "forma::privacy::br::anpd::enunciado_01_2023",
+    "forma::privacy::br::anpd::cd_15_2024",
+    "forma::privacy::br::anpd::cd_18_2024",
+    "forma::privacy::br::anpd::cd_19_2024",
+    "forma::privacy::br::anpd::cd_32_2026",
+]
+
+[targets.diagnostics]
+roots = [
+    "forma::privacy::diagnostics::admissibility",
+    "forma::privacy::br::lgpd::diagnostics",
+    "forma::privacy::eu::gdpr::diagnostics",
+    "forma::privacy::cn::pipl::diagnostics",
+    "forma::privacy::us::ca::ccpa::diagnostics",
+    "forma::privacy::uk::gdpr::diagnostics",
+    "forma::privacy::jp::appi::diagnostics",
+    "forma::privacy::ind::dpdp::diagnostics",
+    "forma::privacy::ca::pipeda::diagnostics",
+    "forma::privacy::ca::qc::law25::diagnostics",
+    "forma::privacy::br::eca_digital::diagnostics",
+]
+
+[targets.obligations]
+roots = [
+    "forma::privacy::impact::erasure",
+    "forma::privacy::obligations::lifecycle",
+    "forma::privacy::br::lgpd::obligations",
+]
+
+[targets.resilience]
+roots = [
+    "forma::privacy::resilience::dependencies",
+    "forma::privacy::br::lgpd::resilience",
+    "forma::privacy::eu::gdpr::resilience",
+    "forma::privacy::cn::pipl::resilience",
+    "forma::privacy::us::ca::ccpa::resilience",
+    "forma::privacy::uk::gdpr::resilience",
+    "forma::privacy::jp::appi::resilience",
+    "forma::privacy::ind::dpdp::resilience",
+    "forma::privacy::ca::pipeda::resilience",
+    "forma::privacy::ca::qc::law25::resilience",
+    "forma::privacy::br::eca_digital::resilience",
+]
+
+[targets.eu]
+roots = [
+    "forma::privacy::eu::gdpr::sources",
+    "forma::privacy::eu::gdpr::legal_bases",
+    "forma::privacy::eu::gdpr::rights_transfers_dpia",
+    "forma::privacy::eu::gdpr::diagnostics",
+    "forma::privacy::eu::gdpr::resilience",
+]
+
+[targets.cn]
+roots = [
+    "forma::privacy::cn::pipl::sources",
+    "forma::privacy::cn::pipl::legal_bases",
+    "forma::privacy::cn::pipl::rights_transfers_pipia",
+    "forma::privacy::cn::pipl::diagnostics",
+    "forma::privacy::cn::pipl::resilience",
+]
+
+[targets.us_ca]
+roots = [
+    "forma::privacy::us::ca::ccpa::sources",
+    "forma::privacy::us::ca::ccpa::governance",
+    "forma::privacy::us::ca::ccpa::rights_assessments",
+    "forma::privacy::us::ca::ccpa::diagnostics",
+    "forma::privacy::us::ca::ccpa::resilience",
+]
+
+[targets.uk]
+roots = [
+    "forma::privacy::uk::gdpr::sources",
+    "forma::privacy::uk::gdpr::legal_bases",
+    "forma::privacy::uk::gdpr::rights_transfers_dpia",
+    "forma::privacy::uk::gdpr::diagnostics",
+    "forma::privacy::uk::gdpr::resilience",
+]
+
+[targets.jp]
+roots = [
+    "forma::privacy::jp::appi::sources",
+    "forma::privacy::jp::appi::governance",
+    "forma::privacy::jp::appi::transfers_breach",
+    "forma::privacy::jp::appi::diagnostics",
+    "forma::privacy::jp::appi::resilience",
+]
+
+[targets.ind_dpdp]
+roots = [
+    "forma::privacy::ind::dpdp::sources",
+    "forma::privacy::ind::dpdp::governance",
+    "forma::privacy::ind::dpdp::sdf_transfers",
+    "forma::privacy::ind::dpdp::diagnostics",
+    "forma::privacy::ind::dpdp::resilience",
+]
+
+[targets.ca_pipeda]
+roots = [
+    "forma::privacy::ca::pipeda::sources",
+    "forma::privacy::ca::pipeda::governance",
+    "forma::privacy::ca::pipeda::diagnostics",
+    "forma::privacy::ca::pipeda::resilience",
+]
+
+[targets.ca_qc_law25]
+roots = [
+    "forma::privacy::ca::qc::law25::sources",
+    "forma::privacy::ca::qc::law25::governance",
+    "forma::privacy::ca::qc::law25::transfers_pia",
+    "forma::privacy::ca::qc::law25::diagnostics",
+    "forma::privacy::ca::qc::law25::resilience",
+]
+
+[targets.br_eca_digital]
+roots = [
+    "forma::privacy::br::eca_digital::sources",
+    "forma::privacy::br::eca_digital::governance",
+    "forma::privacy::br::eca_digital::diagnostics",
+    "forma::privacy::br::eca_digital::resilience",
+]
+
+[targets.all]
+roots = [
+    "forma::privacy::core::foundation",
+    "forma::privacy::core::roles",
+    "forma::privacy::core::data",
+    "forma::privacy::core::processing",
+    "forma::privacy::core::basis",
+    "forma::privacy::core::disclosure",
+    "forma::privacy::core::lifecycle",
+    "forma::privacy::rules::basis_evaluation",
+    "forma::privacy::rules::lineage_continuity",
+    "forma::privacy::rules::lifecycle_governance",
+    "forma::privacy::rules::processor_governance",
+    "forma::privacy::br::lgpd::sources",
+    "forma::privacy::br::lgpd::legal_bases",
+    "forma::privacy::br::lgpd::minors_rights_transfers",
+    "forma::privacy::br::anpd::cd_02_2022",
+    "forma::privacy::br::anpd::enunciado_01_2023",
+    "forma::privacy::br::anpd::cd_15_2024",
+    "forma::privacy::br::anpd::cd_18_2024",
+    "forma::privacy::br::anpd::cd_19_2024",
+    "forma::privacy::br::anpd::cd_32_2026",
+    "forma::privacy::diagnostics::admissibility",
+    "forma::privacy::br::lgpd::diagnostics",
+    "forma::privacy::impact::erasure",
+    "forma::privacy::obligations::lifecycle",
+    "forma::privacy::br::lgpd::obligations",
+    "forma::privacy::resilience::dependencies",
+    "forma::privacy::br::lgpd::resilience",
+    "forma::privacy::eu::gdpr::sources",
+    "forma::privacy::eu::gdpr::legal_bases",
+    "forma::privacy::eu::gdpr::rights_transfers_dpia",
+    "forma::privacy::eu::gdpr::diagnostics",
+    "forma::privacy::eu::gdpr::resilience",
+    "forma::privacy::cn::pipl::sources",
+    "forma::privacy::cn::pipl::legal_bases",
+    "forma::privacy::cn::pipl::rights_transfers_pipia",
+    "forma::privacy::cn::pipl::diagnostics",
+    "forma::privacy::cn::pipl::resilience",
+    "forma::privacy::us::ca::ccpa::sources",
+    "forma::privacy::us::ca::ccpa::governance",
+    "forma::privacy::us::ca::ccpa::rights_assessments",
+    "forma::privacy::us::ca::ccpa::diagnostics",
+    "forma::privacy::us::ca::ccpa::resilience",
+    "forma::privacy::uk::gdpr::sources",
+    "forma::privacy::uk::gdpr::legal_bases",
+    "forma::privacy::uk::gdpr::rights_transfers_dpia",
+    "forma::privacy::uk::gdpr::diagnostics",
+    "forma::privacy::uk::gdpr::resilience",
+    "forma::privacy::jp::appi::sources",
+    "forma::privacy::jp::appi::governance",
+    "forma::privacy::jp::appi::transfers_breach",
+    "forma::privacy::jp::appi::diagnostics",
+    "forma::privacy::jp::appi::resilience",
+    "forma::privacy::ind::dpdp::sources",
+    "forma::privacy::ind::dpdp::governance",
+    "forma::privacy::ind::dpdp::sdf_transfers",
+    "forma::privacy::ind::dpdp::diagnostics",
+    "forma::privacy::ind::dpdp::resilience",
+    "forma::privacy::ca::pipeda::sources",
+    "forma::privacy::ca::pipeda::governance",
+    "forma::privacy::ca::pipeda::diagnostics",
+    "forma::privacy::ca::pipeda::resilience",
+    "forma::privacy::ca::qc::law25::sources",
+    "forma::privacy::ca::qc::law25::governance",
+    "forma::privacy::ca::qc::law25::transfers_pia",
+    "forma::privacy::ca::qc::law25::diagnostics",
+    "forma::privacy::ca::qc::law25::resilience",
+    "forma::privacy::br::eca_digital::sources",
+    "forma::privacy::br::eca_digital::governance",
+    "forma::privacy::br::eca_digital::diagnostics",
+    "forma::privacy::br::eca_digital::resilience",
+]
+
+[workspace]
+members = ["tests/witness", "examples", "tests/adversarial"]

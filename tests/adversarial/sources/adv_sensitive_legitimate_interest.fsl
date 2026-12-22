@@ -1,0 +1,300 @@
+/// Adversarial Test 2 — Smuggling Art. 7 IX legitimate interest alongside Art. 11 II 'f'
+/// on sensitive biometric data must still trigger violation and fail closed (DENIED),
+/// while clean Art. 11 II 'f' alone succeeds (irrelevant-fact invariance preserved).
+module forma::privacy::adversarial::adv_sensitive_legitimate_interest {
+    import std::world::party
+    import std::world::classification
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+
+    assert claim ctrl_kind : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim adv_sens_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim adv_sens_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $privacy_board,
+        scope: $ScopeWorldClosure
+    ) { by : $registry }
+
+    assert claim adv_sens_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $privacy_board,
+        governed_party: $clinic_ctrl
+    ) { by : $registry }
+
+    assert claim bio_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_faceprint,
+        subject: $subj_beto
+    ) { by : $biometrics_db }
+    assert claim bio_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_faceprint,
+        universe: $UniverseDatumSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $privacy_board }
+    assert claim bio_sens : forma::privacy::core::data::DatumSensitivityInScheme(
+        datum: $datum_faceprint,
+        category: $cat_biometric,
+        scheme: $LgpdSensitiveCategoryScheme
+    ) { by : $biometrics_db }
+
+    // 1. Adversarial dual-claim smuggling: op_dual_smuggle claims BOTH Art. 11 II 'f' AND Art. 7 IX.
+    assert claim s1_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $clinic_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_dual_smuggle
+    ) { by : $registry }
+    assert claim s1_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_dual_smuggle,
+        purpose: $purp_id_check
+    ) { by : $registry }
+    assert claim s1_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_dual_smuggle,
+        datum: $datum_faceprint
+    ) { by : $registry }
+    assert claim s1_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_dual_smuggle,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_audit
+    ) { by : $privacy_board }
+    assert claim s1_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_dual_smuggle,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_subj
+    ) { by : $privacy_board }
+    assert claim s1_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_dual_smuggle,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_purp
+    ) { by : $privacy_board }
+    assert claim s1_b1 : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_dual_smuggle,
+        basis: $basis_art11_smuggle,
+        permission: $perm_art11_smuggle
+    ) { by : $compliance }
+    assert claim s1_k1 : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_art11_smuggle,
+        kind: $LgpdArt11HealthProtection
+    ) { by : $compliance }
+    assert claim s1_sup1 : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_art11_smuggle,
+        operation: $op_dual_smuggle,
+        assessment: $ass_art11_smuggle
+    ) { by : $privacy_board }
+    assert claim s1_by1 : std::world::observation::AssessedBy(
+        assessment: $ass_art11_smuggle,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim s1_val1 : std::world::observation::AssessmentValue(
+        assessment: $ass_art11_smuggle,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+    assert claim s1_b2 : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_dual_smuggle,
+        basis: $basis_li_smuggle,
+        permission: $perm_li_smuggle
+    ) { by : $compliance }
+    assert claim s1_k2 : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_li_smuggle,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim s1_sup2 : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_li_smuggle,
+        operation: $op_dual_smuggle,
+        assessment: $ass_li_smuggle
+    ) { by : $privacy_board }
+    assert claim s1_by2 : std::world::observation::AssessedBy(
+        assessment: $ass_li_smuggle,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim s1_val2 : std::world::observation::AssessmentValue(
+        assessment: $ass_li_smuggle,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    // 2. Clean Art. 11 II 'f' alone with admitted favorable assessment -> GRANTED.
+    assert claim s2_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $clinic_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_clean_art11
+    ) { by : $registry }
+    assert claim s2_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_clean_art11,
+        purpose: $purp_care
+    ) { by : $registry }
+    assert claim s2_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_clean_art11,
+        datum: $datum_faceprint
+    ) { by : $registry }
+    assert claim s2_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_clean_art11,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_audit
+    ) { by : $privacy_board }
+    assert claim s2_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_clean_art11,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_subj
+    ) { by : $privacy_board }
+    assert claim s2_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_clean_art11,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_purp
+    ) { by : $privacy_board }
+    assert claim s2_b1 : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_clean_art11,
+        basis: $basis_art11_clean,
+        permission: $perm_art11_clean
+    ) { by : $compliance }
+    assert claim s2_k1 : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_art11_clean,
+        kind: $LgpdArt11HealthProtection
+    ) { by : $compliance }
+    assert claim s2_sup1 : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_art11_clean,
+        operation: $op_clean_art11,
+        assessment: $ass_art11_clean
+    ) { by : $privacy_board }
+    assert claim s2_by1 : std::world::observation::AssessedBy(
+        assessment: $ass_art11_clean,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim s2_val1 : std::world::observation::AssessmentValue(
+        assessment: $ass_art11_clean,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    // Irrelevant common-data legitimate interest operation (noise check).
+    assert claim n_subj : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_public_handle,
+        subject: $subj_noise
+    ) { by : $registry }
+    assert claim n_subj_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $datum_public_handle,
+        universe: $UniverseDatumSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_datum_subjects
+    ) { by : $privacy_board }
+    assert claim n_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $clinic_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_common_noise
+    ) { by : $registry }
+    assert claim n_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_common_noise,
+        purpose: $purp_directory
+    ) { by : $registry }
+    assert claim n_proc : forma::privacy::core::processing::OperationProcessesDatum(
+        operation: $op_common_noise,
+        datum: $datum_public_handle
+    ) { by : $registry }
+    assert claim n_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_common_noise,
+        universe: $UniverseOperationData,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_audit
+    ) { by : $privacy_board }
+    assert claim n_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_common_noise,
+        universe: $UniverseOperationSubjects,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_subj
+    ) { by : $privacy_board }
+    assert claim n_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_common_noise,
+        universe: $UniverseOperationPurposes,
+        authority: $privacy_board,
+        closure_basis: $closure_sens_purp
+    ) { by : $privacy_board }
+    assert claim n_b1 : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_common_noise,
+        basis: $basis_common_noise,
+        permission: $perm_common_noise
+    ) { by : $compliance }
+    assert claim n_k1 : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_common_noise,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim n_sup1 : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_common_noise,
+        operation: $op_common_noise,
+        assessment: $ass_common_noise
+    ) { by : $privacy_board }
+    assert claim n_by1 : std::world::observation::AssessedBy(
+        assessment: $ass_common_noise,
+        assessor: $privacy_board
+    ) { by : $privacy_board }
+    assert claim n_val1 : std::world::observation::AssessmentValue(
+        assessment: $ass_common_noise,
+        assessment_value: $AssessmentFavorable
+    ) { by : $privacy_board }
+
+    // Goals: op_dual_smuggle
+    infer DualSmuggledLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_dual_smuggle",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+    infer DualSmuggledViolation() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationHasSensitiveViolation(
+            operation: "op_dual_smuggle"
+        )
+    }
+    infer DualSmuggledAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_dual_smuggle",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+
+    // Goals: op_clean_art11
+    infer CleanArt11Lawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_clean_art11",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+    infer CleanArt11Violation() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationHasSensitiveViolation(
+            operation: "op_clean_art11"
+        )
+    }
+    infer CleanArt11Admissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_clean_art11",
+            controller: "clinic_ctrl",
+            basis: ?b
+        )
+    }
+    authorize AuthorizeDualSmuggled($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeCleanArt11($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+}

@@ -1,0 +1,368 @@
+format = 1
+name = "adv_v110_redteam_remediation"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_v110_redteam_remediation"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# Cat 2: Zero-Consent Art. 9(2)(a) Backdoor
+[[case]]
+name = "c2a_eu_art9_zero_consent_backdoor_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 3000000
+args = { op = "$op_c2_eu" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "c2b_uk_art9_zero_consent_backdoor_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 3000000
+args = { op = "$op_c2_uk" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeUkGdprOperation"
+status = "DENIED"
+
+# Cat 3: Multi-Purpose Child Self-Consent Leak
+[[case]]
+name = "c3_lgpd_multipurpose_child_self_consent_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 3000000
+args = { op = "$op_c3_mp_child" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLgpdOperation"
+status = "DENIED"
+
+# Cat 4: Cross-Gate Assessment Reuse & Rival LIA Spoof
+[[case]]
+name = "c4a_cross_gate_assessment_reuse_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 3000000
+args = { op = "$op_c4_cross_gate" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "c4b_uk_rival_lia_spoof_denied"
+operation = "run"
+application = "forma::privacy::uk::gdpr::legal_bases::AuthorizeUkGdprOperation"
+gas = 3000000
+args = { op = "$op_c4_rival_lia" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeUkGdprOperation"
+status = "DENIED"
+
+# Cat 5: Temporal Revocation & Expired Assessment Validity
+[[case]]
+name = "c5a_cn_pipl_revoked_consent_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 3000000
+args = { op = "$op_c5_pipl_rev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "c5b_ca_pipeda_expired_assessment_denied"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 3000000
+args = { op = "$op_c5_pipeda_exp" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePipedaOperation"
+status = "DENIED"
+
+# Cat 6: Open-World Eval-Time Closure -> DENIED & Indeterminate
+[[case]]
+name = "c6_open_eval_time_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 3000000
+args = { op = "$op_c6_open_eval" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLgpdOperation"
+status = "DENIED"
+
+[[case]]
+name = "c6_open_eval_time_indeterminate"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+gas = 3000000
+args = { op = "$op_c6_open_eval" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckLgpdOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationEpistemicallyIndeterminate"
+exact = 1
+
+# Cat 7: Regime-Scoped Statutory Mandates & Cross-Regime Isolation
+[[case]]
+name = "c7a_eu_unmet_dpia_denied"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 3000000
+args = { op = "$op_c7_eu_unmet" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprOperation"
+status = "DENIED"
+
+[[case]]
+name = "c7a_eu_unmet_dpia_substantively_impeded"
+operation = "run"
+application = "forma::privacy::eu::gdpr::diagnostics::CheckGdprOperationSubstantivelyImpeded"
+gas = 3000000
+args = { op = "$op_c7_eu_unmet" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "GdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "c7b_cotenant_cn_unmet_pipia_denied"
+operation = "run"
+application = "forma::privacy::cn::pipl::legal_bases::AuthorizePiplOperation"
+gas = 3000000
+args = { op = "$op_c7_cotenant" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePiplOperation"
+status = "DENIED"
+
+[[case]]
+name = "c7b_cotenant_eu_isolated_granted"
+operation = "run"
+application = "forma::privacy::eu::gdpr::legal_bases::AuthorizeGdprOperation"
+gas = 3000000
+args = { op = "$op_c7_cotenant" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeGdprOperation"
+status = "GRANTED"
+
+# Cat 8: Cascade Descendant Erasure, UK Art. 19 & Cross-Subject Isolation
+[[case]]
+name = "c8a_descendant_revoked_erasure_granted"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::AuthorizeErasureObligation"
+gas = 3000000
+args = { request = "$req_c8_rev", datum = "$d_c8_child" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeErasureObligation"
+status = "GRANTED"
+
+[[case]]
+name = "c8a_descendant_uk_art19_notification_granted"
+operation = "run"
+application = "forma::privacy::uk::gdpr::rights_transfers_dpia::AuthorizeUkGdprArt19NotificationRequired"
+gas = 3000000
+args = { request = "$req_c8_rev", datum = "$d_c8_child", recipient = "$rec_c8" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeUkGdprArt19NotificationRequired"
+status = "GRANTED"
+
+[[case]]
+name = "c8b_cross_subject_erasure_not_blocked_granted"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::AuthorizeErasureObligation"
+gas = 3000000
+args = { request = "$req_c8_cross_subj", datum = "$d_c8_s1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeErasureObligation"
+status = "GRANTED"
+
+# Cat 9: Diagnostics Alignment, Orphan Closure & Positive Control
+[[case]]
+name = "c9a_eca_orphan_closed_impeded"
+operation = "run"
+application = "forma::privacy::br::eca_digital::diagnostics::CheckEcaDigitalOperationSubstantivelyImpeded"
+gas = 3000000
+args = { op = "$op_c9_eca_orphan" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckEcaDigitalOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "EcaDigitalOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "c9b_uk_duaa_special_adm_impeded"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationSubstantivelyImpeded"
+gas = 3000000
+args = { op = "$op_c9_uk_adm_spec" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckUkGdprOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationSubstantivelyImpeded"
+exact = 1
+
+[[case]]
+name = "c9b_uk_duaa_special_adm_not_indeterminate"
+operation = "run"
+application = "forma::privacy::uk::gdpr::diagnostics::CheckUkGdprOperationEpistemicallyIndeterminate"
+gas = 3000000
+args = { op = "$op_c9_uk_adm_spec" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckUkGdprOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UkGdprOperationEpistemicallyIndeterminate"
+exact = 0
+
+[[case]]
+name = "c9c_jp_appi_optout_with_exception_granted"
+operation = "run"
+application = "forma::privacy::jp::appi::governance::AuthorizeJpAppiOperation"
+gas = 3000000
+args = { op = "$op_c9_jp_optout" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeJpAppiOperation"
+status = "GRANTED"
+
+[[case]]
+name = "c9c_jp_appi_optout_with_exception_admissible_diag"
+operation = "run"
+application = "forma::privacy::jp::appi::diagnostics::CheckJpAppiOperationAdmissibleDiag"
+gas = 3000000
+args = { op = "$op_c9_jp_optout" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckJpAppiOperationAdmissibleDiag"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "JpAppiOperationDiagnosedAdmissible"
+exact = 1
+
+[[case]]
+name = "c9d_ambig_eval_time_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 3000000
+args = { op = "$op_c9_ambig_et" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeLgpdOperation"
+status = "DENIED"
+
+[[case]]
+name = "c9d_ambig_eval_time_indeterminate"
+operation = "run"
+application = "forma::privacy::br::lgpd::diagnostics::CheckLgpdOperationEpistemicallyIndeterminate"
+gas = 3000000
+args = { op = "$op_c9_ambig_et" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckLgpdOperationEpistemicallyIndeterminate"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationEpistemicallyIndeterminate"
+exact = 1
+
+[[case]]
+name = "c9e_pipeda_purpose_creep_denied"
+operation = "run"
+application = "forma::privacy::ca::pipeda::governance::AuthorizePipedaOperation"
+gas = 3000000
+args = { op = "$op_c9_pipeda_creep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizePipedaOperation"
+status = "DENIED"
+
+[[case]]
+name = "c9e_pipeda_purpose_creep_impeded"
+operation = "run"
+application = "forma::privacy::ca::pipeda::diagnostics::CheckPipedaOperationSubstantivelyImpeded"
+gas = 3000000
+args = { op = "$op_c9_pipeda_creep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckPipedaOperationSubstantivelyImpeded"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PipedaOperationSubstantivelyImpeded"
+exact = 1

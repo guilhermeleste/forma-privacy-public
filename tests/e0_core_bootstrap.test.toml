@@ -1,0 +1,18 @@
+format = 1
+name = "e0_core_bootstrap"
+
+[world]
+roots = ["forma::privacy::core::foundation"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "inspect_declarations"
+operation = "inspect"
+view = "declarations"
+[case.expect]
+subject = "accepted"

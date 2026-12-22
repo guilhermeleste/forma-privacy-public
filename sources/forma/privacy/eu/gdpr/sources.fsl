@@ -1,0 +1,143 @@
+/// FormaPrivacy EU GDPR: statutory normative source identities and 6-coordinate metadata
+/// for Regulation (EU) 2016/679 (GDPR) and Commission Implementing Decision (EU) 2026/179
+/// (bilateral EU->Brazil adequacy decision complementing Res. CD/ANPD No. 32/2026).
+module forma::privacy::eu::gdpr::sources {
+    import std::world::time
+    import std::world::classification
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+
+    content GdprNormativeRegistry
+
+    type GdprSpecialCategoryExceptionKind
+    type GdprArt17ClauseKind
+    type GdprArt35TriggerKind
+
+    // 6-coordinate metadata for Regulation (EU) 2016/679 and Decision (EU) 2026/179
+    assert claim eu_gdpr_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $EuGdpr_2016_679,
+        normative_revision: $rev_gdpr_2016_679_consolidated,
+        publication_time: $t_2016_05_04,
+        validity_interval: $interval_2018_05_25_onward,
+        applicability_scope: $scope_eu_gdpr_art3,
+        review_obligation: $review_gdpr_art97_periodic
+    ) { by : $GdprNormativeRegistry }
+
+    assert claim eu_dec_2026_179_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $EuDecision_2026_179,
+        normative_revision: $rev_2026_01_26_adopted_2026_01_28_oj_l_eu_brazil_adequacy,
+        publication_time: $t_2026_01_28,
+        validity_interval: $interval_eu_dec_2026_179_onward,
+        applicability_scope: $scope_eu_brazil_adequacy_art45,
+        review_obligation: $review_eu_dec_2026_179_4_years
+    ) { by : $GdprNormativeRegistry }
+
+    assert claim eu_dec_2026_179_review_dur : forma::privacy::core::basis::ReviewPeriodDuration(
+        review_obligation: $review_eu_dec_2026_179_4_years,
+        duration: $dur_4_years
+    ) { by : $GdprNormativeRegistry }
+
+    // Canonical GDPR markers & taxonomies
+    relation GdprSpecialCategorySchemeTag {
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    relation GdprArt6AllowedKind {
+        role kind: forma::privacy::core::basis::NormativeBasisKind
+    }
+
+    relation GdprArt9AllowedExceptionKind {
+        role exception_kind: GdprSpecialCategoryExceptionKind
+    }
+
+    relation GdprArt9ExplicitConsentKindTag {
+        role exception_kind: GdprSpecialCategoryExceptionKind
+    }
+
+    relation GdprDecision2026_179InstrumentTag {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+    }
+
+    relation GdprAdequacyDecisionInstrumentTag {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+    }
+
+    assert claim gdpr_special_scheme : GdprSpecialCategorySchemeTag(
+        scheme: $GdprSpecialCategoryScheme
+    ) { by : $GdprNormativeRegistry }
+
+    assert claim gdpr_art6_consent_marker : forma::privacy::core::basis::BasisKindIsConsent(
+        kind: $GdprArt6aConsent
+    ) { by : $GdprNormativeRegistry }
+
+    // Art. 6(1)(a)-(f) closed taxonomy
+    assert claim gdpr_a6a : GdprArt6AllowedKind(kind: $GdprArt6aConsent) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a6b : GdprArt6AllowedKind(kind: $GdprArt6bContract) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a6c : GdprArt6AllowedKind(kind: $GdprArt6cLegalObligation) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a6d : GdprArt6AllowedKind(kind: $GdprArt6dVitalInterests) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a6e : GdprArt6AllowedKind(kind: $GdprArt6ePublicTask) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a6f : GdprArt6AllowedKind(kind: $GdprArt6fLegitimateInterests) { by : $GdprNormativeRegistry }
+
+    // Art. 9(2) special-category exceptions (all 10 sub-points (a)-(j))
+    assert claim gdpr_a9a : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9ExplicitConsent) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9a_tag : GdprArt9ExplicitConsentKindTag(exception_kind: $GdprArt9ExplicitConsent) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9b : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9EmploymentSocial) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9c : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9VitalInterests) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9d : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9NonProfitBodies) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9e : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9ManifestlyPublic) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9f : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9LegalClaims) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9g : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9SubstantialPublicInterest) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9h : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9PublicHealth) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9i : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9CrossBorderPublicHealth) { by : $GdprNormativeRegistry }
+    assert claim gdpr_a9j : GdprArt9AllowedExceptionKind(exception_kind: $GdprArt9ResearchStats) { by : $GdprNormativeRegistry }
+
+    // Commission Implementing Decision (EU) 2026/179 -> Brazil adequacy instrument
+    assert claim eu_dec_tag : GdprDecision2026_179InstrumentTag(
+        instrument: $EuDecision2026_179Instrument
+    ) { by : $GdprNormativeRegistry }
+
+    assert claim eu_dec_general_tag : GdprAdequacyDecisionInstrumentTag(
+        instrument: $EuDecision2026_179Instrument
+    ) { by : $GdprNormativeRegistry }
+
+    assert claim eu_dec_src : forma::privacy::core::disclosure::AdequacyInstrumentSource(
+        instrument: $EuDecision2026_179Instrument,
+        source: $EuDecision_2026_179
+    ) { by : $GdprNormativeRegistry }
+
+    assert claim eu_dec_br : forma::privacy::core::disclosure::AdequacyCoversJurisdiction(
+        instrument: $EuDecision2026_179Instrument,
+        jurisdiction: $JurisdictionBR
+    ) { by : $GdprNormativeRegistry }
+
+    // Decision (EU) 2026/179 covers entities subject to LGPD -> excludes LGPD Art. 4, III scopes.
+    assert claim eu_dec_excl_sec : forma::privacy::core::disclosure::AdequacyExcludesPurpose(
+        instrument: $EuDecision2026_179Instrument,
+        purpose: $PurposePublicSecurity
+    ) { by : $GdprNormativeRegistry }
+    assert claim eu_dec_excl_def : forma::privacy::core::disclosure::AdequacyExcludesPurpose(
+        instrument: $EuDecision2026_179Instrument,
+        purpose: $PurposeNationalDefense
+    ) { by : $GdprNormativeRegistry }
+    assert claim eu_dec_excl_state : forma::privacy::core::disclosure::AdequacyExcludesPurpose(
+        instrument: $EuDecision2026_179Instrument,
+        purpose: $PurposeStateSecurity
+    ) { by : $GdprNormativeRegistry }
+    assert claim eu_dec_excl_crim : forma::privacy::core::disclosure::AdequacyExcludesPurpose(
+        instrument: $EuDecision2026_179Instrument,
+        purpose: $PurposeCriminalProsecution
+    ) { by : $GdprNormativeRegistry }
+
+    export {
+        GdprNormativeRegistry,
+        GdprSpecialCategoryExceptionKind,
+        GdprArt17ClauseKind,
+        GdprArt35TriggerKind,
+        GdprSpecialCategorySchemeTag,
+        GdprArt6AllowedKind,
+        GdprArt9AllowedExceptionKind,
+        GdprArt9ExplicitConsentKindTag,
+        GdprDecision2026_179InstrumentTag,
+        GdprAdequacyDecisionInstrumentTag
+    }
+}

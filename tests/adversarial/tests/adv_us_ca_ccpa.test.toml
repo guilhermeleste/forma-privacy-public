@@ -1,0 +1,427 @@
+format = 1
+name = "adv_us_ca_ccpa"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_us_ca_ccpa"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# 1. Covered business threshold (§ 1798.140(d), 2025 CPI $26.625M)
+[[case]]
+name = "ccpa_covered_business_26_625m_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaCoveredBusiness"
+gas = 1500000
+args = { business = "$ca_biz" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaCoveredBusiness"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_below_threshold_small_business_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaCoveredBusiness"
+gas = 1500000
+args = { business = "$ca_small_biz" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaCoveredBusiness"
+status = "DENIED"
+
+# 2. Notice-and-choice admissibility without European legal basis
+[[case]]
+name = "ccpa_clean_operation_without_euro_basis_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_clean_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_missing_notice_at_collection_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_no_notice" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_open_world_purposes_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_open_world" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_purpose_creep_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_creep" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+# 3. Sale / Sharing Opt-Out (§ 1798.120) & GPC (11 CCR § 7025)
+[[case]]
+name = "ccpa_sale_sharing_no_optout_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_sale_clean" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_manual_optout_sale_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_manual_optout" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_gpc_signal_blocks_sharing_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_gpc_sale" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_subsequent_optin_restores_sale_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_optin_restored" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+# 4. Minors < 16 Opt-In (§ 1798.120(c))
+[[case]]
+name = "ccpa_minor_under13_sale_no_optin_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_u13_no_optin" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_minor_under13_sale_self_optin_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_u13_self_optin" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_minor_under13_sale_parental_optin_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_u13_parent_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_minor_13_to_15_sharing_no_optin_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_13_15_no_optin" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_minor_13_to_15_self_optin_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_13_15_self_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_minor_under13_non_sale_first_party_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_u13_nonsale_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+# 5. SPI Right to Limit (§ 1798.121 / § 7027(m)) & GPC separation
+[[case]]
+name = "ccpa_spi_without_limit_request_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_nolimit_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_gpc_alone_does_not_limit_non_sale_spi_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_gpc_only_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_emergent_spi_with_active_limit_unpermitted_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_limit_unperm" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_spi_active_limit_all_7027m_permitted_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_limit_perm_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_spi_active_limit_mixed_permitted_unpermitted_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_spi_limit_mixed" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+# 6. Significant ADMT (CPPA Regs 2026) & Service Provider (§ 1798.100(d))
+[[case]]
+name = "ccpa_admt_missing_preuse_notice_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_admt_no_notice" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_admt_consumer_optout_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_admt_optout" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_admt_preuse_notice_no_optout_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_admt_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_service_provider_deviation_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+gas = 1500000
+args = { op = "$op_ca_sp_dev" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::governance::AuthorizeCcpaOperation"
+status = "DENIED"
+
+# 7. § 1798.105(c)-(d) Deletion Exception + Notification & CPPA Mandatory Risk Assessments
+[[case]]
+name = "ccpa_1798_105d_tax_retention_binds_and_blocks_erasure"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckRetentionObligation"
+gas = 1500000
+args = { request = "$req_ca_del", datum = "$d_ca_tax_ret" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckRetentionObligation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "RetentionObligationEstablished"
+exact = 1
+
+[[case]]
+name = "ccpa_1798_105c_downstream_notification_required_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpa1798_105cNotificationRequired"
+gas = 1500000
+args = { request = "$req_ca_del", datum = "$d_ca_del_root", recipient = "$rec_ca_not_excused" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpa1798_105cNotificationRequired"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_1798_105c_disproportionate_effort_excuse_denied"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpa1798_105cNotificationRequired"
+gas = 1500000
+args = { request = "$req_ca_del", datum = "$d_ca_del_root", recipient = "$rec_ca_excused" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpa1798_105cNotificationRequired"
+status = "DENIED"
+
+[[case]]
+name = "ccpa_ra_sale_sharing_feeds_universal_impact_mandate"
+operation = "run"
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+gas = 1500000
+args = { op = "$op_ca_sale_clean" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::obligations::lifecycle::CheckImpactAssessmentLegallyRequired"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ImpactAssessmentLegallyRequired"
+exact = 1
+
+[[case]]
+name = "ccpa_ra_spi_required_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpaRiskAssessmentRequired"
+gas = 1500000
+args = { op = "$op_ca_spi_nolimit_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpaRiskAssessmentRequired"
+status = "GRANTED"
+
+[[case]]
+name = "ccpa_ra_admt_required_granted"
+operation = "run"
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpaRiskAssessmentRequired"
+gas = 1500000
+args = { op = "$op_ca_admt_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::us::ca::ccpa::rights_assessments::AuthorizeCcpaRiskAssessmentRequired"
+status = "GRANTED"

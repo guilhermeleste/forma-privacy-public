@@ -1,0 +1,112 @@
+/// FormaPrivacy BR ANPD: Resolution CD/ANPD No. 32/2026 (signed 2026-01-26, published in DOU
+/// and effective 2026-01-27): EU, EU institutions/bodies/agencies (Reg. EU 2018/1725, Art. 1 sole
+/// paragraph), and EEA (Iceland, Liechtenstein, Norway) adequacy decision under Art. 33, I, with a
+/// 4-year review obligation (ReviewObligation != automatic expiration) and all four Art. 2
+/// exclusions (public security, national defense, State security, criminal investigation/prosecution).
+module forma::privacy::br::anpd::cd_32_2026 {
+    import std::world::time
+    import std::world::space
+    import forma::privacy::core::foundation
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::minors_rights_transfers
+
+    content Anpd32Context
+
+    relation Anpd32InstrumentTag {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+    }
+
+    assert claim anpd_32_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $AnpdRes32_2026,
+        normative_revision: $rev_2026_01_27_dou_adequacy_1,
+        publication_time: $t_2026_01_27,
+        validity_interval: $interval_2026_01_27_onward,
+        applicability_scope: $scope_eu_institutions_and_eea_art33_i,
+        review_obligation: $review_anpd32_4_years
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_review_duration : forma::privacy::core::basis::ReviewPeriodDuration(
+        review_obligation: $review_anpd32_4_years,
+        duration: $dur_4_years
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_tag : Anpd32InstrumentTag(
+        instrument: $AnpdRes32Instrument
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_inst_src : forma::privacy::core::disclosure::AdequacyInstrumentSource(
+        instrument: $AnpdRes32Instrument,
+        source: $AnpdRes32_2026
+    ) { by : $LgpdNormativeRegistry }
+
+    // Covered jurisdictions: European Union, EU institutions (Art. 1, sole paragraph), and EEA.
+    assert claim anpd_32_eu : forma::privacy::core::disclosure::AdequacyCoversJurisdiction(
+        instrument: $AnpdRes32Instrument,
+        jurisdiction: $JurisdictionEU
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_eu_inst : forma::privacy::core::disclosure::AdequacyCoversJurisdiction(
+        instrument: $AnpdRes32Instrument,
+        jurisdiction: $JurisdictionEU_Institutions_Reg2018_1725
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_iceland : forma::privacy::core::disclosure::AdequacyCoversJurisdiction(
+        instrument: $AnpdRes32Instrument,
+        jurisdiction: $JurisdictionEEA_Iceland
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_liechtenstein : forma::privacy::core::disclosure::AdequacyCoversJurisdiction(
+        instrument: $AnpdRes32Instrument,
+        jurisdiction: $JurisdictionEEA_Liechtenstein
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_norway : forma::privacy::core::disclosure::AdequacyCoversJurisdiction(
+        instrument: $AnpdRes32Instrument,
+        jurisdiction: $JurisdictionEEA_Norway
+    ) { by : $LgpdNormativeRegistry }
+
+    // J-01: All four Art. 2 excluded purpose categories (public security, national defense,
+    // State security, and criminal investigation/prosecution).
+    assert claim anpd_32_excl_sec : forma::privacy::core::disclosure::AdequacyExcludesPurpose(
+        instrument: $AnpdRes32Instrument,
+        purpose: $PurposePublicSecurity
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_excl_def : forma::privacy::core::disclosure::AdequacyExcludesPurpose(
+        instrument: $AnpdRes32Instrument,
+        purpose: $PurposeNationalDefense
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_excl_state_sec : forma::privacy::core::disclosure::AdequacyExcludesPurpose(
+        instrument: $AnpdRes32Instrument,
+        purpose: $PurposeStateSecurity
+    ) { by : $LgpdNormativeRegistry }
+
+    assert claim anpd_32_excl_crim : forma::privacy::core::disclosure::AdequacyExcludesPurpose(
+        instrument: $AnpdRes32Instrument,
+        purpose: $PurposeCriminalProsecution
+    ) { by : $LgpdNormativeRegistry }
+
+    rule DeriveAnpd32Art33Adequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::TransferAdequacyValid(
+            transfer: ?tr,
+            instrument: ?inst,
+            jurisdiction: ?jur
+        )
+        when Anpd32InstrumentTag(instrument: ?inst)
+        derive positive forma::privacy::br::lgpd::minors_rights_transfers::LgpdArt33Adequacy(
+            transfer: ?tr,
+            instrument: ?inst
+        )
+    }
+
+    export {
+        Anpd32Context,
+        Anpd32InstrumentTag,
+        DeriveAnpd32Art33Adequacy
+    }
+}

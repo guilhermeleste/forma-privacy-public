@@ -1,0 +1,475 @@
+/// FormaPrivacy jurisdiction-agnostic portfolio diagnostics: situated per-basis
+/// deficiency attribution (never poisoning valid alternative bases) and a strictly
+/// mutually exclusive, exhaustive Boolean tripartition over declared operations:
+///   - CoreOperationDiagnosedAdmissible (A)
+///   - CoreOperationSubstantivelyImpeded (~A & (V | ~E))
+///   - CoreOperationEpistemicallyIndeterminate (~A & ~V & E)
+module forma::privacy::diagnostics::admissibility {
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+
+    content PrivacyDiagnosticsContext
+
+    type BasisDeficiencyKind
+
+    // Canonical deficiency kind markers
+    relation DeficiencyKindConsentRevoked {
+        role kind: BasisDeficiencyKind
+    }
+    relation DeficiencyKindSubstantivelyRefuted {
+        role kind: BasisDeficiencyKind
+    }
+    relation DeficiencyKindEpistemicConflict {
+        role kind: BasisDeficiencyKind
+    }
+    relation DeficiencyKindAssessmentMissing {
+        role kind: BasisDeficiencyKind
+    }
+    relation DeficiencyKindAssessmentExpired {
+        role kind: BasisDeficiencyKind
+    }
+    relation DeficiencyKindAssessmentReused {
+        role kind: BasisDeficiencyKind
+    }
+    relation DeficiencyKindBasisProhibited {
+        role kind: BasisDeficiencyKind
+    }
+    relation DeficiencyKindInvalidatedOrInapplicable {
+        role kind: BasisDeficiencyKind
+    }
+    relation DeficiencyKindUncoveredScope {
+        role kind: BasisDeficiencyKind
+    }
+
+    assert claim def_revoked : DeficiencyKindConsentRevoked(kind: $DeficiencyConsentRevoked) { by : $PrivacyCoreRegistry }
+    assert claim def_refuted : DeficiencyKindSubstantivelyRefuted(kind: $DeficiencyBasisSubstantivelyRefuted) { by : $PrivacyCoreRegistry }
+    assert claim def_conflict : DeficiencyKindEpistemicConflict(kind: $DeficiencyBasisEpistemicConflict) { by : $PrivacyCoreRegistry }
+    assert claim def_missing : DeficiencyKindAssessmentMissing(kind: $DeficiencyBasisAssessmentMissing) { by : $PrivacyCoreRegistry }
+    assert claim def_expired : DeficiencyKindAssessmentExpired(kind: $DeficiencyBasisAssessmentExpired) { by : $PrivacyCoreRegistry }
+    assert claim def_reused : DeficiencyKindAssessmentReused(kind: $DeficiencyBasisAssessmentReused) { by : $PrivacyCoreRegistry }
+    assert claim def_proh : DeficiencyKindBasisProhibited(kind: $DeficiencyBasisProhibited) { by : $PrivacyCoreRegistry }
+    assert claim def_inval : DeficiencyKindInvalidatedOrInapplicable(kind: $DeficiencyBasisInvalidatedOrInapplicable) { by : $PrivacyCoreRegistry }
+    assert claim def_scope : DeficiencyKindUncoveredScope(kind: $DeficiencyUncoveredSubjectOrPurpose) { by : $PrivacyCoreRegistry }
+
+    relation DeclaredProcessingOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation OperationCandidateBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasConsentCandidateBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation OperationEvalTimeClosed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation OperationProcessesSuspendedOrPendingDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation BasisHasAnyAdmittedOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation BasisCandidateDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role deficiency: BasisDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. Collect declared operations & candidate bases
+    rule DeclareOpFromRole using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?h, privacy_role: ?r, operation: ?op)
+        derive positive DeclaredProcessingOperation(operation: ?op)
+    }
+    rule DeclareOpFromDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        derive positive DeclaredProcessingOperation(operation: ?op)
+    }
+    rule DeclareOpFromPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        derive positive DeclaredProcessingOperation(operation: ?op)
+    }
+    rule DeclareOpFromBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::BasisClaimedForOperation(operation: ?op, basis: ?b, permission: ?pm)
+        derive positive DeclaredProcessingOperation(operation: ?op)
+    }
+    rule DeclareOpFromSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::DataSubjectOfOperation(subject: ?s, operation: ?op)
+        derive positive DeclaredProcessingOperation(operation: ?op)
+    }
+
+    rule CollectCandidateFromClaim using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::BasisClaimedForOperation(operation: ?op, basis: ?b, permission: ?pm)
+        derive positive OperationCandidateBasis(operation: ?op, basis: ?b)
+    }
+    rule CollectCandidateFromSubjectConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentGrantedBySubject(consent: ?c, subject: ?s, basis: ?b, purpose: ?p, granted_at: ?gt)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        derive positive OperationCandidateBasis(operation: ?op, basis: ?b)
+    }
+    rule CollectCandidateFromRepConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::basis::ConsentGrantedByRepresentative(
+            consent: ?c, grantor: ?g, subject: ?s, representation_authority: ?ra, basis: ?b, purpose: ?p, granted_at: ?gt
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        derive positive OperationCandidateBasis(operation: ?op, basis: ?b)
+    }
+    rule CollectCandidateFromAttachedAssessment using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        derive positive OperationCandidateBasis(operation: ?op, basis: ?b)
+    }
+
+    rule MarkConsentCandidateBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        when forma::privacy::core::basis::BasisKindIsConsent(kind: ?k)
+        derive positive OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+    }
+
+    rule MarkOperationEvalTimeClosed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        derive positive OperationEvalTimeClosed(operation: ?op)
+    }
+
+    rule MarkOpPendingDatumReidentification using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::ReidentificationReassessmentRequired(datum: ?d)
+        derive positive OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+    }
+    rule MarkOpSuspendedDatumAnon using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::AnonymizationPrecautionarySuspended(datum: ?d)
+        derive positive OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+    }
+
+    rule MarkBasisHasAdmittedOutcomeFav using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::BasisHasAdmittedFavorableAssessment(operation: ?op, basis: ?b)
+        derive positive BasisHasAnyAdmittedOutcome(operation: ?op, basis: ?b)
+    }
+    rule MarkBasisHasAdmittedOutcomeUnfav using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::BasisHasAdmittedUnfavorableAssessment(operation: ?op, basis: ?b)
+        derive positive BasisHasAnyAdmittedOutcome(operation: ?op, basis: ?b)
+    }
+
+    // 2. Per-basis candidate deficiencies (situated without condemning alternative bases)
+    rule DiagBasisRevokedConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindConsentRevoked(kind: ?dk)
+        when OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ConsentEffectiveGrant(
+            consent: ?c, grantor: ?g, subject: ?s, basis: ?b, purpose: ?p, granted_at: ?gt
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?s, operation: ?op, evaluated_at: ?et
+        )
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisSubstantivelyRefuted using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindSubstantivelyRefuted(kind: ?dk)
+        when forma::privacy::rules::basis_evaluation::BasisSubstantivelyRefutedForOperation(operation: ?op, basis: ?b)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisEpistemicConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindEpistemicConflict(kind: ?dk)
+        when forma::privacy::rules::basis_evaluation::BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisAssessmentMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindAssessmentMissing(kind: ?dk)
+        when OperationCandidateBasis(operation: ?op, basis: ?b)
+        naf OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf BasisHasAnyAdmittedOutcome(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisAssessmentExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindAssessmentExpired(kind: ?dk)
+        when forma::privacy::rules::basis_evaluation::BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::rules::basis_evaluation::BasisAssessmentExpiredAtOperationTime(assessment: ?ass, operation: ?op)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisAssessmentReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindAssessmentReused(kind: ?dk)
+        when forma::privacy::rules::basis_evaluation::BasisAssessmentAttached(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::rules::basis_evaluation::AmbiguousReusedBasisAssessment(assessment: ?ass)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisProhibited using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindBasisProhibited(kind: ?dk)
+        when forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisInvalidated using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindInvalidatedOrInapplicable(kind: ?dk)
+        when forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisInapplicable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindInvalidatedOrInapplicable(kind: ?dk)
+        when forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisUncoveredConsentSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindUncoveredScope(kind: ?dk)
+        when forma::privacy::rules::basis_evaluation::OperationHasUncoveredSubjectForConsentBasis(operation: ?op, basis: ?b)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagBasisUncoveredConsentPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeficiencyKindUncoveredScope(kind: ?dk)
+        when forma::privacy::rules::basis_evaluation::OperationHasUncoveredPurposeForConsentBasis(operation: ?op, basis: ?b)
+        derive positive BasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    // 3. Operation-level Boolean signals: A, V, and E
+    rule DeriveCoreDiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::CoreOperationAdmissible(operation: ?op, controller: ?ctrl, basis: ?b)
+        derive positive CoreOperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    // Note: BasisProhibitedForOperation is deliberately EXCLUDED from V (only OperationIsProhibited
+    // and OperationHasPurposeCreep unconditionally impede the entire operation across all bases).
+    rule DeriveCoreViolationFromOpProhibited using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        derive positive CoreOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCoreViolationFromPurposeCreep using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        derive positive CoreOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCoreViolationFromProcessorGovernance using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive CoreOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveCoreEpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive CoreOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCoreEpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive CoreOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCoreEpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive CoreOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCoreEpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive CoreOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCoreEpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive CoreOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCoreEpistemicBasisConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+        derive positive CoreOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCoreEpistemicMissingNonConsentOutcome using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when OperationCandidateBasis(operation: ?op, basis: ?b)
+        naf OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf BasisHasAnyAdmittedOutcome(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        derive positive CoreOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveCoreEpistemicMissingEvalTimeClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf OperationEvalTimeClosed(operation: ?op)
+        derive positive CoreOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 4. Exhaustive & mutually exclusive Boolean tripartition:
+    //    Admissible (A) | SubstantivelyImpeded (~A & (V | ~E)) | EpistemicallyIndeterminate (~A & ~V & E)
+    rule DeriveCoreImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when CoreOperationHasUnconditionalViolation(operation: ?op)
+        naf CoreOperationDiagnosedAdmissible(operation: ?op)
+        derive positive CoreOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveCoreImpededViaClosedNoBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        naf CoreOperationDiagnosedAdmissible(operation: ?op)
+        naf CoreOperationHasEpistemicPendency(operation: ?op)
+        derive positive CoreOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveCoreIndeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when DeclaredProcessingOperation(operation: ?op)
+        when CoreOperationHasEpistemicPendency(operation: ?op)
+        naf CoreOperationDiagnosedAdmissible(operation: ?op)
+        naf CoreOperationHasUnconditionalViolation(operation: ?op)
+        derive positive CoreOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    // Reusable Amendment 51 parameterized diagnostic gates
+    infer CheckCoreOperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CoreOperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckCoreOperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CoreOperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckCoreOperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CoreOperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckBasisCandidateDeficiency($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal BasisCandidateDeficiency(operation: $op, basis: $basis, deficiency: ?deficiency)
+    }
+
+    export {
+        PrivacyDiagnosticsContext,
+        BasisDeficiencyKind,
+        DeficiencyKindConsentRevoked,
+        DeficiencyKindSubstantivelyRefuted,
+        DeficiencyKindEpistemicConflict,
+        DeficiencyKindAssessmentMissing,
+        DeficiencyKindAssessmentExpired,
+        DeficiencyKindAssessmentReused,
+        DeficiencyKindBasisProhibited,
+        DeficiencyKindInvalidatedOrInapplicable,
+        DeficiencyKindUncoveredScope,
+        DeclaredProcessingOperation,
+        OperationCandidateBasis,
+        OperationHasConsentCandidateBasis,
+        OperationEvalTimeClosed,
+        OperationProcessesSuspendedOrPendingDatum,
+        BasisHasAnyAdmittedOutcome,
+        BasisCandidateDeficiency,
+        CoreOperationDiagnosedAdmissible,
+        CoreOperationHasUnconditionalViolation,
+        CoreOperationHasEpistemicPendency,
+        CoreOperationSubstantivelyImpeded,
+        CoreOperationEpistemicallyIndeterminate,
+        DeclareOpFromRole,
+        DeclareOpFromDatum,
+        DeclareOpFromPurpose,
+        DeclareOpFromBasis,
+        DeclareOpFromSubject,
+        CollectCandidateFromClaim,
+        CollectCandidateFromSubjectConsent,
+        CollectCandidateFromRepConsent,
+        CollectCandidateFromAttachedAssessment,
+        MarkConsentCandidateBasis,
+        MarkOperationEvalTimeClosed,
+        MarkOpPendingDatumReidentification,
+        MarkOpSuspendedDatumAnon,
+        MarkBasisHasAdmittedOutcomeFav,
+        MarkBasisHasAdmittedOutcomeUnfav,
+        DiagBasisRevokedConsent,
+        DiagBasisSubstantivelyRefuted,
+        DiagBasisEpistemicConflict,
+        DiagBasisAssessmentMissing,
+        DiagBasisAssessmentExpired,
+        DiagBasisAssessmentReused,
+        DiagBasisProhibited,
+        DiagBasisInvalidated,
+        DiagBasisInapplicable,
+        DiagBasisUncoveredConsentSubject,
+        DiagBasisUncoveredConsentPurpose,
+        DeriveCoreDiagnosedAdmissible,
+        DeriveCoreViolationFromOpProhibited,
+        DeriveCoreViolationFromPurposeCreep,
+        DeriveCoreViolationFromProcessorGovernance,
+        DeriveCoreEpistemicMissingClosures,
+        DeriveCoreEpistemicMissingDatumClosure,
+        DeriveCoreEpistemicLacksAttribution,
+        DeriveCoreEpistemicAmbiguousEvalTime,
+        DeriveCoreEpistemicPendingDatum,
+        DeriveCoreEpistemicBasisConflict,
+        DeriveCoreEpistemicMissingNonConsentOutcome,
+        DeriveCoreEpistemicMissingEvalTimeClosure,
+        DeriveCoreImpededViaViolation,
+        DeriveCoreImpededViaClosedNoBasis,
+        DeriveCoreIndeterminate,
+        CheckCoreOperationAdmissibleDiag,
+        CheckCoreOperationSubstantivelyImpeded,
+        CheckCoreOperationEpistemicallyIndeterminate,
+        CheckBasisCandidateDeficiency
+    }
+}

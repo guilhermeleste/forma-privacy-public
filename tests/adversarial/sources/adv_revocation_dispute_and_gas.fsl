@@ -1,0 +1,571 @@
+/// Adversarial Test 3 — Orthogonal separation of normative basis, epistemic dispute,
+/// revocation with non-consent survival, prohibition overrides, and OUT_OF_GAS.
+module forma::privacy::adversarial::adv_revocation_dispute_and_gas {
+    import std::world::party
+    import std::world::normative
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+
+    assert claim ctrl_kind : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim adv_rev_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $compliance_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim adv_rev_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $compliance_board,
+        scope: $ScopeWorldClosure
+    ) { by : $registry }
+
+    assert claim adv_rev_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $compliance_board,
+        governed_party: $org_ctrl
+    ) { by : $registry }
+
+    assert claim adv_rev_t0_t1 : std::world::time::Before(earlier: $t0, later: $t1) { by : $clock_audit }
+    assert claim adv_rev_t0_eval : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock_audit }
+    assert claim adv_rev_t1_eval : std::world::time::Before(earlier: $t1, later: $t_eval) { by : $clock_audit }
+
+    // 1. Revoked consent only -> DENIED
+    assert claim r1_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_revoked_only
+    ) { by : $registry }
+    assert claim r1_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $subj_clara,
+        operation: $op_revoked_only
+    ) { by : $registry }
+    assert claim r1_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_revoked_only,
+        universe: $UniverseOperationSubjects,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r1_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_revoked_only,
+        universe: $UniverseOperationData,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r1_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_revoked_only,
+        universe: $UniverseOperationPurposes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_purp
+    ) { by : $compliance_board }
+    assert claim r1_clos_eval : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_revoked_only,
+        universe: $UniverseOperationEvalTimes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_eval
+    ) { by : $compliance_board }
+    assert claim r1_eval : forma::privacy::core::processing::OperationEvaluationTime(
+        operation: $op_revoked_only,
+        evaluated_at: $t_eval
+    ) { by : $clock_audit }
+    assert claim r1_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_revoked_only,
+        purpose: $purp_promo
+    ) { by : $registry }
+    assert claim r1_grant : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $cons_1,
+        subject: $subj_clara,
+        basis: $basis_cons_1,
+        purpose: $purp_promo,
+        granted_at: $t0
+    ) { by : $consent_log }
+    assert claim r1_scope : forma::privacy::core::basis::ConsentScopedToOperation(
+        consent: $cons_1,
+        operation: $op_revoked_only
+    ) { by : $consent_log }
+    assert claim r1_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_cons_1,
+        kind: $LgpdArt7Consent
+    ) { by : $consent_log }
+    assert claim r1_rev : forma::privacy::core::basis::ConsentRevoked(
+        consent: $cons_1,
+        subject: $subj_clara,
+        revoked_at: $t1
+    ) { by : $consent_log }
+
+    // 2. Revoked consent PLUS active admitted Art. 7 II legal obligation -> GRANTED
+    assert claim r2_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_revoked_plus_legal
+    ) { by : $registry }
+    assert claim r2_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $subj_clara,
+        operation: $op_revoked_plus_legal
+    ) { by : $registry }
+    assert claim r2_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_revoked_plus_legal,
+        universe: $UniverseOperationSubjects,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r2_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_revoked_plus_legal,
+        universe: $UniverseOperationData,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r2_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_revoked_plus_legal,
+        universe: $UniverseOperationPurposes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_purp
+    ) { by : $compliance_board }
+    assert claim r2_clos_eval : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_revoked_plus_legal,
+        universe: $UniverseOperationEvalTimes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_eval
+    ) { by : $compliance_board }
+    assert claim r2_eval : forma::privacy::core::processing::OperationEvaluationTime(
+        operation: $op_revoked_plus_legal,
+        evaluated_at: $t_eval
+    ) { by : $clock_audit }
+    assert claim r2_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_revoked_plus_legal,
+        purpose: $purp_tax_invoice
+    ) { by : $registry }
+    assert claim r2_grant : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $cons_2,
+        subject: $subj_clara,
+        basis: $basis_cons_2,
+        purpose: $purp_tax_invoice,
+        granted_at: $t0
+    ) { by : $consent_log }
+    assert claim r2_scope : forma::privacy::core::basis::ConsentScopedToOperation(
+        consent: $cons_2,
+        operation: $op_revoked_plus_legal
+    ) { by : $consent_log }
+    assert claim r2_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_cons_2,
+        kind: $LgpdArt7Consent
+    ) { by : $consent_log }
+    assert claim r2_rev : forma::privacy::core::basis::ConsentRevoked(
+        consent: $cons_2,
+        subject: $subj_clara,
+        revoked_at: $t1
+    ) { by : $consent_log }
+    assert claim r2_alt : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_revoked_plus_legal,
+        basis: $basis_legal_2,
+        permission: $perm_legal_2
+    ) { by : $compliance }
+    assert claim r2_alt_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_legal_2,
+        kind: $LgpdArt7LegalObligation
+    ) { by : $compliance }
+    assert claim r2_alt_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_legal_2,
+        operation: $op_revoked_plus_legal,
+        assessment: $ass_legal_2
+    ) { by : $compliance_board }
+    assert claim r2_alt_by : std::world::observation::AssessedBy(
+        assessment: $ass_legal_2,
+        assessor: $compliance_board
+    ) { by : $compliance_board }
+    assert claim r2_alt_val : std::world::observation::AssessmentValue(
+        assessment: $ass_legal_2,
+        assessment_value: $AssessmentFavorable
+    ) { by : $compliance_board }
+
+    // 3. Active admitted Art. 7 II WITH epistemic dispute -> DENIED
+    assert claim r3_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_disputed_art7
+    ) { by : $registry }
+    assert claim r3_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_disputed_art7,
+        purpose: $purp_tax_invoice
+    ) { by : $registry }
+    assert claim r3_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_disputed_art7,
+        universe: $UniverseOperationData,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r3_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_disputed_art7,
+        universe: $UniverseOperationSubjects,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r3_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_disputed_art7,
+        universe: $UniverseOperationPurposes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_purp
+    ) { by : $compliance_board }
+    assert claim r3_alt : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_disputed_art7,
+        basis: $basis_legal_3,
+        permission: $perm_legal_3
+    ) { by : $compliance }
+    assert claim r3_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_legal_3,
+        kind: $LgpdArt7LegalObligation
+    ) { by : $compliance }
+    assert claim r3_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_legal_3,
+        operation: $op_disputed_art7,
+        assessment: $ass_legal_3
+    ) { by : $compliance_board }
+    assert claim r3_by : std::world::observation::AssessedBy(
+        assessment: $ass_legal_3,
+        assessor: $compliance_board
+    ) { by : $compliance_board }
+    assert claim r3_val : std::world::observation::AssessmentValue(
+        assessment: $ass_legal_3,
+        assessment_value: $AssessmentFavorable
+    ) { by : $compliance_board }
+    assert claim r3_disp : forma::privacy::core::basis::BasisDisputedClaim(
+        basis: $basis_legal_3,
+        operation: $op_disputed_art7
+    ) { by : $dpo_review }
+
+    // 3b. Dual-basis operation: disputed secondary basis ($b_disp_sec) + clean Art. 7 II ($b_clean_alt) -> GRANTED
+    assert claim r3b_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_disputed_with_clean_alt
+    ) { by : $registry }
+    assert claim r3b_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_disputed_with_clean_alt,
+        purpose: $purp_tax_invoice
+    ) { by : $registry }
+    assert claim r3b_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_disputed_with_clean_alt,
+        universe: $UniverseOperationData,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r3b_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_disputed_with_clean_alt,
+        universe: $UniverseOperationSubjects,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r3b_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_disputed_with_clean_alt,
+        universe: $UniverseOperationPurposes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_purp
+    ) { by : $compliance_board }
+    assert claim r3b_b1 : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_disputed_with_clean_alt,
+        basis: $b_disp_sec,
+        permission: $pm_disp_sec
+    ) { by : $compliance }
+    assert claim r3b_k1 : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_disp_sec,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim r3b_disp1 : forma::privacy::core::basis::BasisDisputedClaim(
+        basis: $b_disp_sec,
+        operation: $op_disputed_with_clean_alt
+    ) { by : $dpo_review }
+    assert claim r3b_b2 : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_disputed_with_clean_alt,
+        basis: $b_clean_alt,
+        permission: $pm_clean_alt
+    ) { by : $compliance }
+    assert claim r3b_k2 : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_clean_alt,
+        kind: $LgpdArt7LegalObligation
+    ) { by : $compliance }
+    assert claim r3b_sup2 : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_clean_alt,
+        operation: $op_disputed_with_clean_alt,
+        assessment: $ass_clean_alt
+    ) { by : $compliance_board }
+    assert claim r3b_by2 : std::world::observation::AssessedBy(
+        assessment: $ass_clean_alt,
+        assessor: $compliance_board
+    ) { by : $compliance_board }
+    assert claim r3b_val2 : std::world::observation::AssessmentValue(
+        assessment: $ass_clean_alt,
+        assessment_value: $AssessmentFavorable
+    ) { by : $compliance_board }
+
+    // 3c. Uncontested unfavorable LIA -> BasisSubstantivelyRefutedForOperation (and NOT BasisEpistemicConflictForOperation)
+    assert claim r3c_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_refuted_lia
+    ) { by : $registry }
+    assert claim r3c_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_refuted_lia,
+        purpose: $purp_tax_invoice
+    ) { by : $registry }
+    assert claim r3c_cd : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_refuted_lia,
+        universe: $UniverseOperationData,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r3c_cs : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_refuted_lia,
+        universe: $UniverseOperationSubjects,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r3c_cp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_refuted_lia,
+        universe: $UniverseOperationPurposes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_purp
+    ) { by : $compliance_board }
+    assert claim r3c_b : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_refuted_lia,
+        basis: $b_refuted_lia,
+        permission: $pm_refuted_lia
+    ) { by : $compliance }
+    assert claim r3c_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $b_refuted_lia,
+        kind: $LgpdArt7LegitimateInterest
+    ) { by : $compliance }
+    assert claim r3c_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $b_refuted_lia,
+        operation: $op_refuted_lia,
+        assessment: $ass_refuted_lia
+    ) { by : $compliance_board }
+    assert claim r3c_by : std::world::observation::AssessedBy(
+        assessment: $ass_refuted_lia,
+        assessor: $compliance_board
+    ) { by : $compliance_board }
+    assert claim r3c_val : std::world::observation::AssessmentValue(
+        assessment: $ass_refuted_lia,
+        assessment_value: $AssessmentUnfavorable
+    ) { by : $compliance_board }
+
+    // 4. Active admitted Art. 7 II WITH prohibition -> DENIED
+    assert claim r4_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_prohibited_art7
+    ) { by : $registry }
+    assert claim r4_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_prohibited_art7,
+        purpose: $purp_tax_invoice
+    ) { by : $registry }
+    assert claim r4_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_prohibited_art7,
+        universe: $UniverseOperationData,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r4_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_prohibited_art7,
+        universe: $UniverseOperationSubjects,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim r4_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_prohibited_art7,
+        universe: $UniverseOperationPurposes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_purp
+    ) { by : $compliance_board }
+    assert claim r4_alt : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_prohibited_art7,
+        basis: $basis_legal_4,
+        permission: $perm_legal_4
+    ) { by : $compliance }
+    assert claim r4_k : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_legal_4,
+        kind: $LgpdArt7LegalObligation
+    ) { by : $compliance }
+    assert claim r4_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_legal_4,
+        operation: $op_prohibited_art7,
+        assessment: $ass_legal_4
+    ) { by : $compliance_board }
+    assert claim r4_by : std::world::observation::AssessedBy(
+        assessment: $ass_legal_4,
+        assessor: $compliance_board
+    ) { by : $compliance_board }
+    assert claim r4_val : std::world::observation::AssessmentValue(
+        assessment: $ass_legal_4,
+        assessment_value: $AssessmentFavorable
+    ) { by : $compliance_board }
+    assert claim r4_proh : forma::privacy::core::basis::BasisProhibitedForOperation(
+        basis: $basis_legal_4,
+        operation: $op_prohibited_art7
+    ) { by : $authority_order }
+
+    // Irrelevant noise facts: unrelated active consent for op_noise_consent
+    assert claim n_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_ctrl,
+        privacy_role: $role_controller,
+        operation: $op_noise_consent
+    ) { by : $registry }
+    assert claim n_subj : forma::privacy::core::roles::DataSubjectOfOperation(
+        subject: $subj_clara,
+        operation: $op_noise_consent
+    ) { by : $registry }
+    assert claim n_clos_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_noise_consent,
+        universe: $UniverseOperationSubjects,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim n_clos_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_noise_consent,
+        universe: $UniverseOperationData,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_audit
+    ) { by : $compliance_board }
+    assert claim n_clos_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_noise_consent,
+        universe: $UniverseOperationPurposes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_purp
+    ) { by : $compliance_board }
+    assert claim n_clos_eval : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_noise_consent,
+        universe: $UniverseOperationEvalTimes,
+        authority: $compliance_board,
+        closure_basis: $closure_rev_eval
+    ) { by : $compliance_board }
+    assert claim n_eval : forma::privacy::core::processing::OperationEvaluationTime(
+        operation: $op_noise_consent,
+        evaluated_at: $t_eval
+    ) { by : $clock_audit }
+    assert claim n_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_noise_consent,
+        purpose: $purp_newsletter
+    ) { by : $registry }
+    assert claim n_grant : forma::privacy::core::basis::ConsentGrantedBySubject(
+        consent: $cons_noise,
+        subject: $subj_clara,
+        basis: $basis_cons_noise,
+        purpose: $purp_newsletter,
+        granted_at: $t0
+    ) { by : $consent_log }
+    assert claim n_scope : forma::privacy::core::basis::ConsentScopedToOperation(
+        consent: $cons_noise,
+        operation: $op_noise_consent
+    ) { by : $consent_log }
+    assert claim n_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_cons_noise,
+        kind: $LgpdArt7Consent
+    ) { by : $consent_log }
+
+    // Goals
+    infer RevokedOnlyLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_revoked_only",
+            controller: "org_ctrl",
+            basis: ?b
+        )
+    }
+    infer RevokedOnlyAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_revoked_only",
+            controller: "org_ctrl",
+            basis: ?b
+        )
+    }
+
+    infer RevokedAltLawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_revoked_plus_legal",
+            controller: "org_ctrl",
+            basis: ?b
+        )
+    }
+    infer RevokedAltAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_revoked_plus_legal",
+            controller: "org_ctrl",
+            basis: ?b
+        )
+    }
+
+    infer DisputedArt7Flag() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::basis_evaluation::BasisEpistemicDisputeForOperation(operation: "op_disputed_art7", basis: ?b)
+    }
+    infer DisputedArt7Admissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_disputed_art7",
+            controller: "org_ctrl",
+            basis: ?b
+        )
+    }
+    infer DisputedWithCleanAltAdmissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_disputed_with_clean_alt",
+            controller: "org_ctrl",
+            basis: ?b
+        )
+    }
+    infer RefutedLiaSubstantive() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::basis_evaluation::BasisSubstantivelyRefutedForOperation(
+            operation: "op_refuted_lia",
+            basis: ?b
+        )
+    }
+    infer RefutedLiaConflict() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::basis_evaluation::BasisEpistemicConflictForOperation(
+            operation: "op_refuted_lia",
+            basis: ?b
+        )
+    }
+    infer DisputedArt7Conflict() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::rules::basis_evaluation::BasisEpistemicConflictForOperation(
+            operation: "op_disputed_art7",
+            basis: ?b
+        )
+    }
+
+    infer ProhibitedArt7Lawful() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdLawfulBasisEstablished(
+            operation: "op_prohibited_art7",
+            controller: "org_ctrl",
+            basis: ?b
+        )
+    }
+    infer ProhibitedArt7Admissible() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible(
+            operation: "op_prohibited_art7",
+            controller: "org_ctrl",
+            basis: ?b
+        )
+    }
+    authorize AuthorizeRevokedOnly($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeRevokedWithLegalObl($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeDisputedArt7($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+
+    authorize AuthorizeProhibitedArt7($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissiblePolicy {
+        authority : forma::privacy::br::lgpd::legal_bases::LgpdLegalBasisContext
+        lgpd_operation_admissible : forma::privacy::br::lgpd::legal_bases::CheckLgpdOperationAdmissible(op: $op)
+    }
+}

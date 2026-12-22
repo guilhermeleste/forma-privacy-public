@@ -1,0 +1,227 @@
+/// Amendment 51 (§1–§8) acceptance & closure witness (`CL-05 RESOLVED`, closing `L0-01`–`L0-03`):
+/// verifies typed parameterized `infer` + `authorize` binding (`G01`), N-ary tuple-atomic
+/// matching (`G02`), typed semantic identity & subtype closure (`G03`: Designator != Reference !=
+/// String and `specializes` without `subtype` rejected), contextual continuity & conflict
+/// rejection (`G04`), `premise_origin : $consequence_only` forgery rejection & statute
+/// withholding (`G06`), species vs. act failure-closed binding (`G07`), and `OUT_OF_GAS ->
+/// UNRESOLVED` continuity (`G08`) against exported `forma.privacy` v0.3.0 modules.
+module forma::privacy::adversarial::adv_amendment51_evidence_binding {
+    import std::world::party
+    import std::world::observation
+    import std::world::time
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::lgpd::legal_bases {
+        LgpdLegalBasisContext,
+        LgpdOperationAdmissible,
+        LgpdOperationAdmissiblePolicy,
+        CheckLgpdOperationAdmissible as AliasedLgpdCheck
+    }
+    import forma::privacy::br::anpd::enunciado_01_2023
+
+    // Consumer subtype & identity separation declarations (G03 / L0-01).
+    type SpecialPrivacyOp
+    subtype SpecialPrivacyOp <: forma::privacy::core::foundation::ProcessingOperation
+
+    // Deliberately omits `subtype` to prove `specializes` alone never satisfies `type_compatible`.
+    type UnadmittedSpecializesOp specializes forma::privacy::core::foundation::ProcessingOperation
+
+    content SpecialOpRef : SpecialPrivacyOp
+
+    // Consumer normative context frames (G04).
+    type NormativeFrame
+    content LgpdFrame : NormativeFrame
+    content GdprFrame : NormativeFrame
+
+    // Contextual audit relation for testing strict SP-FINAL-02 frame isolation.
+    relation ContextualOperationCleared {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation ContextualOperationClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    theory ContextualFrameTheory { }
+
+    rule DeriveContextualCleared using ContextualFrameTheory {
+        when ContextualOperationClaimed(operation: ?op)
+        derive positive ContextualOperationCleared(operation: ?op)
+    }
+
+    infer CheckLgpdInFixedFrame($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        under : LgpdFrame
+        goal LgpdOperationAdmissible(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    infer CheckContextualFrame($op: forma::privacy::core::foundation::ProcessingOperation, $frame: NormativeFrame) using ContextualFrameTheory {
+        under : $frame
+        goal ContextualOperationCleared(operation: $op)
+    }
+
+    policy ContextualFramePolicy using LgpdLegalBasisContext {
+        clause allow {
+            where $frame_cleared
+        }
+    }
+
+    authorize AuthorizeSpecialOp($sop: SpecialPrivacyOp) using LgpdOperationAdmissiblePolicy {
+        authority : LgpdLegalBasisContext
+        lgpd_operation_admissible : AliasedLgpdCheck(op: $sop)
+    }
+
+    authorize AuthorizeUnadmittedSpecializes($u: UnadmittedSpecializesOp) using LgpdOperationAdmissiblePolicy {
+        authority : LgpdLegalBasisContext
+        lgpd_operation_admissible : AliasedLgpdCheck(op: $u)
+    }
+
+    authorize AuthorizeContextConflict($op: forma::privacy::core::foundation::ProcessingOperation) using LgpdOperationAdmissiblePolicy {
+        authority : LgpdLegalBasisContext
+        under : GdprFrame
+        lgpd_operation_admissible : CheckLgpdInFixedFrame(op: $op)
+    }
+
+    authorize AuthorizeInFrame($op: forma::privacy::core::foundation::ProcessingOperation, $frame: NormativeFrame) using ContextualFramePolicy {
+        authority : LgpdLegalBasisContext
+        under : $frame
+        frame_cleared : CheckContextualFrame(op: $op, frame: $frame)
+    }
+
+    // Shared static governance bootstrap (zero claims for dynamic $dyn_op_* / SpecialOpRef targets).
+    assert claim a51_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim a51_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $a51_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim a51_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $a51_board,
+        scope: $ScopeWorldClosure
+    ) { by : $registry }
+
+    assert claim a51_auth_minor : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $a51_board,
+        scope: $ScopeMinorBestInterest
+    ) { by : $registry }
+
+    assert claim a51_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $a51_board,
+        governed_party: $ctrl_a51
+    ) { by : $registry }
+
+    assert claim a51_end_ground : forma::privacy::rules::lifecycle_governance::ErasureGroundIsEndOfProcessing(
+        ground: $g_end
+    ) { by : $registry }
+
+    // -------------------------------------------------------------------------
+    // G02 (L0-03): N-ary tuple-atomic correlation worlds (no cross-pair talk)
+    // -------------------------------------------------------------------------
+
+    // Pair A: ($op_pair_a, $basis_pair_a) and Pair B: ($op_pair_b, $basis_pair_b)
+    assert claim pair_a_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_pa, subject: $s_pa) { by : $registry }
+    assert claim pair_a_purp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_pa, purpose: $p_pa) { by : $registry }
+    assert claim pair_a_dcl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_pa, universe: $UniverseDatumSubjects, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim pair_a_role : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a51, privacy_role: $role_controller, operation: $op_pair_a) { by : $registry }
+    assert claim pair_a_opd : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_pair_a, datum: $d_pa) { by : $registry }
+    assert claim pair_a_opp : forma::privacy::core::processing::OperationHasPurpose(operation: $op_pair_a, purpose: $p_pa) { by : $registry }
+    assert claim pair_a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_pair_a, universe: $UniverseOperationData, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim pair_a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_pair_a, universe: $UniverseOperationSubjects, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim pair_a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_pair_a, universe: $UniverseOperationPurposes, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim pair_a_bas : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_pair_a, basis: $basis_pair_a, permission: $pm_pa) { by : $registry }
+    assert claim pair_a_knd : forma::privacy::core::basis::BasisHasKind(basis: $basis_pair_a, kind: $LgpdArt7LegalObligation) { by : $registry }
+    assert claim pair_a_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $basis_pair_a, operation: $op_pair_a, assessment: $ass_pa) { by : $a51_board }
+    assert claim pair_a_by : std::world::observation::AssessedBy(assessment: $ass_pa, assessor: $a51_board) { by : $a51_board }
+    assert claim pair_a_val : std::world::observation::AssessmentValue(assessment: $ass_pa, assessment_value: $AssessmentFavorable) { by : $a51_board }
+
+    assert claim pair_b_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_pb, subject: $s_pb) { by : $registry }
+    assert claim pair_b_purp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_pb, purpose: $p_pb) { by : $registry }
+    assert claim pair_b_dcl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_pb, universe: $UniverseDatumSubjects, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim pair_b_role : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a51, privacy_role: $role_controller, operation: $op_pair_b) { by : $registry }
+    assert claim pair_b_opd : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_pair_b, datum: $d_pb) { by : $registry }
+    assert claim pair_b_opp : forma::privacy::core::processing::OperationHasPurpose(operation: $op_pair_b, purpose: $p_pb) { by : $registry }
+    assert claim pair_b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_pair_b, universe: $UniverseOperationData, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim pair_b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_pair_b, universe: $UniverseOperationSubjects, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim pair_b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_pair_b, universe: $UniverseOperationPurposes, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim pair_b_bas : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_pair_b, basis: $basis_pair_b, permission: $pm_pb) { by : $registry }
+    assert claim pair_b_knd : forma::privacy::core::basis::BasisHasKind(basis: $basis_pair_b, kind: $LgpdArt7LegalObligation) { by : $registry }
+    assert claim pair_b_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $basis_pair_b, operation: $op_pair_b, assessment: $ass_pb) { by : $a51_board }
+    assert claim pair_b_by : std::world::observation::AssessedBy(assessment: $ass_pb, assessor: $a51_board) { by : $a51_board }
+    assert claim pair_b_val : std::world::observation::AssessmentValue(assessment: $ass_pb, assessment_value: $AssessmentFavorable) { by : $a51_board }
+
+    // Binary erasure N-ary pairs: ($req_e1, $datum_e1) and ($req_e2, $datum_e2)
+    assert claim d1_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $datum_e1, governed_party: $ctrl_a51) { by : $registry }
+    assert claim er1_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $req_e1, governed_party: $ctrl_a51) { by : $registry }
+    assert claim er1_req : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_e1, datum: $datum_e1) { by : $s_pa }
+    assert claim er1_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_e1, ground: $g_end) { by : $s_pa }
+    assert claim er1_cl_d : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_e1, universe: $UniverseErasureRequestData, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim er1_cl_o : forma::privacy::core::foundation::WorldClosureAttestation(target: $datum_e1, universe: $UniverseDatumOperations, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim er1_cl_r : forma::privacy::core::foundation::WorldClosureAttestation(target: $datum_e1, universe: $UniverseRetentionExceptions, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim er1_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_e1, evaluated_at: $t_er_eval) { by : $registry }
+    assert claim er1_sub : forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: $req_e1, datum: $datum_e1, assessment: $ass_er1) { by : $a51_board }
+    assert claim er1_by : std::world::observation::AssessedBy(assessment: $ass_er1, assessor: $a51_board) { by : $a51_board }
+    assert claim er1_val : std::world::observation::AssessmentValue(assessment: $ass_er1, assessment_value: $AssessmentFavorable) { by : $a51_board }
+
+    assert claim d2_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $datum_e2, governed_party: $ctrl_a51) { by : $registry }
+    assert claim er2_gov : forma::privacy::core::foundation::TargetGovernedByParty(target: $req_e2, governed_party: $ctrl_a51) { by : $registry }
+    assert claim er2_req : forma::privacy::core::lifecycle::ErasureRequestedForDatum(request: $req_e2, datum: $datum_e2) { by : $s_pb }
+    assert claim er2_gr : forma::privacy::core::lifecycle::ErasureRequestHasGround(request: $req_e2, ground: $g_end) { by : $s_pb }
+    assert claim er2_cl_d : forma::privacy::core::foundation::WorldClosureAttestation(target: $req_e2, universe: $UniverseErasureRequestData, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim er2_cl_o : forma::privacy::core::foundation::WorldClosureAttestation(target: $datum_e2, universe: $UniverseDatumOperations, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim er2_cl_r : forma::privacy::core::foundation::WorldClosureAttestation(target: $datum_e2, universe: $UniverseRetentionExceptions, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim er2_ev : forma::privacy::core::lifecycle::ErasureRequestEvaluatedAt(request: $req_e2, evaluated_at: $t_er_eval) { by : $registry }
+    assert claim er2_sub : forma::privacy::core::lifecycle::ErasureGroundSubstantiatedByAssessment(request: $req_e2, datum: $datum_e2, assessment: $ass_er2) { by : $a51_board }
+    assert claim er2_by : std::world::observation::AssessedBy(assessment: $ass_er2, assessor: $a51_board) { by : $a51_board }
+    assert claim er2_val : std::world::observation::AssessmentValue(assessment: $ass_er2, assessment_value: $AssessmentFavorable) { by : $a51_board }
+
+    // Binary minor N-ary pairs: ($op_m1, $minor_1) and ($op_m2, $minor_2)
+    assert claim m1_ado : forma::privacy::br::lgpd::minors_rights_transfers::AdolescentDataSubject(subject: $minor_1) { by : $registry }
+    assert claim m1_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_m1, subject: $minor_1) { by : $registry }
+    assert claim m1_purp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_m1, purpose: $p_m1) { by : $registry }
+    assert claim m1_dcl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_m1, universe: $UniverseDatumSubjects, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim m1_role : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a51, privacy_role: $role_controller, operation: $op_m1) { by : $registry }
+    assert claim m1_opd : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_m1, datum: $d_m1) { by : $registry }
+    assert claim m1_opp : forma::privacy::core::processing::OperationHasPurpose(operation: $op_m1, purpose: $p_m1) { by : $registry }
+    assert claim m1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_m1, universe: $UniverseOperationData, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim m1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_m1, universe: $UniverseOperationSubjects, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim m1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_m1, universe: $UniverseOperationPurposes, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim m1_bas : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_m1, basis: $b_m1, permission: $pm_m1) { by : $registry }
+    assert claim m1_knd : forma::privacy::core::basis::BasisHasKind(basis: $b_m1, kind: $LgpdArt7LegalObligation) { by : $registry }
+    assert claim m1_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_m1, operation: $op_m1, assessment: $ass_bm1) { by : $a51_board }
+    assert claim m1_bby : std::world::observation::AssessedBy(assessment: $ass_bm1, assessor: $a51_board) { by : $a51_board }
+    assert claim m1_bval : std::world::observation::AssessmentValue(assessment: $ass_bm1, assessment_value: $AssessmentFavorable) { by : $a51_board }
+    assert claim m1_bi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $op_m1, subject: $minor_1, assessment: $ass_mim1) { by : $a51_board }
+    assert claim m1_mby : std::world::observation::AssessedBy(assessment: $ass_mim1, assessor: $a51_board) { by : $a51_board }
+    assert claim m1_mval : std::world::observation::AssessmentValue(assessment: $ass_mim1, assessment_value: $AssessmentFavorable) { by : $a51_board }
+
+    assert claim m2_ado : forma::privacy::br::lgpd::minors_rights_transfers::AdolescentDataSubject(subject: $minor_2) { by : $registry }
+    assert claim m2_sub : forma::privacy::core::data::RelatesToDataSubject(datum: $d_m2, subject: $minor_2) { by : $registry }
+    assert claim m2_purp : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_m2, purpose: $p_m2) { by : $registry }
+    assert claim m2_dcl : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_m2, universe: $UniverseDatumSubjects, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim m2_role : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $ctrl_a51, privacy_role: $role_controller, operation: $op_m2) { by : $registry }
+    assert claim m2_opd : forma::privacy::core::processing::OperationProcessesDatum(operation: $op_m2, datum: $d_m2) { by : $registry }
+    assert claim m2_opp : forma::privacy::core::processing::OperationHasPurpose(operation: $op_m2, purpose: $p_m2) { by : $registry }
+    assert claim m2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_m2, universe: $UniverseOperationData, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim m2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_m2, universe: $UniverseOperationSubjects, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim m2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $op_m2, universe: $UniverseOperationPurposes, authority: $a51_board, closure_basis: $cb) { by : $a51_board }
+    assert claim m2_bas : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $op_m2, basis: $b_m2, permission: $pm_m2) { by : $registry }
+    assert claim m2_knd : forma::privacy::core::basis::BasisHasKind(basis: $b_m2, kind: $LgpdArt7LegalObligation) { by : $registry }
+    assert claim m2_sup : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_m2, operation: $op_m2, assessment: $ass_bm2) { by : $a51_board }
+    assert claim m2_bby : std::world::observation::AssessedBy(assessment: $ass_bm2, assessor: $a51_board) { by : $a51_board }
+    assert claim m2_bval : std::world::observation::AssessmentValue(assessment: $ass_bm2, assessment_value: $AssessmentFavorable) { by : $a51_board }
+    assert claim m2_bi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $op_m2, subject: $minor_2, assessment: $ass_mim2) { by : $a51_board }
+    assert claim m2_mby : std::world::observation::AssessedBy(assessment: $ass_mim2, assessor: $a51_board) { by : $a51_board }
+    assert claim m2_mval : std::world::observation::AssessmentValue(assessment: $ass_mim2, assessment_value: $AssessmentFavorable) { by : $a51_board }
+}

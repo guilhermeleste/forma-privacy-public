@@ -1,0 +1,559 @@
+/// FormaPrivacy UK GDPR / DUAA 2025 situated portfolio diagnostics:
+/// extends core diagnostics with Art. 6 eligibility, DUAA Art. 6(1)(ea) RLI vs Art. 6(1)(f) LIA,
+/// Art. 8 / DPA 2018 s. 9 child parental-consent (< 13), Art. 9 exception tracking,
+/// DUAA Arts. 22A-22D ADM safeguard/RLI/special-category tracking, and processor governance
+/// parity into a strictly mutually exclusive & exhaustive Boolean tripartition over DeclaredProcessingOperation:
+///   - UkGdprOperationDiagnosedAdmissible (A)
+///   - UkGdprOperationSubstantivelyImpeded (~A & (V | ~E))
+///   - UkGdprOperationEpistemicallyIndeterminate (~A & ~V & E)
+module forma::privacy::uk::gdpr::diagnostics {
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::uk::gdpr::sources
+    import forma::privacy::uk::gdpr::legal_bases
+
+    content UkGdprDiagnosticsContext
+
+    rule DeclareOpFromUkDuaaAdm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaSignificantAdmOperation(operation: ?op)
+        derive positive forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+    }
+
+    // Helper relations
+    relation UkGdprBasisIneligibleForArt6 {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprArt9HasFavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::uk::gdpr::sources::UkGdprSpecialCategoryExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprArt9HasUnfavorableOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::uk::gdpr::sources::UkGdprSpecialCategoryExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprArt9HasInconclusiveOutcome {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::uk::gdpr::sources::UkGdprSpecialCategoryExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprArt9HasReusedClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::uk::gdpr::sources::UkGdprSpecialCategoryExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprArt9HasPendingOrConflictingClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprLiaHasReusedOrExpiredClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprLiaHasPendingOrConflictingClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation UkDuaaAdmHasReusedOrExpiredClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation UkDuaaAdmHasPendingOrConflictingClaim {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // Derived verdict relations ($consequence_only)
+    relation UkGdprBasisCandidateDeficiency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        role deficiency: forma::privacy::diagnostics::admissibility::BasisDeficiencyKind
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprOperationDiagnosedAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprOperationHasUnconditionalViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprOperationHasEpistemicPendency {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprOperationSubstantivelyImpeded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation UkGdprOperationEpistemicallyIndeterminate {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 1. Art. 6 eligibility check
+    rule DetectUkGdprIneligibleBasisKind using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::core::basis::BasisHasKind(basis: ?b, kind: ?k)
+        naf forma::privacy::uk::gdpr::sources::UkGdprArt6AllowedKind(kind: ?k)
+        derive positive UkGdprBasisIneligibleForArt6(operation: ?op, basis: ?b)
+    }
+
+    // 2. Art. 9 exception outcome tracking
+    rule MarkUkGdprArt9Favorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive UkGdprArt9HasFavorableOutcome(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkUkGdprArt9Unfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive UkGdprArt9HasUnfavorableOutcome(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkUkGdprArt9Inconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive UkGdprArt9HasInconclusiveOutcome(operation: ?op, exception_kind: ?k)
+    }
+
+    rule MarkUkGdprArt9ReusedClaim using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::uk::gdpr::legal_bases::AmbiguousReusedUkGdprArt9Assessment(assessment: ?ass)
+        derive positive UkGdprArt9HasReusedClaim(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DeriveUkGdprArt9PendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::uk::gdpr::sources::UkGdprArt9AllowedExceptionKind(exception_kind: ?k)
+        naf UkGdprArt9HasFavorableOutcome(operation: ?op, exception_kind: ?k)
+        naf UkGdprArt9HasUnfavorableOutcome(operation: ?op, exception_kind: ?k)
+        derive positive UkGdprArt9HasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveUkGdprArt9PendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::uk::gdpr::sources::UkGdprArt9AllowedExceptionKind(exception_kind: ?k)
+        when UkGdprArt9HasInconclusiveOutcome(operation: ?op, exception_kind: ?k)
+        derive positive UkGdprArt9HasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveUkGdprArt9PendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::uk::gdpr::sources::UkGdprArt9AllowedExceptionKind(exception_kind: ?k)
+        when UkGdprArt9HasFavorableOutcome(operation: ?op, exception_kind: ?k)
+        when UkGdprArt9HasUnfavorableOutcome(operation: ?op, exception_kind: ?k)
+        derive positive UkGdprArt9HasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveUkGdprArt9PendingReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::uk::gdpr::sources::UkGdprArt9AllowedExceptionKind(exception_kind: ?k)
+        when UkGdprArt9HasReusedClaim(operation: ?op, exception_kind: ?k)
+        derive positive UkGdprArt9HasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    // 3. Art. 6(1)(f) LIA and DUAA Art. 22C safeguards epistemic state tracking
+    rule MarkUkGdprLiaReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprLiaBalancingClaimed(operation: ?op, basis: ?b, assessment: ?ass)
+        when forma::privacy::uk::gdpr::legal_bases::AmbiguousReusedUkGdprLiaAssessment(assessment: ?ass)
+        derive positive UkGdprLiaHasReusedOrExpiredClaim(operation: ?op, basis: ?b)
+    }
+
+    rule MarkUkGdprLiaExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprLiaAssessmentExpired(operation: ?op, basis: ?b, assessment: ?ass)
+        derive positive UkGdprLiaHasReusedOrExpiredClaim(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveUkGdprLiaPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprLiaBalancingClaimed(operation: ?op, basis: ?b, assessment: ?ass)
+        naf forma::privacy::uk::gdpr::legal_bases::UkGdprLiaHasFavorableOutcome(operation: ?op, basis: ?b)
+        naf forma::privacy::uk::gdpr::legal_bases::UkGdprLiaHasUnfavorableOutcome(operation: ?op, basis: ?b)
+        derive positive UkGdprLiaHasPendingOrConflictingClaim(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveUkGdprLiaPendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprLiaHasInconclusiveOutcome(operation: ?op, basis: ?b)
+        derive positive UkGdprLiaHasPendingOrConflictingClaim(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveUkGdprLiaPendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprLiaHasFavorableOutcome(operation: ?op, basis: ?b)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprLiaHasUnfavorableOutcome(operation: ?op, basis: ?b)
+        derive positive UkGdprLiaHasPendingOrConflictingClaim(operation: ?op, basis: ?b)
+    }
+
+    rule DeriveUkGdprLiaPendingReusedOrExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkGdprLiaHasReusedOrExpiredClaim(operation: ?op, basis: ?b)
+        derive positive UkGdprLiaHasPendingOrConflictingClaim(operation: ?op, basis: ?b)
+    }
+
+    rule MarkUkDuaaAdmReused using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cSafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::uk::gdpr::legal_bases::AmbiguousReusedUkDuaaAdmAssessment(assessment: ?ass)
+        derive positive UkDuaaAdmHasReusedOrExpiredClaim(operation: ?op)
+    }
+
+    rule MarkUkDuaaAdmExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaAdmAssessmentExpired(operation: ?op, assessment: ?ass)
+        derive positive UkDuaaAdmHasReusedOrExpiredClaim(operation: ?op)
+    }
+
+    rule DeriveUkDuaaAdmPendingUnassessed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cSafeguardsClaimed(operation: ?op, assessment: ?ass)
+        naf forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cHasFavorableOutcome(operation: ?op)
+        naf forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cHasUnfavorableOutcome(operation: ?op)
+        derive positive UkDuaaAdmHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveUkDuaaAdmPendingInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cHasInconclusiveOutcome(operation: ?op)
+        derive positive UkDuaaAdmHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveUkDuaaAdmPendingConflicting using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cHasFavorableOutcome(operation: ?op)
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaArt22cHasUnfavorableOutcome(operation: ?op)
+        derive positive UkDuaaAdmHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    rule DeriveUkDuaaAdmPendingReusedOrExpired using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UkDuaaAdmHasReusedOrExpiredClaim(operation: ?op)
+        derive positive UkDuaaAdmHasPendingOrConflictingClaim(operation: ?op)
+    }
+
+    // 4. Per-basis deficiency attribution
+    rule ProjectCoreDeficiencyToUkGdpr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::BasisCandidateDeficiency(
+            operation: ?op, basis: ?b, deficiency: ?dk
+        )
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagUkGdprArt6Ineligible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::sources::UkGdprDeficiencyArt6IneligibleKind(kind: ?dk)
+        when UkGdprBasisIneligibleForArt6(operation: ?op, basis: ?b)
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagUkGdprChildParentalMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::sources::UkGdprDeficiencyChildParentalMissingKind(kind: ?dk)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprOperationHasChildConsentViolation(operation: ?op, basis: ?b)
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagUkGdprArt9ExceptionMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::sources::UkGdprDeficiencyArt9ExceptionMissingKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprOperationMissingArt9Exception(operation: ?op)
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagUkDuaaRliNotEnumerated using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::sources::UkGdprDeficiencyRliNotEnumeratedKind(kind: ?dk)
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaRliNotQualifiedForBasis(operation: ?op, basis: ?b)
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagUkDuaaRliAdmProhibited using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::sources::UkGdprDeficiencyRliAdmProhibitedKind(kind: ?dk)
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaBasisAdmRliProhibited(operation: ?op, basis: ?b)
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagUkGdprLiaMissingOrFailed using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::sources::UkGdprDeficiencyLiaBalancingMissingKind(kind: ?dk)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprLiaMissingOrFailedForBasis(operation: ?op, basis: ?b)
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagUkDuaaAdmMissingSafeguards using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::sources::UkGdprDeficiencyAdmSafeguardsOrRestrictionKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaMissingArt22cSafeguards(operation: ?op)
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    rule DiagUkDuaaAdmSpecialRestriction using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::sources::UkGdprDeficiencyAdmSafeguardsOrRestrictionKind(kind: ?dk)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaSpecialAdmRestrictionViolated(operation: ?op)
+        derive positive UkGdprBasisCandidateDeficiency(operation: ?op, basis: ?b, deficiency: ?dk)
+    }
+
+    // 5. Operation-level Boolean signals: A_UK, V_UK, E_UK
+    rule DeriveUkGdprDiagnosedAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprOperationAdmissible(
+            operation: ?op, controller: ?ctrl, basis: ?b
+        )
+        derive positive UkGdprOperationDiagnosedAdmissible(operation: ?op)
+    }
+
+    rule InheritCoreViolationToUkGdpr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::CoreOperationHasUnconditionalViolation(operation: ?op)
+        derive positive UkGdprOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritProcessorViolationToUkGdpr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive UkGdprOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule DeriveUkDuaaSpecialAdmUnconditionalViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaSpecialAdmRestrictionViolated(operation: ?op)
+        derive positive UkGdprOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritStatutoryMandateViolationToUkGdpr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsUkGdpr(regime: ?mreg)
+        when forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        derive positive UkGdprOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    rule InheritExplicitStatutoryMandateViolationToUkGdpr using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive UkGdprOperationHasUnconditionalViolation(operation: ?op)
+    }
+
+    // Epistemic pendency (E_UK)
+    rule DeriveUkGdprEpistemicMissingClosures using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicMissingDatumClosure using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicLacksAttribution using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicAmbiguousEvalTime using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicPendingDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationProcessesSuspendedOrPendingDatum(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicEvalTimeClosedMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicBasisConflict using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::BasisEpistemicConflictForOperation(operation: ?op, basis: ?b)
+        naf UkGdprBasisIneligibleForArt6(operation: ?op, basis: ?b)
+        naf forma::privacy::uk::gdpr::legal_bases::UkDuaaBasisAdmRliProhibited(operation: ?op, basis: ?b)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicMissingNonConsentOutcome using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::diagnostics::admissibility::OperationCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::OperationHasConsentCandidateBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::diagnostics::admissibility::BasisHasAnyAdmittedOutcome(operation: ?op, basis: ?b)
+        naf forma::privacy::core::basis::BasisProhibitedForOperation(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInvalidated(basis: ?b, operation: ?op)
+        naf forma::privacy::core::basis::BasisInapplicableForOperation(basis: ?b, operation: ?op)
+        naf UkGdprBasisIneligibleForArt6(operation: ?op, basis: ?b)
+        naf forma::privacy::uk::gdpr::legal_bases::UkDuaaBasisAdmRliProhibited(operation: ?op, basis: ?b)
+        naf forma::privacy::uk::gdpr::legal_bases::UkDuaaRliNotQualifiedForBasis(operation: ?op, basis: ?b)
+        naf forma::privacy::uk::gdpr::legal_bases::UkGdprOperationHasChildConsentViolation(operation: ?op, basis: ?b)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicLiaPending using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprLiaMissingOrFailedForBasis(operation: ?op, basis: ?b)
+        when UkGdprLiaHasPendingOrConflictingClaim(operation: ?op, basis: ?b)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicArt9PendingClaim using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprOperationMissingArt9Exception(operation: ?op)
+        when UkGdprArt9HasPendingOrConflictingClaim(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkGdprEpistemicArt9ExplicitConsentEvalTimeMissing using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprOperationMissingArt9Exception(operation: ?op)
+        when forma::privacy::uk::gdpr::legal_bases::UkGdprArt9ExplicitConsentRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf forma::privacy::diagnostics::admissibility::OperationEvalTimeClosed(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    rule DeriveUkDuaaEpistemicAdmPendingClaim using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when forma::privacy::uk::gdpr::legal_bases::UkDuaaMissingArt22cSafeguards(operation: ?op)
+        when UkDuaaAdmHasPendingOrConflictingClaim(operation: ?op)
+        derive positive UkGdprOperationHasEpistemicPendency(operation: ?op)
+    }
+
+    // 6. Exhaustive & mutually exclusive Boolean tripartition over DeclaredProcessingOperation
+    rule DeriveUkGdprImpededViaViolation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when UkGdprOperationHasUnconditionalViolation(operation: ?op)
+        naf UkGdprOperationDiagnosedAdmissible(operation: ?op)
+        derive positive UkGdprOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveUkGdprImpededViaClosedNoBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf UkGdprOperationDiagnosedAdmissible(operation: ?op)
+        naf UkGdprOperationHasEpistemicPendency(operation: ?op)
+        derive positive UkGdprOperationSubstantivelyImpeded(operation: ?op)
+    }
+
+    rule DeriveUkGdprIndeterminate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        when UkGdprOperationHasEpistemicPendency(operation: ?op)
+        naf UkGdprOperationDiagnosedAdmissible(operation: ?op)
+        naf UkGdprOperationHasUnconditionalViolation(operation: ?op)
+        derive positive UkGdprOperationEpistemicallyIndeterminate(operation: ?op)
+    }
+
+    // Parameterized diagnostic gates
+    infer CheckUkGdprOperationAdmissibleDiag($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprOperationDiagnosedAdmissible(operation: $op)
+    }
+
+    infer CheckUkGdprOperationSubstantivelyImpeded($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprOperationSubstantivelyImpeded(operation: $op)
+    }
+
+    infer CheckUkGdprOperationEpistemicallyIndeterminate($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprOperationEpistemicallyIndeterminate(operation: $op)
+    }
+
+    infer CheckUkGdprBasisCandidateDeficiency($op: forma::privacy::core::foundation::ProcessingOperation, $basis: forma::privacy::core::foundation::NormativeBasis) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UkGdprBasisCandidateDeficiency(operation: $op, basis: $basis, deficiency: ?deficiency)
+    }
+
+    export {
+        UkGdprDiagnosticsContext,
+        UkGdprBasisIneligibleForArt6,
+        UkGdprArt9HasFavorableOutcome,
+        UkGdprArt9HasUnfavorableOutcome,
+        UkGdprArt9HasInconclusiveOutcome,
+        UkGdprArt9HasReusedClaim,
+        UkGdprArt9HasPendingOrConflictingClaim,
+        UkGdprLiaHasReusedOrExpiredClaim,
+        UkGdprLiaHasPendingOrConflictingClaim,
+        UkDuaaAdmHasReusedOrExpiredClaim,
+        UkDuaaAdmHasPendingOrConflictingClaim,
+        UkGdprBasisCandidateDeficiency,
+        UkGdprOperationDiagnosedAdmissible,
+        UkGdprOperationHasUnconditionalViolation,
+        UkGdprOperationHasEpistemicPendency,
+        UkGdprOperationSubstantivelyImpeded,
+        UkGdprOperationEpistemicallyIndeterminate,
+        DetectUkGdprIneligibleBasisKind,
+        MarkUkGdprArt9Favorable,
+        MarkUkGdprArt9Unfavorable,
+        MarkUkGdprArt9Inconclusive,
+        MarkUkGdprArt9ReusedClaim,
+        DeriveUkGdprArt9PendingUnassessed,
+        DeriveUkGdprArt9PendingInconclusive,
+        DeriveUkGdprArt9PendingConflicting,
+        DeriveUkGdprArt9PendingReused,
+        MarkUkGdprLiaReused,
+        MarkUkGdprLiaExpired,
+        DeriveUkGdprLiaPendingUnassessed,
+        DeriveUkGdprLiaPendingInconclusive,
+        DeriveUkGdprLiaPendingConflicting,
+        DeriveUkGdprLiaPendingReusedOrExpired,
+        MarkUkDuaaAdmReused,
+        MarkUkDuaaAdmExpired,
+        DeriveUkDuaaAdmPendingUnassessed,
+        DeriveUkDuaaAdmPendingInconclusive,
+        DeriveUkDuaaAdmPendingConflicting,
+        DeriveUkDuaaAdmPendingReusedOrExpired,
+        ProjectCoreDeficiencyToUkGdpr,
+        DiagUkGdprArt6Ineligible,
+        DiagUkGdprChildParentalMissing,
+        DiagUkGdprArt9ExceptionMissing,
+        DiagUkDuaaRliNotEnumerated,
+        DiagUkDuaaRliAdmProhibited,
+        DiagUkGdprLiaMissingOrFailed,
+        DiagUkDuaaAdmMissingSafeguards,
+        DiagUkDuaaAdmSpecialRestriction,
+        DeriveUkGdprDiagnosedAdmissible,
+        InheritCoreViolationToUkGdpr,
+        InheritProcessorViolationToUkGdpr,
+        DeclareOpFromUkDuaaAdm,
+        DeriveUkDuaaSpecialAdmUnconditionalViolation,
+        InheritStatutoryMandateViolationToUkGdpr,
+        InheritExplicitStatutoryMandateViolationToUkGdpr,
+        DeriveUkGdprEpistemicMissingClosures,
+        DeriveUkGdprEpistemicMissingDatumClosure,
+        DeriveUkGdprEpistemicLacksAttribution,
+        DeriveUkGdprEpistemicAmbiguousEvalTime,
+        DeriveUkGdprEpistemicPendingDatum,
+        DeriveUkGdprEpistemicEvalTimeClosedMissing,
+        DeriveUkGdprEpistemicBasisConflict,
+        DeriveUkGdprEpistemicMissingNonConsentOutcome,
+        DeriveUkGdprEpistemicLiaPending,
+        DeriveUkGdprEpistemicArt9PendingClaim,
+        DeriveUkGdprEpistemicArt9ExplicitConsentEvalTimeMissing,
+        DeriveUkDuaaEpistemicAdmPendingClaim,
+        DeriveUkGdprImpededViaViolation,
+        DeriveUkGdprImpededViaClosedNoBasis,
+        DeriveUkGdprIndeterminate,
+        CheckUkGdprOperationAdmissibleDiag,
+        CheckUkGdprOperationSubstantivelyImpeded,
+        CheckUkGdprOperationEpistemicallyIndeterminate,
+        CheckUkGdprBasisCandidateDeficiency
+    }
+}

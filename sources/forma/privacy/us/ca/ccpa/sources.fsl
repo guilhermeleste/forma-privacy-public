@@ -1,0 +1,131 @@
+/// FormaPrivacy US California CCPA / CPRA / CPPA Regulations: statutory & regulatory
+/// normative source identities with 6-coordinate metadata covering:
+///   - California Consumer Privacy Act (CCPA, AB 375, pub. 2018-06-28, eff. 2020-01-01);
+///   - California Privacy Rights Act (CPRA, Prop. 24, app. 2020-11-03, eff. 2023-01-01);
+///   - CPPA 2025 CPI Monetary Threshold Adjustments (Cal. Civ. Code § 1798.199.95(d),
+///     $26.625M annual gross revenue threshold, eff. 2025-01-01);
+///   - CPPA Finalized Regulations on ADMT, Risk Assessments, and Cybersecurity Audits
+///     (11 CCR tit. 11, OAL approved 2025-09-23, eff. 2026-01-01 with phased compliance).
+module forma::privacy::us::ca::ccpa::sources {
+    import std::world::time
+    import std::world::classification
+    import forma::privacy::core::basis
+
+    content CcpaNormativeRegistry
+
+    type CcpaBusinessThresholdKind
+    type CcpaSpiPermittedPurposeKind
+    type CcpaDeleteExceptionKind
+    type CcpaRiskAssessmentTriggerKind
+
+    // 6-coordinate normative metadata (CCPA + CPRA + CPPA 2025/2026 instruments)
+    assert claim us_ca_ccpa_2018_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $UsCaCcpa_2018,
+        normative_revision: $rev_ca_ccpa_ab375_2018_06_28,
+        publication_time: $t_2018_06_28,
+        validity_interval: $interval_2020_01_01_onward,
+        applicability_scope: $scope_us_ca_ccpa_cal_civ_1798_100,
+        review_obligation: $review_ca_ccpa_statutory
+    ) { by : $CcpaNormativeRegistry }
+
+    assert claim us_ca_cpra_2020_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $UsCaCpra_2020,
+        normative_revision: $rev_ca_cpra_prop24_2020_11_03,
+        publication_time: $t_2020_11_03,
+        validity_interval: $interval_2023_01_01_onward,
+        applicability_scope: $scope_us_ca_cpra_comprehensive,
+        review_obligation: $review_ca_cpra_cppa_rulemaking
+    ) { by : $CcpaNormativeRegistry }
+
+    assert claim us_ca_cppa_cpi_2025_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $UsCaCppaCpiThresholds_2025,
+        normative_revision: $rev_ca_cppa_1798_199_95d_2025_01_01,
+        publication_time: $t_2025_01_01,
+        validity_interval: $interval_2025_01_01_onward,
+        applicability_scope: $scope_us_ca_cpi_26_625m_thresholds,
+        review_obligation: $review_ca_cppa_cpi_biennial
+    ) { by : $CcpaNormativeRegistry }
+
+    assert claim us_ca_cppa_cpi_review_dur : forma::privacy::core::basis::ReviewPeriodDuration(
+        review_obligation: $review_ca_cppa_cpi_biennial,
+        duration: $dur_2_years
+    ) { by : $CcpaNormativeRegistry }
+
+    assert claim us_ca_cppa_regs_2026_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $UsCaCppaRegs_2026,
+        normative_revision: $rev_ca_cppa_regs_oal_2025_09_23,
+        publication_time: $t_2025_09_23,
+        validity_interval: $interval_2026_01_01_onward,
+        applicability_scope: $scope_us_ca_11ccr_admt_ra_audits,
+        review_obligation: $review_ca_cppa_regs_periodic
+    ) { by : $CcpaNormativeRegistry }
+
+    // Canonical CCPA/CPRA taxonomies & markers
+    relation CcpaBusinessThresholdMarker {
+        role threshold_kind: CcpaBusinessThresholdKind
+    }
+
+    relation CcpaSensitiveSchemeTag {
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    relation CcpaSpiPermittedPurposeMarker {
+        role permitted_kind: CcpaSpiPermittedPurposeKind
+    }
+
+    relation CcpaDeleteExceptionMarker {
+        role kind: CcpaDeleteExceptionKind
+    }
+
+    relation CcpaRiskAssessmentTriggerMarker {
+        role factor: CcpaRiskAssessmentTriggerKind
+    }
+
+    // Covered business thresholds (§ 1798.140(d)(1)(A)-(C), CPI-adjusted 2025)
+    assert claim ccpa_thr_rev : CcpaBusinessThresholdMarker(threshold_kind: $CcpaThresholdRevenue26_625M) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_thr_vol : CcpaBusinessThresholdMarker(threshold_kind: $CcpaThreshold100kConsumersOrHouseholds) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_thr_50pct : CcpaBusinessThresholdMarker(threshold_kind: $CcpaThreshold50PctSaleSharingRevenue) { by : $CcpaNormativeRegistry }
+
+    // SPI scheme and affirmative opt-in consent marker
+    assert claim ccpa_spi_scheme : CcpaSensitiveSchemeTag(scheme: $CcpaSpiCategoryScheme) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_optin_consent_marker : forma::privacy::core::basis::BasisKindIsConsent(kind: $CcpaConsentOptIn) { by : $CcpaNormativeRegistry }
+
+    // § 1798.121(a) & 11 CCR § 7027(m) permitted SPI uses exempt from Limit SPI
+    assert claim ccpa_spi_goods : CcpaSpiPermittedPurposeMarker(permitted_kind: $CcpaSpiExpectedGoodsServices) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_spi_sec : CcpaSpiPermittedPurposeMarker(permitted_kind: $CcpaSpiSecurityIntegrity) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_spi_trans : CcpaSpiPermittedPurposeMarker(permitted_kind: $CcpaSpiShortTermTransient) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_spi_beh : CcpaSpiPermittedPurposeMarker(permitted_kind: $CcpaSpiServiceOnBehalf) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_spi_qual : CcpaSpiPermittedPurposeMarker(permitted_kind: $CcpaSpiQualitySafetyMaintenance) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_spi_noninf : CcpaSpiPermittedPurposeMarker(permitted_kind: $CcpaSpiNonInferringUse) { by : $CcpaNormativeRegistry }
+
+    // § 1798.105(d)(1)-(9) deletion exceptions
+    assert claim ccpa_del_1 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d1CompleteTransaction) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_del_2 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d2SecurityFraud) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_del_3 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d3DebugRepair) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_del_4 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d4FreeSpeech) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_del_5 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d5CalECPA) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_del_6 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d6PublicInterestResearch) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_del_7 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d7InternalAlignedUses) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_del_8 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d8LegalObligation) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_del_9 : CcpaDeleteExceptionMarker(kind: $CcpaDel105d9LawfulContextUse) { by : $CcpaNormativeRegistry }
+
+    // § 1798.185(a)(15) & 11 CCR risk assessment triggers
+    assert claim ccpa_ra_ss : CcpaRiskAssessmentTriggerMarker(factor: $CcpaRaSellingOrSharing) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_ra_spi : CcpaRiskAssessmentTriggerMarker(factor: $CcpaRaProcessingSpi) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_ra_admt : CcpaRiskAssessmentTriggerMarker(factor: $CcpaRaSignificantAdmt) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_ra_train : CcpaRiskAssessmentTriggerMarker(factor: $CcpaRaTrainingAdmtOrAi) { by : $CcpaNormativeRegistry }
+    assert claim ccpa_ra_prof : CcpaRiskAssessmentTriggerMarker(factor: $CcpaRaSensitiveProfiling) { by : $CcpaNormativeRegistry }
+
+    export {
+        CcpaNormativeRegistry,
+        CcpaBusinessThresholdKind,
+        CcpaSpiPermittedPurposeKind,
+        CcpaDeleteExceptionKind,
+        CcpaRiskAssessmentTriggerKind,
+        CcpaBusinessThresholdMarker,
+        CcpaSensitiveSchemeTag,
+        CcpaSpiPermittedPurposeMarker,
+        CcpaDeleteExceptionMarker,
+        CcpaRiskAssessmentTriggerMarker
+    }
+}

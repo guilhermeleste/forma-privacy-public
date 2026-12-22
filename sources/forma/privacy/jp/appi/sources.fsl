@@ -1,0 +1,122 @@
+/// FormaPrivacy Japan APPI (Act No. 57 of 2003, amended Act No. 44 of 2020 eff. 2022-04-01)
+/// normative sources, statutory timelines, and category tags:
+///   - Notice-and-Purpose regime (Arts. 17, 18, 21) without European legal bases;
+///   - Special Care-Required Personal Information (Art. 2(3), Art. 20(2));
+///   - Third-Party Provision restrictions & 2022 Opt-Out prohibition on Special Care (Art. 27);
+///   - Cross-Border Transfer mechanisms & Art. 28(2) foreign-system disclosure (Art. 28);
+///   - Mandatory PPC + Subject Breach Reporting (Art. 26) and Pseudonymized PI (Art. 41).
+module forma::privacy::jp::appi::sources {
+    import std::world::time
+    import std::world::classification
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::diagnostics::admissibility
+
+    content JpAppiNormativeRegistry
+
+    type JpAppiSpecialCareExceptionKind
+    type JpAppiThirdPartyExceptionKind
+    type JpAppiBreachTriggerKind
+
+    assert claim jp_appi_2003_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $JpAppiNormativeSource,
+        normative_revision: $JpAppiAct57Of2003Rev,
+        publication_time: $t_2003_05_30,
+        validity_interval: $interval_jp_appi_2005_onward,
+        applicability_scope: $JpAppiDomesticAndExtraterritorialScope,
+        review_obligation: $JpAppi3YearReview
+    ) { by : $JpAppiNormativeRegistry }
+
+    assert claim jp_appi_2020_2022_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $JpAppi2020AmendNormativeSource,
+        normative_revision: $JpAppiAct44Of2020Rev,
+        publication_time: $t_2020_06_12,
+        validity_interval: $interval_jp_appi_2022_04_01_onward,
+        applicability_scope: $JpAppiDomesticAndExtraterritorialScope,
+        review_obligation: $JpAppi3YearReview
+    ) { by : $JpAppiNormativeRegistry }
+
+    assert claim jp_appi_review_dur : forma::privacy::core::basis::ReviewPeriodDuration(
+        review_obligation: $JpAppi3YearReview,
+        duration: $dur_3_years
+    ) { by : $JpAppiNormativeRegistry }
+
+    assert claim jp_ppc_adequacy_2019_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $JpAppiPpcAdequacy2019Source,
+        normative_revision: $JpAppiPpcNotification1Of2019Rev,
+        publication_time: $t_2019_01_23,
+        validity_interval: $interval_jp_ppc_adeq_2019_onward,
+        applicability_scope: $JpAppiArt28ForeignTransferScope,
+        review_obligation: $JpAppi3YearReview
+    ) { by : $JpAppiNormativeRegistry }
+
+    // Art. 2(3) Special Care-Required Personal Information scheme tag
+    relation JpAppiSpecialCareSchemeTag {
+        role scheme: std::world::classification::ConceptScheme
+    }
+
+    assert claim jp_sc_scheme : JpAppiSpecialCareSchemeTag(
+        scheme: $JpAppiSpecialCareScheme
+    ) { by : $JpAppiNormativeRegistry }
+
+    // Art. 20(2) allowed Special Care acquisition exceptions
+    relation JpAppiArt20AllowedExceptionKind {
+        role exception_kind: JpAppiSpecialCareExceptionKind
+    }
+
+    assert claim jp_a20_law : JpAppiArt20AllowedExceptionKind(exception_kind: $JpAppiArt20_2LawsAndRegs) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a20_life : JpAppiArt20AllowedExceptionKind(exception_kind: $JpAppiArt20_2LifeBodyProperty) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a20_pubh : JpAppiArt20AllowedExceptionKind(exception_kind: $JpAppiArt20_2PublicHealthChild) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a20_govt : JpAppiArt20AllowedExceptionKind(exception_kind: $JpAppiArt20_2GovtCooperation) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a20_open : JpAppiArt20AllowedExceptionKind(exception_kind: $JpAppiArt20_2MadePublicBySubject) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a20_press : JpAppiArt20AllowedExceptionKind(exception_kind: $JpAppiArt20_2PressAcademicReligion) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a20_cab : JpAppiArt20AllowedExceptionKind(exception_kind: $JpAppiArt20_2CabinetOrderVisualClear) { by : $JpAppiNormativeRegistry }
+
+    // Art. 27(1) / Art. 27(5) allowed Third-Party statutory exceptions
+    relation JpAppiArt27AllowedExceptionKind {
+        role exception_kind: JpAppiThirdPartyExceptionKind
+    }
+
+    assert claim jp_a27_law : JpAppiArt27AllowedExceptionKind(exception_kind: $JpAppiArt27_1LawsAndRegs) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a27_life : JpAppiArt27AllowedExceptionKind(exception_kind: $JpAppiArt27_1LifeBodyProperty) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a27_pubh : JpAppiArt27AllowedExceptionKind(exception_kind: $JpAppiArt27_1PublicHealthChild) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a27_govt : JpAppiArt27AllowedExceptionKind(exception_kind: $JpAppiArt27_1GovtCooperation) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a27_acad : JpAppiArt27AllowedExceptionKind(exception_kind: $JpAppiArt27_1AcademicResearch) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a27_entr : JpAppiArt27AllowedExceptionKind(exception_kind: $JpAppiArt27_5EntrustmentSuccessionJointUse) { by : $JpAppiNormativeRegistry }
+
+    // Art. 28(1) PPC Adequacy designation (EU/EEA & UK, Notification 1 of 2019)
+    relation JpAppiPpcAdequacyInstrumentTag {
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+    }
+
+    assert claim jp_ppc_adeq_eu_uk_tag : JpAppiPpcAdequacyInstrumentTag(
+        instrument: $JpPpcAdequacyEuEeaUk
+    ) { by : $JpAppiNormativeRegistry }
+
+    assert claim jp_ppc_adeq_eu_uk_src : forma::privacy::core::disclosure::AdequacyInstrumentSource(
+        instrument: $JpPpcAdequacyEuEeaUk,
+        source: $JpAppiPpcAdequacy2019Source
+    ) { by : $JpAppiNormativeRegistry }
+
+    // Art. 26 mandatory breach reporting triggers (PPC Enforcement Rules Art. 7)
+    relation JpAppiArt26TriggerMarker {
+        role trigger_kind: JpAppiBreachTriggerKind
+    }
+
+    assert claim jp_a26_sc : JpAppiArt26TriggerMarker(trigger_kind: $JpAppiArt26SpecialCareLeak) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a26_prop : JpAppiArt26TriggerMarker(trigger_kind: $JpAppiArt26PropertyDamageRisk) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a26_unauth : JpAppiArt26TriggerMarker(trigger_kind: $JpAppiArt26WrongfulPurposeUnauthorizedAccess) { by : $JpAppiNormativeRegistry }
+    assert claim jp_a26_1000 : JpAppiArt26TriggerMarker(trigger_kind: $JpAppiArt26Over1000Subjects) { by : $JpAppiNormativeRegistry }
+
+    export {
+        JpAppiNormativeRegistry,
+        JpAppiSpecialCareExceptionKind,
+        JpAppiThirdPartyExceptionKind,
+        JpAppiBreachTriggerKind,
+        JpAppiSpecialCareSchemeTag,
+        JpAppiArt20AllowedExceptionKind,
+        JpAppiArt27AllowedExceptionKind,
+        JpAppiPpcAdequacyInstrumentTag,
+        JpAppiArt26TriggerMarker
+    }
+}

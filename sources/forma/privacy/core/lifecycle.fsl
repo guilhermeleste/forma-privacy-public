@@ -1,0 +1,154 @@
+/// FormaPrivacy core: data subject rights, grounded erasure requests (with PrivacyGovernedTarget
+/// closure standing and assessment-substantiated grounds, FP-R02 / FP-R03), temporally bounded
+/// retention rules/exceptions, and 5-role incident timelines with suspicion vs. risk assessment.
+module forma::privacy::core::lifecycle {
+    import std::world::party
+    import std::world::dynamics
+    import std::world::information
+    import std::world::normative
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+
+    type SubjectRightRequest specializes std::world::dynamics::ActionOccurrence
+    type SubjectRightKind
+    type ErasureGround
+    type RetentionRule
+    type RetentionException
+    type ErasureRequest specializes SubjectRightRequest
+    type ErasureVerification specializes std::world::observation::Observation
+    type SecurityIncident specializes std::world::dynamics::Event
+    type IncidentIndicator
+    type IncidentRiskAssessment specializes std::world::observation::Assessment
+    type IncidentNotificationObligation specializes std::world::normative::Obligation
+
+    subtype SubjectRightRequest <: std::world::dynamics::ActionOccurrence
+    subtype ErasureRequest <: SubjectRightRequest
+    subtype ErasureRequest <: forma::privacy::core::foundation::PrivacyGovernedTarget
+    subtype ErasureVerification <: std::world::observation::Observation
+    subtype SecurityIncident <: std::world::dynamics::Event
+    subtype IncidentRiskAssessment <: std::world::observation::Assessment
+    subtype IncidentNotificationObligation <: std::world::normative::Obligation
+
+    relation RightRequestedBySubject {
+        role request: SubjectRightRequest
+        role subject: std::world::party::Party
+        role kind: SubjectRightKind
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role requested_at: std::world::time::Instant
+    }
+
+    relation ErasureRequestedForDatum {
+        role request: ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+    }
+
+    relation ErasureRequestHasGround {
+        role request: ErasureRequest
+        role ground: ErasureGround
+    }
+
+    // FP-R02: Substantiates $ErasureGroundUnnecessaryExcessiveUnlawful via admitted assessment
+    // (DeclaredErasureGround != EstablishedErasureGround).
+    relation ErasureGroundSubstantiatedByAssessment {
+        role request: ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation ErasureRequestEvaluatedAt {
+        role request: ErasureRequest
+        role evaluated_at: std::world::time::Instant
+    }
+
+    relation RetentionDurationForDatum {
+        role rule: RetentionRule
+        role datum: forma::privacy::core::data::PersonalDatum
+        role duration: std::world::time::Duration
+    }
+
+    relation RetentionValidityIntervalForDatum {
+        role rule: RetentionRule
+        role datum: forma::privacy::core::data::PersonalDatum
+        role validity_interval: std::world::time::Interval
+    }
+
+    relation RetentionExceptionActiveForDatum {
+        role exception: RetentionException
+        role datum: forma::privacy::core::data::PersonalDatum
+    }
+
+    relation ErasureVerifiedByObservation {
+        role request: ErasureRequest
+        role datum: forma::privacy::core::data::PersonalDatum
+        role verification: ErasureVerification
+    }
+
+    relation IncidentAffectsDatum {
+        role incident: SecurityIncident
+        role datum: forma::privacy::core::data::PersonalDatum
+    }
+
+    relation IncidentAffectingOperation {
+        role incident: SecurityIncident
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation IncidentTimeline {
+        role incident: SecurityIncident
+        role occurrence_time: std::world::time::Instant
+        role observation_time: std::world::time::Instant
+        role knowledge_time: std::world::time::Instant
+        role decision_time: std::world::time::Instant
+        role recording_time: std::world::time::Instant
+    }
+
+    relation IncidentSuspicionRaised {
+        role incident: SecurityIncident
+        role indicator: IncidentIndicator
+        role observed_at: std::world::time::Instant
+    }
+
+    relation IncidentAssessedRelevantRisk {
+        role incident: SecurityIncident
+        role assessment: IncidentRiskAssessment
+    }
+
+    relation ArtifactSelectiveErasureIncompatible {
+        role datum: forma::privacy::core::data::PersonalDatum
+        role artifact: std::world::information::InformationArtifact
+        role assessment: std::world::observation::Assessment
+    }
+
+    export {
+        SubjectRightRequest,
+        SubjectRightKind,
+        ErasureGround,
+        RetentionRule,
+        RetentionException,
+        ErasureRequest,
+        ErasureVerification,
+        SecurityIncident,
+        IncidentIndicator,
+        IncidentRiskAssessment,
+        IncidentNotificationObligation,
+        RightRequestedBySubject,
+        ErasureRequestedForDatum,
+        ErasureRequestHasGround,
+        ErasureGroundSubstantiatedByAssessment,
+        ErasureRequestEvaluatedAt,
+        RetentionDurationForDatum,
+        RetentionValidityIntervalForDatum,
+        RetentionExceptionActiveForDatum,
+        ErasureVerifiedByObservation,
+        IncidentAffectsDatum,
+        IncidentAffectingOperation,
+        IncidentTimeline,
+        IncidentSuspicionRaised,
+        IncidentAssessedRelevantRisk,
+        ArtifactSelectiveErasureIncompatible
+    }
+}

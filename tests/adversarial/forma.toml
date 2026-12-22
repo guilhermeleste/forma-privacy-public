@@ -1,0 +1,84 @@
+format = 1
+
+[package]
+reference = "forma.privacy.adversarial"
+version = "1.0.0"
+source-roots = ["sources"]
+test-source-roots = ["tests"]
+default-target = "adv_purpose_creep"
+
+[targets.adv_purpose_creep]
+roots = ["forma::privacy::adversarial::adv_purpose_creep_3hop"]
+
+[targets.adv_sensitive_li]
+roots = ["forma::privacy::adversarial::adv_sensitive_legitimate_interest"]
+
+[targets.adv_revocation_dispute]
+roots = ["forma::privacy::adversarial::adv_revocation_dispute_and_gas"]
+
+[targets.adv_hardening]
+roots = ["forma::privacy::adversarial::adv_hardening_fp01_to_fp08"]
+
+[targets.adv_audit_closure]
+roots = ["forma::privacy::adversarial::adv_audit_closure"]
+
+[targets.adv_soundness_properties]
+roots = ["forma::privacy::adversarial::adv_soundness_properties"]
+
+[targets.adv_residual]
+roots = ["forma::privacy::adversarial::adv_residual_fpr01_to_fpr05"]
+
+[targets.adv_amendment51]
+roots = ["forma::privacy::adversarial::adv_amendment51_evidence_binding"]
+
+[targets.adv_diagnostics]
+roots = ["forma::privacy::adversarial::adv_diagnostics_tripartition"]
+
+[targets.adv_obligations]
+roots = ["forma::privacy::adversarial::adv_impact_obligations_ripd"]
+
+[targets.adv_resilience]
+roots = ["forma::privacy::adversarial::adv_emergent_processors_resilience"]
+
+[targets.adv_eu_gdpr]
+roots = ["forma::privacy::adversarial::adv_eu_gdpr_and_bilateral"]
+
+[targets.adv_v071_hardening]
+roots = ["forma::privacy::adversarial::adv_v071_hardening"]
+
+[targets.adv_cn_pipl]
+roots = ["forma::privacy::adversarial::adv_cn_pipl"]
+
+[targets.adv_us_ca_ccpa]
+roots = ["forma::privacy::adversarial::adv_us_ca_ccpa"]
+
+[targets.adv_v081_hardening]
+roots = ["forma::privacy::adversarial::adv_v081_hardening"]
+
+[targets.adv_v090_diag_resilience]
+roots = ["forma::privacy::adversarial::adv_v090_diagnostics_resilience_parity"]
+
+[targets.adv_uk_gdpr_duaa]
+roots = ["forma::privacy::adversarial::adv_uk_gdpr_duaa"]
+
+[targets.adv_jp_appi]
+roots = ["forma::privacy::adversarial::adv_jp_appi"]
+
+[targets.adv_in_dpdp]
+roots = ["forma::privacy::adversarial::adv_in_dpdp"]
+
+[targets.adv_ca_pipeda_qc_law25]
+roots = ["forma::privacy::adversarial::adv_ca_pipeda_qc_law25"]
+
+[targets.adv_br_eca_digital]
+roots = ["forma::privacy::adversarial::adv_br_eca_digital"]
+
+[targets.adv_v094_phase3_redteam]
+roots = ["forma::privacy::adversarial::adv_v094_phase3_redteam"]
+
+[targets.adv_v110_redteam_remediation]
+roots = ["forma::privacy::adversarial::adv_v110_redteam_remediation"]
+
+[dependencies.privacy]
+package = "forma.privacy"
+workspace = true

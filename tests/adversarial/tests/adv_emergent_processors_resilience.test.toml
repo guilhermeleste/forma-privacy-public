@@ -1,0 +1,257 @@
+format = 1
+name = "adv_emergent_processors_resilience"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_emergent_processors_resilience"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# 1. Emergent sensitivity (Art. 11 § 1)
+[[case]]
+name = "emergent_sensitive_blocks_art7_legitimate_interest_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 200000
+args = { op = "$op_emergent_li" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "DENIED"
+
+[[case]]
+name = "emergent_sensitive_allows_art11_health_protection_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 200000
+args = { op = "$op_emergent_art11" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "emergent_sensitive_art11_par1_projection_surfaced"
+operation = "run"
+application = "forma::privacy::br::lgpd::obligations::CheckLgpdArt11Par1EmergentSensitiveOperation"
+gas = 200000
+args = { op = "$op_emergent_art11" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::obligations::CheckLgpdArt11Par1EmergentSensitiveOperation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdArt11Par1EmergentSensitiveOperation"
+exact = 1
+
+[[case]]
+name = "unilateral_unassessed_emergent_sensitivity_rejected"
+operation = "run"
+application = "UnilateralEmergentSensitivityAdmitted"
+gas = 200000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "UnilateralEmergentSensitivityAdmitted"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "AdmittedEmergentSensitivity"
+exact = 0
+
+# 2. Selective erasure incompatibility
+[[case]]
+name = "selective_erasure_incompatible_flagged_for_immutable_artifact"
+operation = "run"
+application = "CheckBackupSelectiveErasureIncompatible"
+gas = 200000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "CheckBackupSelectiveErasureIncompatible"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "SelectiveErasureTechnicallyIncompatible"
+exact = 1
+
+# 3. Processor instruction chain
+[[case]]
+name = "compliant_processor_chain_granted"
+operation = "run"
+application = "forma::privacy::rules::processor_governance::AuthorizeProcessorGovernance"
+gas = 200000
+args = { op = "$op_proc_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::rules::processor_governance::AuthorizeProcessorGovernance"
+status = "GRANTED"
+
+[[case]]
+name = "deviating_processor_chain_denied"
+operation = "run"
+application = "forma::privacy::rules::processor_governance::AuthorizeProcessorGovernance"
+gas = 200000
+args = { op = "$op_proc_bad" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::rules::processor_governance::AuthorizeProcessorGovernance"
+status = "DENIED"
+
+[[case]]
+name = "deviating_processor_instruction_deviation_detected"
+operation = "run"
+application = "forma::privacy::rules::processor_governance::CheckProcessorInstructionDeviation"
+gas = 200000
+args = { op = "$op_proc_bad" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::rules::processor_governance::CheckProcessorInstructionDeviation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "ProcessorInstructionDeviation"
+exact = 1
+
+[[case]]
+name = "deviating_processor_unauthorized_subprocessor_detected"
+operation = "run"
+application = "forma::privacy::rules::processor_governance::CheckUnauthorizedSubprocessorEngagement"
+gas = 200000
+args = { op = "$op_proc_bad" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::rules::processor_governance::CheckUnauthorizedSubprocessorEngagement"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "UnauthorizedSubprocessorEngagement"
+exact = 1
+
+[[case]]
+name = "deviating_processor_lgpd_art42_defacto_controller_exposure"
+operation = "run"
+application = "forma::privacy::br::lgpd::obligations::CheckLgpdProcessorDeFactoExposure"
+gas = 200000
+args = { op = "$op_proc_bad" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::obligations::CheckLgpdProcessorDeFactoExposure"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdProcessorDeFactoControllerExposure"
+exact = 1
+
+# 4. Static structural resilience (?b1 != ?b2, consent-only, adequacy-only)
+[[case]]
+name = "resilience_dual_basis_op_not_single_basis"
+operation = "run"
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdSingleEstablishedBasis"
+gas = 200000
+args = { op = "$op_dual_resilient" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdSingleEstablishedBasis"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationHasSingleEstablishedBasis"
+exact = 0
+
+[[case]]
+name = "resilience_consent_op_is_single_basis"
+operation = "run"
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdSingleEstablishedBasis"
+gas = 200000
+args = { op = "$op_consent_fragile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdSingleEstablishedBasis"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationHasSingleEstablishedBasis"
+exact = 1
+
+[[case]]
+name = "resilience_consent_op_depends_solely_on_consent"
+operation = "run"
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdDependsSolelyOnConsent"
+gas = 200000
+args = { op = "$op_consent_fragile" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdDependsSolelyOnConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationDependsSolelyOnConsent"
+exact = 1
+
+[[case]]
+name = "resilience_dual_op_not_consent_only"
+operation = "run"
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdDependsSolelyOnConsent"
+gas = 200000
+args = { op = "$op_dual_resilient" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdDependsSolelyOnConsent"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationDependsSolelyOnConsent"
+exact = 0
+
+[[case]]
+name = "resilience_eu_transfer_without_fallback_flagged_adequacy_only"
+operation = "run"
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdTransferSolelyOnAdequacy"
+gas = 200000
+args = { transfer = "$tr_eu_sole_adequacy" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferDependsSolelyOnAdequacyInstrument"
+exact = 1
+
+[[case]]
+name = "resilience_eu_transfer_with_scc_fallback_not_adequacy_only"
+operation = "run"
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdTransferSolelyOnAdequacy"
+gas = 200000
+args = { transfer = "$tr_eu_with_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::resilience::CheckLgpdTransferSolelyOnAdequacy"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferDependsSolelyOnAdequacyInstrument"
+exact = 0

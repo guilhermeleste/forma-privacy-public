@@ -1,0 +1,165 @@
+format = 1
+name = "adv_purpose_creep_3hop"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_purpose_creep_3hop"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "adv_3hop_purpose_creep_detected"
+operation = "run"
+application = "Creep3HopViolation"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Creep3HopViolation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PurposeCreepViolation"
+exact = 1
+
+[[case]]
+name = "adv_3hop_sensitive_violation_detected"
+operation = "run"
+application = "Creep3HopSensViolation"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Creep3HopSensViolation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationHasSensitiveViolation"
+exact = 1
+
+[[case]]
+name = "adv_3hop_not_lawful"
+operation = "run"
+application = "Creep3HopLawful"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Creep3HopLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 0
+
+[[case]]
+name = "adv_3hop_denied"
+operation = "run"
+application = "AuthorizeCreep3Hop"
+gas = 300000
+args = { op = "$op_ads_3hop" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeCreep3Hop"
+status = "DENIED"
+
+[[case]]
+name = "adv_3hop_declassified_no_creep"
+operation = "run"
+application = "Anon3HopCreep"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Anon3HopCreep"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PurposeCreepViolation"
+exact = 0
+
+[[case]]
+name = "adv_3hop_declassified_lawful"
+operation = "run"
+application = "Anon3HopLawful"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "Anon3HopLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "adv_3hop_declassified_granted"
+operation = "run"
+application = "AuthorizeDeclassified3Hop"
+gas = 300000
+args = { op = "$op_metrics_anon" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeDeclassified3Hop"
+status = "GRANTED"
+
+[[case]]
+name = "adv_3hop_noise_invariant_lawful"
+operation = "run"
+application = "NoiseOpLawful"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "NoiseOpLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "adv_3hop_noise_invariant_granted"
+operation = "run"
+application = "AuthorizeNoiseOp"
+gas = 300000
+args = { op = "$op_noise" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeNoiseOp"
+status = "GRANTED"
+
+[[case]]
+name = "adv_3hop_out_of_gas"
+operation = "run"
+application = "Creep3HopViolation"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "Creep3HopViolation"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "adv_3hop_low_gas_authorize_unresolved"
+operation = "run"
+application = "AuthorizeDeclassified3Hop"
+gas = 1
+args = { op = "$op_metrics_anon" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeDeclassified3Hop"
+status = "UNRESOLVED"

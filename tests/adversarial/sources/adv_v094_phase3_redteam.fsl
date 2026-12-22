@@ -1,0 +1,421 @@
+/// Cross-Jurisdiction Phase 3 Red-Team Suite (v0.9.4):
+/// Audits all 6 Phase 3 legal regimes side-by-side (`uk::gdpr`, `jp::appi`, `ind::dpdp`,
+/// `ca::pipeda`, `ca::qc::law25`, `br::eca_digital`) + `br::lgpd` baseline against:
+///   (A) Cross-Organization Authority Spoofing (FP-R01): rival `$rival_board` (standing only for
+///       `$rival_ctrl`, NOT `$org_a`) signs UK LIA, JP Notice, IN Sec. 5 Notice, PIPEDA Sec. 5(3),
+///       QC Sec. 17 PIA, and ECA High-Privacy Defaults -> ALL 6 DENIED;
+///   (B) Cross-Target Assessment Reuse (`AmbiguousReused*`): single favorable `$ass_reused_*` bound
+///       across two distinct `$org_a` targets in each of the 6 regimes -> ALL DENIED;
+///   (C) 6-Regime Statutory Divergence on a shared 15-year-old teen profiling operation
+///       (`$rt_op_global_teen_profile`): simultaneously admissible in `br::lgpd`, `uk::gdpr`, `jp::appi`,
+///       and `ca::pipeda`, while strictly DENIED under `br::eca_digital`, `ind::dpdp` Sec. 9(3), and
+///       `ca::qc::law25` Sec. 8.1!
+module forma::privacy::adversarial::adv_v094_phase3_redteam {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::eca_digital::sources
+    import forma::privacy::br::eca_digital::governance
+    import forma::privacy::uk::gdpr::sources
+    import forma::privacy::uk::gdpr::legal_bases
+    import forma::privacy::jp::appi::sources
+    import forma::privacy::jp::appi::governance
+    import forma::privacy::ind::dpdp::sources
+    import forma::privacy::ind::dpdp::governance
+    import forma::privacy::ca::pipeda::sources
+    import forma::privacy::ca::pipeda::governance
+    import forma::privacy::ca::qc::law25::sources
+    import forma::privacy::ca::qc::law25::governance
+    import forma::privacy::ca::qc::law25::transfers_pia
+
+    // Authorities (strictly party-scoped: NO IndependentSupervisoryAuthority!), controllers, clock
+    assert claim rt_ctrl_role : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $reg }
+
+    assert claim rt_auth_ab : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $org_a_board, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim rt_auth_ac : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $org_a_board, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim rt_auth_am : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $org_a_board, scope: $ScopeMinorBestInterest) { by : $reg }
+    assert claim rt_stand_a : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $org_a_board, governed_party: $org_a) { by : $reg }
+
+    assert claim rt_auth_rb : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $rival_board, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim rt_auth_rc : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $rival_board, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim rt_auth_rm : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $rival_board, scope: $ScopeMinorBestInterest) { by : $reg }
+    assert claim rt_stand_r : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $rival_board, governed_party: $rival_ctrl) { by : $reg }
+
+    assert claim rt_clk : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+
+    // Subjects & single-purpose datums
+    assert claim rt_teen_adol : forma::privacy::br::lgpd::minors_rights_transfers::AdolescentDataSubject(subject: $s_rt_teen) { by : $reg }
+    assert claim rt_teen_u18 : forma::privacy::br::eca_digital::governance::EcaDigitalMinorUnder18(subject: $s_rt_teen) { by : $reg }
+    assert claim rt_teen_dpdp : forma::privacy::ind::dpdp::governance::InDpdpProtectedChildSubject(subject: $s_rt_teen) { by : $reg }
+
+    assert claim rt_da_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_rt_adult, subject: $s_rt_adult) { by : $reg }
+    assert claim rt_da_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_rt_adult, purpose: $p_rt_srv) { by : $reg }
+    assert claim rt_da_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_rt_adult, universe: $UniverseDatumSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+
+    assert claim rt_dt_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_rt_teen, subject: $s_rt_teen) { by : $reg }
+    assert claim rt_dt_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_rt_teen, purpose: $p_rt_teen) { by : $reg }
+    assert claim rt_dt_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_rt_teen, universe: $UniverseDatumSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+
+    // =========================================================================
+    // SECTION A: CROSS-ORGANIZATION AUTHORITY SPOOFING (FP-R01) -> ALL 6 DENIED
+    // =========================================================================
+
+    // A1. UK GDPR LIA signed by $rival_board on $org_a op (core basis signed by $org_a_board) -> DENIED
+    assert claim a1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_uk_spoof) { by : $reg }
+    assert claim a1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_uk_spoof, datum: $d_rt_adult) { by : $reg }
+    assert claim a1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_uk_spoof, purpose: $p_rt_srv) { by : $reg }
+    assert claim a1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_spoof, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_spoof, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_spoof, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a1_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $rt_uk_spoof, basis: $b_a1, permission: $pm_a1) { by : $comp }
+    assert claim a1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_a1, kind: $UkGdprArt6fLegitimateInterests) { by : $comp }
+    assert claim a1_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_a1, operation: $rt_uk_spoof, assessment: $ass_a1_b) { by : $org_a_board }
+    assert claim a1_by : std::world::observation::AssessedBy(assessment: $ass_a1_b, assessor: $org_a_board) { by : $org_a_board }
+    assert claim a1_v : std::world::observation::AssessmentValue(assessment: $ass_a1_b, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim a1_lia : forma::privacy::uk::gdpr::legal_bases::UkGdprLiaBalancingClaimed(operation: $rt_uk_spoof, basis: $b_a1, assessment: $ass_spoof_uk) { by : $comp }
+    assert claim a1_lby : std::world::observation::AssessedBy(assessment: $ass_spoof_uk, assessor: $rival_board) { by : $rival_board }
+    assert claim a1_lv : std::world::observation::AssessmentValue(assessment: $ass_spoof_uk, assessment_value: $AssessmentFavorable) { by : $rival_board }
+
+    // A2. Japan APPI Art. 21 Purpose Notice signed by $rival_board -> DENIED
+    assert claim a2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_jp_spoof) { by : $reg }
+    assert claim a2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_jp_spoof, datum: $d_rt_adult) { by : $reg }
+    assert claim a2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_jp_spoof, purpose: $p_rt_srv) { by : $reg }
+    assert claim a2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_spoof, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_spoof, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_spoof, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a2_nt : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $rt_jp_spoof, assessment: $ass_spoof_jp) { by : $comp }
+    assert claim a2_nby : std::world::observation::AssessedBy(assessment: $ass_spoof_jp, assessor: $rival_board) { by : $rival_board }
+    assert claim a2_nv : std::world::observation::AssessmentValue(assessment: $ass_spoof_jp, assessment_value: $AssessmentFavorable) { by : $rival_board }
+
+    // A3. India DPDP Sec. 5 Notice signed by $rival_board (consent valid) -> DENIED
+    assert claim a3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_in_spoof) { by : $reg }
+    assert claim a3_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_in_spoof, datum: $d_rt_adult) { by : $reg }
+    assert claim a3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_in_spoof, purpose: $p_rt_srv) { by : $reg }
+    assert claim a3_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $rt_in_spoof, evaluated_at: $t_eval) { by : $clock }
+    assert claim a3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_spoof, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_spoof, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_spoof, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a3_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_spoof, universe: $UniverseOperationEvalTimes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a3_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_a3, subject: $s_rt_adult, basis: $b_a3, purpose: $p_rt_srv, granted_at: $t0) { by : $clog }
+    assert claim a3_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_a3, operation: $rt_in_spoof) { by : $clog }
+    assert claim a3_k : forma::privacy::core::basis::BasisHasKind(basis: $b_a3, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim a3_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $rt_in_spoof, assessment: $ass_spoof_in) { by : $comp }
+    assert claim a3_nby : std::world::observation::AssessedBy(assessment: $ass_spoof_in, assessor: $rival_board) { by : $rival_board }
+    assert claim a3_nv : std::world::observation::AssessmentValue(assessment: $ass_spoof_in, assessment_value: $AssessmentFavorable) { by : $rival_board }
+
+    // A4. Canada PIPEDA Sec. 5(3) Appropriate Purpose signed by $rival_board (implied consent signed by $org_a_board) -> DENIED
+    assert claim a4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_pip_spoof) { by : $reg }
+    assert claim a4_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_pip_spoof, datum: $d_rt_adult) { by : $reg }
+    assert claim a4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_pip_spoof, purpose: $p_rt_srv) { by : $reg }
+    assert claim a4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_spoof, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_spoof, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_spoof, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a4_im : forma::privacy::ca::pipeda::governance::PipedaImpliedConsentRecorded(operation: $rt_pip_spoof, assessment: $ass_a4_im) { by : $comp }
+    assert claim a4_iby : std::world::observation::AssessedBy(assessment: $ass_a4_im, assessor: $org_a_board) { by : $org_a_board }
+    assert claim a4_iv : std::world::observation::AssessmentValue(assessment: $ass_a4_im, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim a4_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $rt_pip_spoof, assessment: $ass_spoof_pip) { by : $comp }
+    assert claim a4_aby : std::world::observation::AssessedBy(assessment: $ass_spoof_pip, assessor: $rival_board) { by : $rival_board }
+    assert claim a4_av : std::world::observation::AssessmentValue(assessment: $ass_spoof_pip, assessment_value: $AssessmentFavorable) { by : $rival_board }
+
+    // A5. Quebec Law 25 Clean Base Op ($rt_op_qc_ok) GRANTED + Sec. 17 PIA Spoof Transfer ($rt_qc_tr_spoof) DENIED
+    assert claim a5o_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_op_qc_ok) { by : $reg }
+    assert claim a5o_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_op_qc_ok, datum: $d_rt_adult) { by : $reg }
+    assert claim a5o_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_op_qc_ok, purpose: $p_rt_srv) { by : $reg }
+    assert claim a5o_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $rt_op_qc_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim a5o_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_op_qc_ok, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a5o_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_op_qc_ok, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a5o_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_op_qc_ok, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a5o_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_op_qc_ok, universe: $UniverseOperationEvalTimes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a5o_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_qc_ok, subject: $s_rt_adult, basis: $b_qc_ok, purpose: $p_rt_srv, granted_at: $t0) { by : $clog }
+    assert claim a5o_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_qc_ok, operation: $rt_op_qc_ok) { by : $clog }
+    assert claim a5o_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_qc_ok) { by : $clog }
+    assert claim a5o_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $rt_op_qc_ok, consent: $c_qc_ok, subject: $s_rt_adult) { by : $clog }
+
+    assert claim a5t_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $rt_qc_tr_spoof, operation: $rt_op_qc_ok) { by : $reg }
+    assert claim a5t_at : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $rt_qc_tr_spoof, occurred_at: $t_eval) { by : $clock }
+    assert claim a5t_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $rt_qc_tr_spoof, mechanism: $mech_qc_spoof) { by : $comp }
+    assert claim a5t_wr : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17WrittenAgreementExecuted(transfer: $rt_qc_tr_spoof, mechanism: $mech_qc_spoof) { by : $comp }
+    assert claim a5t_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_qc_tr_spoof, universe: $UniverseTransferConditions, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a5t_pia : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17PiaClaimed(transfer: $rt_qc_tr_spoof, assessment: $ass_spoof_qc) { by : $comp }
+    assert claim a5t_by : std::world::observation::AssessedBy(assessment: $ass_spoof_qc, assessor: $rival_board) { by : $rival_board }
+    assert claim a5t_v : std::world::observation::AssessmentValue(assessment: $ass_spoof_qc, assessment_value: $AssessmentFavorable) { by : $rival_board }
+
+    // A6. Brazil ECA Digital High-Privacy Defaults signed by $rival_board (LGPD + age assurance valid by $org_a_board) -> LGPD GRANTED, ECA DENIED
+    assert claim a6_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_eca_spoof) { by : $reg }
+    assert claim a6_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_eca_spoof, datum: $d_rt_teen) { by : $reg }
+    assert claim a6_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_eca_spoof, purpose: $p_rt_teen) { by : $reg }
+    assert claim a6_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_spoof, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a6_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_spoof, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a6_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_spoof, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim a6_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $rt_eca_spoof, basis: $b_a6, permission: $pm_a6) { by : $comp }
+    assert claim a6_k : forma::privacy::core::basis::BasisHasKind(basis: $b_a6, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim a6_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_a6, operation: $rt_eca_spoof, assessment: $ass_a6_b) { by : $org_a_board }
+    assert claim a6_by : std::world::observation::AssessedBy(assessment: $ass_a6_b, assessor: $org_a_board) { by : $org_a_board }
+    assert claim a6_v : std::world::observation::AssessmentValue(assessment: $ass_a6_b, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim a6_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $rt_eca_spoof, subject: $s_rt_teen, assessment: $ass_a6_mi) { by : $org_a_board }
+    assert claim a6_miby : std::world::observation::AssessedBy(assessment: $ass_a6_mi, assessor: $org_a_board) { by : $org_a_board }
+    assert claim a6_miv : std::world::observation::AssessmentValue(assessment: $ass_a6_mi, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim a6_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $rt_eca_spoof) { by : $reg }
+    assert claim a6_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $rt_eca_spoof) { by : $reg }
+    assert claim a6_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $rt_eca_spoof, method_kind: $EcaAgeMethodDocumentVerification, assessment: $ass_a6_age) { by : $org_a_board }
+    assert claim a6_aby : std::world::observation::AssessedBy(assessment: $ass_a6_age, assessor: $org_a_board) { by : $org_a_board }
+    assert claim a6_av : std::world::observation::AssessmentValue(assessment: $ass_a6_age, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim a6_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $rt_eca_spoof, assessment: $ass_spoof_eca) { by : $comp }
+    assert claim a6_dby : std::world::observation::AssessedBy(assessment: $ass_spoof_eca, assessor: $rival_board) { by : $rival_board }
+    assert claim a6_dv : std::world::observation::AssessmentValue(assessment: $ass_spoof_eca, assessment_value: $AssessmentFavorable) { by : $rival_board }
+
+    // =========================================================================
+    // SECTION B: CROSS-TARGET ASSESSMENT REUSE -> ALL 6 DENIED
+    // =========================================================================
+
+    // B1. UK LIA shared favorable $ass_reused_uk_lia across 2 ops -> BOTH DENIED
+    assert claim b1_re_by : std::world::observation::AssessedBy(assessment: $ass_reused_uk_lia, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b1_re_v : std::world::observation::AssessmentValue(assessment: $ass_reused_uk_lia, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+
+    assert claim b1a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_uk_reuse_1) { by : $reg }
+    assert claim b1a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_uk_reuse_1, datum: $d_rt_adult) { by : $reg }
+    assert claim b1a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_uk_reuse_1, purpose: $p_rt_srv) { by : $reg }
+    assert claim b1a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_reuse_1, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b1a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_reuse_1, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b1a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_reuse_1, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b1a_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $rt_uk_reuse_1, basis: $b_b1a, permission: $pm_b1a) { by : $comp }
+    assert claim b1a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_b1a, kind: $UkGdprArt6fLegitimateInterests) { by : $comp }
+    assert claim b1a_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_b1a, operation: $rt_uk_reuse_1, assessment: $ass_b1a_ok) { by : $org_a_board }
+    assert claim b1a_by : std::world::observation::AssessedBy(assessment: $ass_b1a_ok, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b1a_v : std::world::observation::AssessmentValue(assessment: $ass_b1a_ok, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b1a_lia : forma::privacy::uk::gdpr::legal_bases::UkGdprLiaBalancingClaimed(operation: $rt_uk_reuse_1, basis: $b_b1a, assessment: $ass_reused_uk_lia) { by : $comp }
+
+    assert claim b1b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_uk_reuse_2) { by : $reg }
+    assert claim b1b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_uk_reuse_2, datum: $d_rt_adult) { by : $reg }
+    assert claim b1b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_uk_reuse_2, purpose: $p_rt_srv) { by : $reg }
+    assert claim b1b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_reuse_2, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b1b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_reuse_2, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b1b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_uk_reuse_2, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b1b_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $rt_uk_reuse_2, basis: $b_b1b, permission: $pm_b1b) { by : $comp }
+    assert claim b1b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_b1b, kind: $UkGdprArt6fLegitimateInterests) { by : $comp }
+    assert claim b1b_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_b1b, operation: $rt_uk_reuse_2, assessment: $ass_b1b_ok) { by : $org_a_board }
+    assert claim b1b_by : std::world::observation::AssessedBy(assessment: $ass_b1b_ok, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b1b_v : std::world::observation::AssessmentValue(assessment: $ass_b1b_ok, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b1b_lia : forma::privacy::uk::gdpr::legal_bases::UkGdprLiaBalancingClaimed(operation: $rt_uk_reuse_2, basis: $b_b1b, assessment: $ass_reused_uk_lia) { by : $comp }
+
+    // B2. Japan APPI Art. 21 Purpose Notice shared $ass_reused_jp across 2 ops -> BOTH DENIED
+    assert claim b2_re_by : std::world::observation::AssessedBy(assessment: $ass_reused_jp, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b2_re_v : std::world::observation::AssessmentValue(assessment: $ass_reused_jp, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+
+    assert claim b2a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_jp_reuse_1) { by : $reg }
+    assert claim b2a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_jp_reuse_1, datum: $d_rt_adult) { by : $reg }
+    assert claim b2a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_jp_reuse_1, purpose: $p_rt_srv) { by : $reg }
+    assert claim b2a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_reuse_1, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b2a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_reuse_1, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b2a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_reuse_1, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b2a_nt : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $rt_jp_reuse_1, assessment: $ass_reused_jp) { by : $comp }
+
+    assert claim b2b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_jp_reuse_2) { by : $reg }
+    assert claim b2b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_jp_reuse_2, datum: $d_rt_adult) { by : $reg }
+    assert claim b2b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_jp_reuse_2, purpose: $p_rt_srv) { by : $reg }
+    assert claim b2b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_reuse_2, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b2b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_reuse_2, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b2b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_jp_reuse_2, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b2b_nt : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $rt_jp_reuse_2, assessment: $ass_reused_jp) { by : $comp }
+
+    // B3. India DPDP Sec. 5 Notice shared $ass_reused_in across 2 ops -> BOTH DENIED
+    assert claim b3_re_by : std::world::observation::AssessedBy(assessment: $ass_reused_in, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b3_re_v : std::world::observation::AssessmentValue(assessment: $ass_reused_in, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+
+    assert claim b3a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_in_reuse_1) { by : $reg }
+    assert claim b3a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_in_reuse_1, datum: $d_rt_adult) { by : $reg }
+    assert claim b3a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_in_reuse_1, purpose: $p_rt_srv) { by : $reg }
+    assert claim b3a_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $rt_in_reuse_1, evaluated_at: $t_eval) { by : $clock }
+    assert claim b3a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_reuse_1, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b3a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_reuse_1, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b3a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_reuse_1, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b3a_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_reuse_1, universe: $UniverseOperationEvalTimes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b3a_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_b3a, subject: $s_rt_adult, basis: $b_b3a, purpose: $p_rt_srv, granted_at: $t0) { by : $clog }
+    assert claim b3a_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_b3a, operation: $rt_in_reuse_1) { by : $clog }
+    assert claim b3a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_b3a, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim b3a_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $rt_in_reuse_1, assessment: $ass_reused_in) { by : $comp }
+
+    assert claim b3b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_in_reuse_2) { by : $reg }
+    assert claim b3b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_in_reuse_2, datum: $d_rt_adult) { by : $reg }
+    assert claim b3b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_in_reuse_2, purpose: $p_rt_srv) { by : $reg }
+    assert claim b3b_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $rt_in_reuse_2, evaluated_at: $t_eval) { by : $clock }
+    assert claim b3b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_reuse_2, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b3b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_reuse_2, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b3b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_reuse_2, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b3b_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_in_reuse_2, universe: $UniverseOperationEvalTimes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b3b_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_b3b, subject: $s_rt_adult, basis: $b_b3b, purpose: $p_rt_srv, granted_at: $t0) { by : $clog }
+    assert claim b3b_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_b3b, operation: $rt_in_reuse_2) { by : $clog }
+    assert claim b3b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_b3b, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim b3b_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $rt_in_reuse_2, assessment: $ass_reused_in) { by : $comp }
+
+    // B4. Canada PIPEDA Sec. 5(3) shared $ass_reused_pip across 2 ops -> BOTH DENIED
+    assert claim b4_re_by : std::world::observation::AssessedBy(assessment: $ass_reused_pip, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b4_re_v : std::world::observation::AssessmentValue(assessment: $ass_reused_pip, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+
+    assert claim b4a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_pip_reuse_1) { by : $reg }
+    assert claim b4a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_pip_reuse_1, datum: $d_rt_adult) { by : $reg }
+    assert claim b4a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_pip_reuse_1, purpose: $p_rt_srv) { by : $reg }
+    assert claim b4a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_reuse_1, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b4a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_reuse_1, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b4a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_reuse_1, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b4a_im : forma::privacy::ca::pipeda::governance::PipedaImpliedConsentRecorded(operation: $rt_pip_reuse_1, assessment: $ass_b4a_im) { by : $comp }
+    assert claim b4a_iby : std::world::observation::AssessedBy(assessment: $ass_b4a_im, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b4a_iv : std::world::observation::AssessmentValue(assessment: $ass_b4a_im, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b4a_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $rt_pip_reuse_1, assessment: $ass_reused_pip) { by : $comp }
+
+    assert claim b4b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_pip_reuse_2) { by : $reg }
+    assert claim b4b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_pip_reuse_2, datum: $d_rt_adult) { by : $reg }
+    assert claim b4b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_pip_reuse_2, purpose: $p_rt_srv) { by : $reg }
+    assert claim b4b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_reuse_2, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b4b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_reuse_2, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b4b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_pip_reuse_2, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b4b_im : forma::privacy::ca::pipeda::governance::PipedaImpliedConsentRecorded(operation: $rt_pip_reuse_2, assessment: $ass_b4b_im) { by : $comp }
+    assert claim b4b_iby : std::world::observation::AssessedBy(assessment: $ass_b4b_im, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b4b_iv : std::world::observation::AssessmentValue(assessment: $ass_b4b_im, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b4b_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $rt_pip_reuse_2, assessment: $ass_reused_pip) { by : $comp }
+
+    // B5. Quebec Law 25 Sec. 17 PIA shared $ass_reused_qc across 2 transfers -> BOTH DENIED
+    assert claim b5_re_by : std::world::observation::AssessedBy(assessment: $ass_reused_qc, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b5_re_v : std::world::observation::AssessmentValue(assessment: $ass_reused_qc, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+
+    assert claim b5a_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $rt_qc_tr_reuse_1, operation: $rt_op_qc_ok) { by : $reg }
+    assert claim b5a_at : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $rt_qc_tr_reuse_1, occurred_at: $t_eval) { by : $clock }
+    assert claim b5a_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $rt_qc_tr_reuse_1, mechanism: $mech_qc_r1) { by : $comp }
+    assert claim b5a_wr : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17WrittenAgreementExecuted(transfer: $rt_qc_tr_reuse_1, mechanism: $mech_qc_r1) { by : $comp }
+    assert claim b5a_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_qc_tr_reuse_1, universe: $UniverseTransferConditions, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b5a_pia : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17PiaClaimed(transfer: $rt_qc_tr_reuse_1, assessment: $ass_reused_qc) { by : $comp }
+
+    assert claim b5b_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $rt_qc_tr_reuse_2, operation: $rt_op_qc_ok) { by : $reg }
+    assert claim b5b_at : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $rt_qc_tr_reuse_2, occurred_at: $t_eval) { by : $clock }
+    assert claim b5b_m : forma::privacy::core::disclosure::TransferUsesMechanism(transfer: $rt_qc_tr_reuse_2, mechanism: $mech_qc_r2) { by : $comp }
+    assert claim b5b_wr : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17WrittenAgreementExecuted(transfer: $rt_qc_tr_reuse_2, mechanism: $mech_qc_r2) { by : $comp }
+    assert claim b5b_cl : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_qc_tr_reuse_2, universe: $UniverseTransferConditions, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b5b_pia : forma::privacy::ca::qc::law25::transfers_pia::QcLaw25Sec17PiaClaimed(transfer: $rt_qc_tr_reuse_2, assessment: $ass_reused_qc) { by : $comp }
+
+    // B6. ECA Digital High-Privacy Defaults shared $ass_reused_eca across 2 teen ops -> LGPD GRANTED, BOTH ECA DENIED
+    assert claim b6_re_by : std::world::observation::AssessedBy(assessment: $ass_reused_eca, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b6_re_v : std::world::observation::AssessmentValue(assessment: $ass_reused_eca, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+
+    assert claim b6a_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_eca_reuse_1) { by : $reg }
+    assert claim b6a_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_eca_reuse_1, datum: $d_rt_teen) { by : $reg }
+    assert claim b6a_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_eca_reuse_1, purpose: $p_rt_teen) { by : $reg }
+    assert claim b6a_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_reuse_1, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b6a_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_reuse_1, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b6a_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_reuse_1, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b6a_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $rt_eca_reuse_1, basis: $b_b6a, permission: $pm_b6a) { by : $comp }
+    assert claim b6a_k : forma::privacy::core::basis::BasisHasKind(basis: $b_b6a, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim b6a_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_b6a, operation: $rt_eca_reuse_1, assessment: $ass_b6a_b) { by : $org_a_board }
+    assert claim b6a_by : std::world::observation::AssessedBy(assessment: $ass_b6a_b, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b6a_v : std::world::observation::AssessmentValue(assessment: $ass_b6a_b, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b6a_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $rt_eca_reuse_1, subject: $s_rt_teen, assessment: $ass_b6a_mi) { by : $org_a_board }
+    assert claim b6a_miby : std::world::observation::AssessedBy(assessment: $ass_b6a_mi, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b6a_miv : std::world::observation::AssessmentValue(assessment: $ass_b6a_mi, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b6a_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $rt_eca_reuse_1) { by : $reg }
+    assert claim b6a_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $rt_eca_reuse_1) { by : $reg }
+    assert claim b6a_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $rt_eca_reuse_1, method_kind: $EcaAgeMethodDocumentVerification, assessment: $ass_b6a_age) { by : $org_a_board }
+    assert claim b6a_aby : std::world::observation::AssessedBy(assessment: $ass_b6a_age, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b6a_av : std::world::observation::AssessmentValue(assessment: $ass_b6a_age, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b6a_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $rt_eca_reuse_1, assessment: $ass_reused_eca) { by : $comp }
+
+    assert claim b6b_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_eca_reuse_2) { by : $reg }
+    assert claim b6b_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_eca_reuse_2, datum: $d_rt_teen) { by : $reg }
+    assert claim b6b_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_eca_reuse_2, purpose: $p_rt_teen) { by : $reg }
+    assert claim b6b_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_reuse_2, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b6b_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_reuse_2, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b6b_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_eca_reuse_2, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim b6b_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $rt_eca_reuse_2, basis: $b_b6b, permission: $pm_b6b) { by : $comp }
+    assert claim b6b_k : forma::privacy::core::basis::BasisHasKind(basis: $b_b6b, kind: $LgpdArt7ContractExecution) { by : $comp }
+    assert claim b6b_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_b6b, operation: $rt_eca_reuse_2, assessment: $ass_b6b_b) { by : $org_a_board }
+    assert claim b6b_by : std::world::observation::AssessedBy(assessment: $ass_b6b_b, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b6b_v : std::world::observation::AssessmentValue(assessment: $ass_b6b_b, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b6b_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $rt_eca_reuse_2, subject: $s_rt_teen, assessment: $ass_b6b_mi) { by : $org_a_board }
+    assert claim b6b_miby : std::world::observation::AssessedBy(assessment: $ass_b6b_mi, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b6b_miv : std::world::observation::AssessmentValue(assessment: $ass_b6b_mi, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b6b_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $rt_eca_reuse_2) { by : $reg }
+    assert claim b6b_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $rt_eca_reuse_2) { by : $reg }
+    assert claim b6b_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $rt_eca_reuse_2, method_kind: $EcaAgeMethodDocumentVerification, assessment: $ass_b6b_age) { by : $org_a_board }
+    assert claim b6b_aby : std::world::observation::AssessedBy(assessment: $ass_b6b_age, assessor: $org_a_board) { by : $org_a_board }
+    assert claim b6b_av : std::world::observation::AssessmentValue(assessment: $ass_b6b_age, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim b6b_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $rt_eca_reuse_2, assessment: $ass_reused_eca) { by : $comp }
+
+    // =========================================================================
+    // SECTION C: 6-REGIME DIVERGENCE ON SHARED GLOBAL TEEN PROFILING OPERATION
+    // =========================================================================
+    // 15-year-old adolescent $s_rt_teen ($d_rt_teen, $p_rt_teen) w/ favorable consent across
+    // LGPD / UK GDPR / JP APPI / IN DPDP / CA PIPEDA / QC Law 25, PLUS teen behavioral tracking/profiling:
+    //   - br::lgpd        -> GRANTED (Adolescent w/ consent + Art. 14 favorable best interest)
+    //   - uk::gdpr        -> GRANTED (15y >= 13 UK GDPR digital consent threshold)
+    //   - jp::appi        -> GRANTED (Art. 21 Purpose Notice favorable)
+    //   - ca::pipeda      -> GRANTED (Appropriate Purpose favorable + Express Consent)
+    //   - br::eca_digital -> DENIED  (<18 behavioral profiling strictly prohibited)
+    //   - ind::dpdp       -> DENIED  (<18 Sec. 9(3) behavioral tracking & monitoring strictly prohibited)
+    //   - ca::qc::law25   -> DENIED  (Sec. 8.1 tracking/profiling without separate opt-in)
+    assert claim c_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $org_a, privacy_role: $role_controller, operation: $rt_op_global_teen_profile) { by : $reg }
+    assert claim c_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $rt_op_global_teen_profile, datum: $d_rt_teen) { by : $reg }
+    assert claim c_p : forma::privacy::core::processing::OperationHasPurpose(operation: $rt_op_global_teen_profile, purpose: $p_rt_teen) { by : $reg }
+    assert claim c_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $rt_op_global_teen_profile, evaluated_at: $t_eval) { by : $clock }
+    assert claim c_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_op_global_teen_profile, universe: $UniverseOperationData, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim c_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_op_global_teen_profile, universe: $UniverseOperationSubjects, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim c_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_op_global_teen_profile, universe: $UniverseOperationPurposes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+    assert claim c_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $rt_op_global_teen_profile, universe: $UniverseOperationEvalTimes, authority: $org_a_board, closure_basis: $cb) { by : $org_a_board }
+
+    // LGPD + ECA Digital
+    assert claim c_lg_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_rt_lgpd, subject: $s_rt_teen, basis: $b_rt_lgpd, purpose: $p_rt_teen, granted_at: $t0) { by : $clog }
+    assert claim c_lg_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_rt_lgpd, operation: $rt_op_global_teen_profile) { by : $clog }
+    assert claim c_lg_k : forma::privacy::core::basis::BasisHasKind(basis: $b_rt_lgpd, kind: $LgpdArt7Consent) { by : $clog }
+    assert claim c_lg_mi : forma::privacy::br::lgpd::minors_rights_transfers::MinorBestInterestAssessed(operation: $rt_op_global_teen_profile, subject: $s_rt_teen, assessment: $ass_c_mi) { by : $org_a_board }
+    assert claim c_lg_miby : std::world::observation::AssessedBy(assessment: $ass_c_mi, assessor: $org_a_board) { by : $org_a_board }
+    assert claim c_lg_miv : std::world::observation::AssessmentValue(assessment: $ass_c_mi, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim c_eca_acc : forma::privacy::br::eca_digital::governance::EcaDigitalMinorAccessibleService(operation: $rt_op_global_teen_profile) { by : $reg }
+    assert claim c_eca_ag : forma::privacy::br::eca_digital::governance::EcaDigitalAgeGatedServiceOperation(operation: $rt_op_global_teen_profile) { by : $reg }
+    assert claim c_eca_age : forma::privacy::br::eca_digital::governance::EcaDigitalAgeAssuranceClaimed(operation: $rt_op_global_teen_profile, method_kind: $EcaAgeMethodDocumentVerification, assessment: $ass_c_age) { by : $org_a_board }
+    assert claim c_eca_aby : std::world::observation::AssessedBy(assessment: $ass_c_age, assessor: $org_a_board) { by : $org_a_board }
+    assert claim c_eca_av : std::world::observation::AssessmentValue(assessment: $ass_c_age, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim c_eca_def : forma::privacy::br::eca_digital::governance::EcaDigitalHighPrivacyDefaultsClaimed(operation: $rt_op_global_teen_profile, assessment: $ass_c_def) { by : $org_a_board }
+    assert claim c_eca_dby : std::world::observation::AssessedBy(assessment: $ass_c_def, assessor: $org_a_board) { by : $org_a_board }
+    assert claim c_eca_dv : std::world::observation::AssessmentValue(assessment: $ass_c_def, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim c_eca_bp : forma::privacy::br::eca_digital::governance::EcaDigitalBehavioralProfilingOfMinor(operation: $rt_op_global_teen_profile) { by : $comp }
+
+    // UK GDPR (15y >= 13 digital consent threshold)
+    assert claim c_uk_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_rt_uk, subject: $s_rt_teen, basis: $b_rt_uk, purpose: $p_rt_teen, granted_at: $t0) { by : $clog }
+    assert claim c_uk_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_rt_uk, operation: $rt_op_global_teen_profile) { by : $clog }
+    assert claim c_uk_k : forma::privacy::core::basis::BasisHasKind(basis: $b_rt_uk, kind: $UkGdprArt6aConsent) { by : $clog }
+
+    // JP APPI (Art. 21 Purpose Notice)
+    assert claim c_jp_nt : forma::privacy::jp::appi::governance::JpAppiPurposeNoticeClaimed(operation: $rt_op_global_teen_profile, assessment: $ass_c_jp) { by : $comp }
+    assert claim c_jp_nby : std::world::observation::AssessedBy(assessment: $ass_c_jp, assessor: $org_a_board) { by : $org_a_board }
+    assert claim c_jp_nv : std::world::observation::AssessmentValue(assessment: $ass_c_jp, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+
+    // IN DPDP (Sec. 5 Notice + Sec. 6 Consent + Sec. 9(3) tracking ban triggers despite consent)
+    assert claim c_in_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_rt_in, subject: $s_rt_teen, basis: $b_rt_in, purpose: $p_rt_teen, granted_at: $t0) { by : $clog }
+    assert claim c_in_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_rt_in, operation: $rt_op_global_teen_profile) { by : $clog }
+    assert claim c_in_k : forma::privacy::core::basis::BasisHasKind(basis: $b_rt_in, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim c_in_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $rt_op_global_teen_profile, assessment: $ass_c_in) { by : $comp }
+    assert claim c_in_nby : std::world::observation::AssessedBy(assessment: $ass_c_in, assessor: $org_a_board) { by : $org_a_board }
+    assert claim c_in_nv : std::world::observation::AssessmentValue(assessment: $ass_c_in, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim c_in_tr : forma::privacy::ind::dpdp::governance::InDpdpChildBehavioralTracking(operation: $rt_op_global_teen_profile) { by : $comp }
+
+    // CA PIPEDA (Sec. 5(3) Appropriate Purpose + Express Consent)
+    assert claim c_pip_ap : forma::privacy::ca::pipeda::governance::PipedaAppropriatePurposeClaimed(operation: $rt_op_global_teen_profile, assessment: $ass_c_pip) { by : $comp }
+    assert claim c_pip_aby : std::world::observation::AssessedBy(assessment: $ass_c_pip, assessor: $org_a_board) { by : $org_a_board }
+    assert claim c_pip_av : std::world::observation::AssessmentValue(assessment: $ass_c_pip, assessment_value: $AssessmentFavorable) { by : $org_a_board }
+    assert claim c_pip_ec : forma::privacy::ca::pipeda::governance::PipedaExpressConsentRecorded(operation: $rt_op_global_teen_profile, consent: $c_rt_uk, subject: $s_rt_teen) { by : $clog }
+
+    // QC Law 25 (Separate manifest consent recorded, BUT Sec. 8.1 tracking/profiling lacks opt-in)
+    assert claim c_qc_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_rt_qc, subject: $s_rt_teen, basis: $b_rt_qc, purpose: $p_rt_teen, granted_at: $t0) { by : $clog }
+    assert claim c_qc_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_rt_qc, operation: $rt_op_global_teen_profile) { by : $clog }
+    assert claim c_qc_sep : forma::privacy::ca::qc::law25::governance::QcLaw25ConsentPresentedSeparately(consent: $c_rt_qc) { by : $clog }
+    assert claim c_qc_mc : forma::privacy::ca::qc::law25::governance::QcLaw25ManifestConsentRecorded(operation: $rt_op_global_teen_profile, consent: $c_rt_qc, subject: $s_rt_teen) { by : $clog }
+    assert claim c_qc_trk : forma::privacy::ca::qc::law25::governance::QcLaw25UsesTrackingLocationProfiling(operation: $rt_op_global_teen_profile) { by : $comp }
+}

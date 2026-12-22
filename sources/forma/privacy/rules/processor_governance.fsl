@@ -1,0 +1,163 @@
+/// FormaPrivacy general processor governance rules: instruction scope compliance
+/// (Controller -> Processor -> Subprocessor), detection of out-of-scope processing
+/// and unauthorized subprocessor engagement, and target-bound admissibility gate.
+module forma::privacy::rules::processor_governance {
+    import std::world::party
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::processing
+
+    content PrivacyProcessorGovernanceContext
+
+    relation ProcessorInstructionDeviation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role processor: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedSubprocessorEngagement {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role processor: std::world::party::Party
+        role subprocessor: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation OperationHasProcessorGovernanceViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation AuthorizedProcessorInChain {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role processor: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation ProcessorGovernanceAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role controller: std::world::party::Party
+        role processor: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    rule DetectProcessorInstructionDeviation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::ProcessorInstructedBy(operation: ?op, processor: ?proc, controller: ?ctrl)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf forma::privacy::core::roles::ProcessorInstructionScope(
+            operation: ?op,
+            controller: ?ctrl,
+            processor: ?proc,
+            purpose: ?p
+        )
+        derive positive ProcessorInstructionDeviation(operation: ?op, processor: ?proc, purpose: ?p)
+    }
+
+    rule DeriveAuthorizedProcessorChainBase using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::ProcessorInstructedBy(operation: ?op, processor: ?proc, controller: ?ctrl)
+        derive positive AuthorizedProcessorInChain(operation: ?op, controller: ?ctrl, processor: ?proc)
+    }
+
+    rule DeriveAuthorizedProcessorChainStep using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AuthorizedProcessorInChain(operation: ?op, controller: ?ctrl, processor: ?parent)
+        when forma::privacy::core::roles::SubprocessorEngagedBy(operation: ?op, subprocessor: ?sub, processor: ?parent)
+        when forma::privacy::core::roles::SubprocessorAuthorizedByController(
+            operation: ?op,
+            controller: ?ctrl,
+            processor: ?parent,
+            subprocessor: ?sub
+        )
+        derive positive AuthorizedProcessorInChain(operation: ?op, controller: ?ctrl, processor: ?sub)
+    }
+
+    rule DetectUnauthorizedSubprocessorEngagement using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when AuthorizedProcessorInChain(operation: ?op, controller: ?ctrl, processor: ?proc)
+        when forma::privacy::core::roles::SubprocessorEngagedBy(operation: ?op, subprocessor: ?sub, processor: ?proc)
+        naf forma::privacy::core::roles::SubprocessorAuthorizedByController(
+            operation: ?op,
+            controller: ?ctrl,
+            processor: ?proc,
+            subprocessor: ?sub
+        )
+        derive positive UnauthorizedSubprocessorEngagement(operation: ?op, processor: ?proc, subprocessor: ?sub)
+    }
+
+    rule DetectOrphanSubprocessorEngagement using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when forma::privacy::core::roles::SubprocessorEngagedBy(operation: ?op, subprocessor: ?sub, processor: ?proc)
+        naf AuthorizedProcessorInChain(operation: ?op, controller: ?ctrl, processor: ?proc)
+        derive positive UnauthorizedSubprocessorEngagement(operation: ?op, processor: ?proc, subprocessor: ?sub)
+    }
+
+    rule ProjectViolationFromInstructionDeviation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when ProcessorInstructionDeviation(operation: ?op, processor: ?proc, purpose: ?p)
+        derive positive OperationHasProcessorGovernanceViolation(operation: ?op)
+    }
+
+    rule ProjectViolationFromUnauthorizedSubprocessor using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when UnauthorizedSubprocessorEngagement(operation: ?op, processor: ?proc, subprocessor: ?sub)
+        derive positive OperationHasProcessorGovernanceViolation(operation: ?op)
+    }
+
+    rule DeriveProcessorGovernanceAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::roles::ProcessorInstructedBy(operation: ?op, processor: ?proc, controller: ?ctrl)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when forma::privacy::core::roles::ProcessorInstructionScope(
+            operation: ?op,
+            controller: ?ctrl,
+            processor: ?proc,
+            purpose: ?p
+        )
+        naf OperationHasProcessorGovernanceViolation(operation: ?op)
+        derive positive ProcessorGovernanceAdmissible(operation: ?op, controller: ?ctrl, processor: ?proc)
+    }
+
+    policy ProcessorGovernancePolicy using PrivacyProcessorGovernanceContext {
+        clause allow {
+            where $processor_governance_admissible
+            note: "processor engagement requires closed operation world, declared instruction scope matching every operation purpose, and no unauthorized subprocessor"
+        }
+    }
+
+    infer CheckProcessorGovernanceAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal ProcessorGovernanceAdmissible(operation: $op, controller: ?ctrl, processor: ?proc)
+    }
+
+    infer CheckProcessorInstructionDeviation($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal ProcessorInstructionDeviation(operation: $op, processor: ?proc, purpose: ?p)
+    }
+
+    infer CheckUnauthorizedSubprocessorEngagement($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal UnauthorizedSubprocessorEngagement(operation: $op, processor: ?proc, subprocessor: ?sub)
+    }
+
+    authorize AuthorizeProcessorGovernance($op: forma::privacy::core::foundation::ProcessingOperation) using ProcessorGovernancePolicy {
+        authority : PrivacyProcessorGovernanceContext
+        processor_governance_admissible : CheckProcessorGovernanceAdmissible(op: $op)
+    }
+
+    export {
+        PrivacyProcessorGovernanceContext,
+        ProcessorInstructionDeviation,
+        UnauthorizedSubprocessorEngagement,
+        OperationHasProcessorGovernanceViolation,
+        AuthorizedProcessorInChain,
+        ProcessorGovernanceAdmissible,
+        DetectProcessorInstructionDeviation,
+        DeriveAuthorizedProcessorChainBase,
+        DeriveAuthorizedProcessorChainStep,
+        DetectUnauthorizedSubprocessorEngagement,
+        DetectOrphanSubprocessorEngagement,
+        ProjectViolationFromInstructionDeviation,
+        ProjectViolationFromUnauthorizedSubprocessor,
+        DeriveProcessorGovernanceAdmissible,
+        ProcessorGovernancePolicy,
+        CheckProcessorGovernanceAdmissible,
+        CheckProcessorInstructionDeviation,
+        CheckUnauthorizedSubprocessorEngagement,
+        AuthorizeProcessorGovernance
+    }
+}

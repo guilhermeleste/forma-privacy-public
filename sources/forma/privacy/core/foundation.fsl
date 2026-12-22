@@ -1,0 +1,836 @@
+/// FormaPrivacy universal core foundation: scoped privacy roles, party-situated vs.
+/// supervisory authority competence with temporal validity and target uniqueness (FP-R01),
+/// concrete authority-scope markers (T-02), automatic contradiction detection over stratified
+/// assessment outcomes (favorable / unfavorable / inconclusive), situated world-closure
+/// universes (T-03, FP-R02, FP-R03), and target-bound normative applicability.
+module forma::privacy::core::foundation {
+    import std::world::party
+    import std::world::normative
+    import std::world::observation
+    import std::world::time
+
+    type PrivacyGovernedTarget
+    type PrivacyRole specializes std::world::party::Role
+    type LegalBasisPermission specializes std::world::normative::Permission
+    type ProcessingOperation specializes PrivacyGovernedTarget
+    type NormativeBasis
+    type AuthorityScope
+    type ClosureUniverse
+    type ClosureBasis
+    type AssessmentOutcomeValue
+    type AssessmentGateTag
+
+    subtype PrivacyRole <: std::world::party::Role
+    subtype LegalBasisPermission <: std::world::normative::Permission
+    subtype ProcessingOperation <: PrivacyGovernedTarget
+
+    relation ScopedPrivacyRole {
+        role holder: std::world::party::Party
+        role privacy_role: PrivacyRole
+        role operation: ProcessingOperation
+    }
+
+    relation RoleDesignatesController {
+        role privacy_role: PrivacyRole
+    }
+
+    relation BasisClaimedForOperation {
+        role operation: ProcessingOperation
+        role basis: NormativeBasis
+        role permission: LegalBasisPermission
+    }
+
+    relation CompetentPrivacyAuthority {
+        role authority: std::world::party::Party
+        role scope: AuthorityScope
+    }
+
+    // FP-R01: Situated authority jurisdiction — organizational authorities are scoped to a
+    // governed party/controller, whereas supervisory/independent authorities hold explicit
+    // cross-entity standing. Bare CompetentPrivacyAuthority without standing never admits.
+    relation AuthorityStandingForParty {
+        role authority: std::world::party::Party
+        role governed_party: std::world::party::Party
+    }
+
+    relation IndependentSupervisoryAuthority {
+        role authority: std::world::party::Party
+    }
+
+    relation AuthorityHasStanding {
+        role authority: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation AuthorityCompetenceInterval {
+        role authority: std::world::party::Party
+        role scope: AuthorityScope
+        role validity_interval: std::world::time::Interval
+    }
+
+    relation AuthorityCompetenceRevoked {
+        role authority: std::world::party::Party
+        role scope: AuthorityScope
+    }
+
+    relation TargetGovernedByParty {
+        role target: PrivacyGovernedTarget
+        role governed_party: std::world::party::Party
+    }
+
+    relation TargetEffectiveParty {
+        role target: PrivacyGovernedTarget
+        role governed_party: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation AuthorityCompetentForParty {
+        role authority: std::world::party::Party
+        role governed_party: std::world::party::Party
+        role scope: AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation AuthorityCompetentForOperation {
+        role authority: std::world::party::Party
+        role operation: ProcessingOperation
+        role scope: AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation AuthorityCompetentForTarget {
+        role authority: std::world::party::Party
+        role target: PrivacyGovernedTarget
+        role scope: AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation UnauthorizedCrossPartyAuthority {
+        role authority: std::world::party::Party
+        role target: PrivacyGovernedTarget
+        role scope: AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    // Concrete authority-scope taxonomy (T-02): prevents cross-scope authority laundering.
+    relation ScopeIsBasisAssessment {
+        role scope: AuthorityScope
+    }
+
+    relation ScopeIsWorldClosure {
+        role scope: AuthorityScope
+    }
+
+    relation ScopeIsAnonymization {
+        role scope: AuthorityScope
+    }
+
+    relation ScopeIsPurposeCompatibility {
+        role scope: AuthorityScope
+    }
+
+    relation ScopeIsMinorBestInterest {
+        role scope: AuthorityScope
+    }
+
+    relation ScopeIsReidentification {
+        role scope: AuthorityScope
+    }
+
+    relation ScopeIsIncidentRisk {
+        role scope: AuthorityScope
+    }
+
+    relation ScopeIsRepresentationVerification {
+        role scope: AuthorityScope
+    }
+
+    relation ScopeIsSensitivityClassification {
+        role scope: AuthorityScope
+    }
+
+    relation AssessmentOutcomeIsFavorable {
+        role value: AssessmentOutcomeValue
+    }
+
+    relation AssessmentOutcomeIsUnfavorable {
+        role value: AssessmentOutcomeValue
+    }
+
+    relation AssessmentOutcomeIsInconclusive {
+        role value: AssessmentOutcomeValue
+    }
+
+    // FP-R01: Temporal validity, target binding, and automatic intra-assessment contradiction.
+    relation AssessmentValidityInterval {
+        role assessment: std::world::observation::Assessment
+        role validity_interval: std::world::time::Interval
+    }
+
+    relation AssessmentEvaluatedAt {
+        role assessment: std::world::observation::Assessment
+        role evaluated_at: std::world::time::Instant
+    }
+
+    relation AssessmentHasEvaluatedAt {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AssessmentRevokedOrExpired {
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AssessmentTemporallyInvalid {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AssessmentOutsideAuthorityTerm {
+        role assessment: std::world::observation::Assessment
+        role authority: std::world::party::Party
+        role scope: AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation SelfContradictoryAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AssessmentBoundToTarget {
+        role assessment: std::world::observation::Assessment
+        role target: PrivacyGovernedTarget
+    }
+
+    relation ReusedAssessmentAcrossTargets {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation AssessmentDisputed {
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AssessmentUsedForGate {
+        role assessment: std::world::observation::Assessment
+        role gate_tag: AssessmentGateTag
+        premise_origin : $consequence_only
+    }
+
+    relation GateTagIsBasisSupport {
+        role gate_tag: AssessmentGateTag
+    }
+
+    relation AdmittedAssessment {
+        role assessment: std::world::observation::Assessment
+        role assessor: std::world::party::Party
+        role scope: AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation AdmittedUnfavorableAssessment {
+        role assessment: std::world::observation::Assessment
+        role assessor: std::world::party::Party
+        role scope: AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation AdmittedInconclusiveAssessment {
+        role assessment: std::world::observation::Assessment
+        role assessor: std::world::party::Party
+        role scope: AuthorityScope
+        premise_origin : $consequence_only
+    }
+
+    relation BasisClaimSubstantiated {
+        role operation: ProcessingOperation
+        role basis: NormativeBasis
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation FoundationBasisDisputedByAssessment {
+        role operation: ProcessingOperation
+        role basis: NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation WorldClosureAttestation {
+        role target: PrivacyGovernedTarget
+        role universe: ClosureUniverse
+        role authority: std::world::party::Party
+        role closure_basis: ClosureBasis
+    }
+
+    relation ClosureAttestationDisputed {
+        role target: PrivacyGovernedTarget
+        role universe: ClosureUniverse
+    }
+
+    relation ValidWorldClosure {
+        role target: PrivacyGovernedTarget
+        role universe: ClosureUniverse
+        premise_origin : $consequence_only
+    }
+
+    relation OperationCoreClosuresValid {
+        role operation: ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation UniverseIsOperationSubjects {
+        role universe: ClosureUniverse
+    }
+
+    relation UniverseIsOperationData {
+        role universe: ClosureUniverse
+    }
+
+    relation UniverseIsOperationPurposes {
+        role universe: ClosureUniverse
+    }
+
+    relation UniverseIsDatumSubjects {
+        role universe: ClosureUniverse
+    }
+
+    relation UniverseIsOperationEvalTimes {
+        role universe: ClosureUniverse
+    }
+
+    relation UniverseIsRetentionExceptions {
+        role universe: ClosureUniverse
+    }
+
+    relation UniverseIsTransferConditions {
+        role universe: ClosureUniverse
+    }
+
+    relation UniverseIsDatumOperations {
+        role universe: ClosureUniverse
+    }
+
+    relation UniverseIsErasureRequestData {
+        role universe: ClosureUniverse
+    }
+
+    relation BasisApplicableForOperation {
+        role operation: ProcessingOperation
+        role controller: std::world::party::Party
+        role basis: NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation FoundationBasisBlocked {
+        role operation: ProcessingOperation
+        role basis: NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation FoundationOperationBlocked {
+        role operation: ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    content PrivacyCoreBasis
+
+    // Closed assessment outcome markers (FavorableAssessment != Unfavorable != Inconclusive).
+    assert claim assessment_outcome_favorable : AssessmentOutcomeIsFavorable(
+        value: $AssessmentFavorable
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim assessment_outcome_unfavorable : AssessmentOutcomeIsUnfavorable(
+        value: $AssessmentUnfavorable
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim assessment_outcome_inconclusive : AssessmentOutcomeIsInconclusive(
+        value: $AssessmentInconclusive
+    ) { by : $PrivacyCoreRegistry }
+
+    // Canonical concrete authority-scope markers (T-02).
+    assert claim scope_basis_assessment : ScopeIsBasisAssessment(
+        scope: $ScopeBasisAssessment
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim scope_world_closure : ScopeIsWorldClosure(
+        scope: $ScopeWorldClosure
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim scope_anonymization : ScopeIsAnonymization(
+        scope: $ScopeAnonymization
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim scope_purpose_compat : ScopeIsPurposeCompatibility(
+        scope: $ScopePurposeCompatibility
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim scope_minor_best_interest : ScopeIsMinorBestInterest(
+        scope: $ScopeMinorBestInterest
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim scope_reidentification : ScopeIsReidentification(
+        scope: $ScopeReidentification
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim scope_incident_risk : ScopeIsIncidentRisk(
+        scope: $ScopeIncidentRisk
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim scope_representation_verification : ScopeIsRepresentationVerification(
+        scope: $ScopeRepresentationVerification
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim scope_sensitivity_classification : ScopeIsSensitivityClassification(
+        scope: $ScopeSensitivityClassification
+    ) { by : $PrivacyCoreRegistry }
+
+    // Canonical closure universe markers for grounded NAF gates (T-03, FP-R02, FP-R03).
+    assert claim universe_op_subjects : UniverseIsOperationSubjects(
+        universe: $UniverseOperationSubjects
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim universe_op_data : UniverseIsOperationData(
+        universe: $UniverseOperationData
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim universe_op_purposes : UniverseIsOperationPurposes(
+        universe: $UniverseOperationPurposes
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim universe_datum_subjects : UniverseIsDatumSubjects(
+        universe: $UniverseDatumSubjects
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim universe_op_eval_times : UniverseIsOperationEvalTimes(
+        universe: $UniverseOperationEvalTimes
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim universe_retention_exceptions : UniverseIsRetentionExceptions(
+        universe: $UniverseRetentionExceptions
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim universe_transfer_conditions : UniverseIsTransferConditions(
+        universe: $UniverseTransferConditions
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim universe_datum_operations : UniverseIsDatumOperations(
+        universe: $UniverseDatumOperations
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim universe_erasure_request_data : UniverseIsErasureRequestData(
+        universe: $UniverseErasureRequestData
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_basis_support : GateTagIsBasisSupport(
+        gate_tag: $GateBasisSupport
+    ) { by : $PrivacyCoreRegistry }
+
+    // FP-R01: Situated authority standing and party-level jurisdiction.
+    rule ProjectPartyAuthorityStanding using PrivacyCoreBasis {
+        when AuthorityStandingForParty(authority: ?auth, governed_party: ?party)
+        derive positive AuthorityHasStanding(authority: ?auth)
+    }
+
+    rule ProjectSupervisoryAuthorityStanding using PrivacyCoreBasis {
+        when IndependentSupervisoryAuthority(authority: ?auth)
+        derive positive AuthorityHasStanding(authority: ?auth)
+    }
+
+    rule DeriveAuthorityCompetentForScopedParty using PrivacyCoreBasis {
+        when AuthorityStandingForParty(authority: ?auth, governed_party: ?party)
+        when CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        naf AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive AuthorityCompetentForParty(
+            authority: ?auth,
+            governed_party: ?party,
+            scope: ?sc
+        )
+    }
+
+    rule DeriveAuthorityCompetentViaSupervisory using PrivacyCoreBasis {
+        when IndependentSupervisoryAuthority(authority: ?auth)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when TargetEffectiveParty(target: ?t, governed_party: ?party)
+        naf AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive AuthorityCompetentForParty(
+            authority: ?auth,
+            governed_party: ?party,
+            scope: ?sc
+        )
+    }
+
+    rule DeriveAuthorityCompetentForOperation using PrivacyCoreBasis {
+        when RoleDesignatesController(privacy_role: ?role)
+        when ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?role, operation: ?op)
+        when AuthorityCompetentForParty(authority: ?auth, governed_party: ?ctrl, scope: ?sc)
+        derive positive AuthorityCompetentForOperation(
+            authority: ?auth,
+            operation: ?op,
+            scope: ?sc
+        )
+    }
+
+    rule DeriveAuthorityCompetentForTargetViaParty using PrivacyCoreBasis {
+        when TargetEffectiveParty(target: ?t, governed_party: ?party)
+        when AuthorityCompetentForParty(authority: ?auth, governed_party: ?party, scope: ?sc)
+        derive positive AuthorityCompetentForTarget(
+            authority: ?auth,
+            target: ?t,
+            scope: ?sc
+        )
+    }
+
+    rule DeriveAuthorityCompetentForClosureViaSupervisory using PrivacyCoreBasis {
+        when IndependentSupervisoryAuthority(authority: ?auth)
+        when CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when ScopeIsWorldClosure(scope: ?sc)
+        when WorldClosureAttestation(target: ?t, universe: ?u, authority: ?auth, closure_basis: ?cb)
+        naf AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        derive positive AuthorityCompetentForTarget(
+            authority: ?auth,
+            target: ?t,
+            scope: ?sc
+        )
+    }
+
+    rule DeriveTargetEffectivePartyFromOperation using PrivacyCoreBasis {
+        when RoleDesignatesController(privacy_role: ?role)
+        when ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?role, operation: ?op)
+        derive positive TargetEffectiveParty(target: ?op, governed_party: ?ctrl)
+    }
+
+    rule DeriveTargetEffectivePartyFromExplicit using PrivacyCoreBasis {
+        when TargetGovernedByParty(target: ?t, governed_party: ?party)
+        derive positive TargetEffectiveParty(target: ?t, governed_party: ?party)
+    }
+
+    rule DetectUnauthorizedCrossPartyClosure using PrivacyCoreBasis {
+        when ScopeIsWorldClosure(scope: ?sc)
+        when TargetEffectiveParty(target: ?t, governed_party: ?ctrl)
+        when WorldClosureAttestation(target: ?t, universe: ?u, authority: ?auth, closure_basis: ?cb)
+        when CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        naf IndependentSupervisoryAuthority(authority: ?auth)
+        naf AuthorityCompetentForParty(authority: ?auth, governed_party: ?ctrl, scope: ?sc)
+        derive positive UnauthorizedCrossPartyAuthority(authority: ?auth, target: ?t, scope: ?sc)
+    }
+
+    // FP-R01: Automatic contradiction, target-reuse, and temporal-expiration guards on Assessment.
+    rule DetectSelfContradictoryAssessmentValues using PrivacyCoreBasis {
+        when std::world::observation::AssessmentValue(assessment: ?ass, assessment_value: ?v1)
+        when std::world::observation::AssessmentValue(assessment: ?ass, assessment_value: ?v2)
+        where ?v1 != ?v2
+        derive positive SelfContradictoryAssessment(assessment: ?ass)
+    }
+
+    rule ProjectSelfContradictoryToDisputed using PrivacyCoreBasis {
+        when SelfContradictoryAssessment(assessment: ?ass)
+        derive positive AssessmentDisputed(assessment: ?ass)
+    }
+
+    rule DetectBoundAssessmentMultiTarget using PrivacyCoreBasis {
+        when AssessmentBoundToTarget(assessment: ?ass, target: ?t1)
+        when AssessmentBoundToTarget(assessment: ?ass, target: ?t2)
+        where ?t1 != ?t2
+        derive positive ReusedAssessmentAcrossTargets(assessment: ?ass)
+    }
+
+    rule DetectReusedFoundationBasisAssessment using PrivacyCoreBasis {
+        when BasisClaimSubstantiated(operation: ?op1, basis: ?b1, assessment: ?ass)
+        when BasisClaimSubstantiated(operation: ?op2, basis: ?b2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive ReusedAssessmentAcrossTargets(assessment: ?ass)
+    }
+
+    rule DetectReusedFoundationBasisAcrossBases using PrivacyCoreBasis {
+        when BasisClaimSubstantiated(operation: ?op1, basis: ?b1, assessment: ?ass)
+        when BasisClaimSubstantiated(operation: ?op2, basis: ?b2, assessment: ?ass)
+        where ?b1 != ?b2
+        derive positive ReusedAssessmentAcrossTargets(assessment: ?ass)
+    }
+
+    rule MarkFoundationBasisSubGate using PrivacyCoreBasis {
+        when GateTagIsBasisSupport(gate_tag: ?gt)
+        when BasisClaimSubstantiated(operation: ?op, basis: ?b, assessment: ?ass)
+        derive positive AssessmentUsedForGate(assessment: ?ass, gate_tag: ?gt)
+    }
+
+    rule DetectCrossGateReusedAssessment using PrivacyCoreBasis {
+        when AssessmentUsedForGate(assessment: ?ass, gate_tag: ?g1)
+        when AssessmentUsedForGate(assessment: ?ass, gate_tag: ?g2)
+        where ?g1 != ?g2
+        derive positive ReusedAssessmentAcrossTargets(assessment: ?ass)
+    }
+
+    rule DetectMismatchedFoundationBoundBasisAssessment using PrivacyCoreBasis {
+        when AssessmentBoundToTarget(assessment: ?ass, target: ?t_bound)
+        when BasisClaimSubstantiated(operation: ?op, basis: ?b, assessment: ?ass)
+        where ?op != ?t_bound
+        derive positive ReusedAssessmentAcrossTargets(assessment: ?ass)
+    }
+
+    rule ProjectReusedAssessmentToDisputed using PrivacyCoreBasis {
+        when ReusedAssessmentAcrossTargets(assessment: ?ass)
+        derive positive AssessmentDisputed(assessment: ?ass)
+    }
+
+    rule MarkAssessmentHasEvaluatedAt using PrivacyCoreBasis {
+        when AssessmentEvaluatedAt(assessment: ?ass, evaluated_at: ?et)
+        derive positive AssessmentHasEvaluatedAt(assessment: ?ass)
+    }
+
+    rule DetectAssessmentValidityMissingEvalTime using PrivacyCoreBasis {
+        when AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        naf AssessmentHasEvaluatedAt(assessment: ?ass)
+        derive positive AssessmentTemporallyInvalid(assessment: ?ass)
+    }
+
+    rule DetectAssessmentTemporallyInvalidAtEval using PrivacyCoreBasis {
+        when AssessmentValidityInterval(assessment: ?ass, validity_interval: ?vi)
+        when AssessmentEvaluatedAt(assessment: ?ass, evaluated_at: ?et)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive AssessmentTemporallyInvalid(assessment: ?ass)
+    }
+
+    rule ProjectRevokedAssessmentTemporallyInvalid using PrivacyCoreBasis {
+        when AssessmentRevokedOrExpired(assessment: ?ass)
+        derive positive AssessmentTemporallyInvalid(assessment: ?ass)
+    }
+
+    rule DetectAuthorityTermMissingEvalTime using PrivacyCoreBasis {
+        when AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        naf AssessmentHasEvaluatedAt(assessment: ?ass)
+        derive positive AssessmentOutsideAuthorityTerm(assessment: ?ass, authority: ?auth, scope: ?sc)
+    }
+
+    rule DetectAssessmentOutsideAuthorityTerm using PrivacyCoreBasis {
+        when AuthorityCompetenceInterval(authority: ?auth, scope: ?sc, validity_interval: ?vi)
+        when AssessmentEvaluatedAt(assessment: ?ass, evaluated_at: ?et)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        naf std::world::time::TemporalContains(container: ?vi, contained: ?et)
+        derive positive AssessmentOutsideAuthorityTerm(assessment: ?ass, authority: ?auth, scope: ?sc)
+    }
+
+    // Assessment != AdmittedAssessment; Assessor != CompetentAuthority; Scope != ArbitraryScope.
+    rule DeriveAdmittedAssessment using PrivacyCoreBasis {
+        when AssessmentOutcomeIsFavorable(value: ?val)
+        when std::world::observation::AssessmentValue(assessment: ?ass, assessment_value: ?val)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when AuthorityHasStanding(authority: ?auth)
+        when CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        naf AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        naf AssessmentTemporallyInvalid(assessment: ?ass)
+        naf AssessmentOutsideAuthorityTerm(assessment: ?ass, authority: ?auth, scope: ?sc)
+        naf AssessmentDisputed(assessment: ?ass)
+        derive positive AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+    }
+
+    rule DeriveAdmittedUnfavorableAssessment using PrivacyCoreBasis {
+        when AssessmentOutcomeIsUnfavorable(value: ?val)
+        when std::world::observation::AssessmentValue(assessment: ?ass, assessment_value: ?val)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when AuthorityHasStanding(authority: ?auth)
+        when CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        naf AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        naf AssessmentTemporallyInvalid(assessment: ?ass)
+        naf AssessmentOutsideAuthorityTerm(assessment: ?ass, authority: ?auth, scope: ?sc)
+        naf AssessmentDisputed(assessment: ?ass)
+        derive positive AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+    }
+
+    rule DeriveAdmittedInconclusiveAssessment using PrivacyCoreBasis {
+        when AssessmentOutcomeIsInconclusive(value: ?val)
+        when std::world::observation::AssessmentValue(assessment: ?ass, assessment_value: ?val)
+        when std::world::observation::AssessedBy(assessment: ?ass, assessor: ?auth)
+        when AuthorityHasStanding(authority: ?auth)
+        when CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        naf AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        naf AssessmentTemporallyInvalid(assessment: ?ass)
+        naf AssessmentOutsideAuthorityTerm(assessment: ?ass, authority: ?auth, scope: ?sc)
+        naf AssessmentDisputed(assessment: ?ass)
+        derive positive AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+    }
+
+    // Grounded world-closure admission (requires standing + $ScopeWorldClosure + positive target competence + no cross-party violation/dispute).
+    rule DeriveValidWorldClosure using PrivacyCoreBasis {
+        when ScopeIsWorldClosure(scope: ?sc)
+        when CompetentPrivacyAuthority(authority: ?auth, scope: ?sc)
+        when AuthorityHasStanding(authority: ?auth)
+        when WorldClosureAttestation(target: ?t, universe: ?u, authority: ?auth, closure_basis: ?cb)
+        when AuthorityCompetentForTarget(authority: ?auth, target: ?t, scope: ?sc)
+        naf AuthorityCompetenceRevoked(authority: ?auth, scope: ?sc)
+        naf UnauthorizedCrossPartyAuthority(authority: ?auth, target: ?t, scope: ?sc)
+        naf ClosureAttestationDisputed(target: ?t, universe: ?u)
+        derive positive ValidWorldClosure(target: ?t, universe: ?u)
+    }
+
+    rule DeriveOperationCoreClosuresValid using PrivacyCoreBasis {
+        when UniverseIsOperationData(universe: ?ud)
+        when UniverseIsOperationSubjects(universe: ?us)
+        when UniverseIsOperationPurposes(universe: ?up)
+        when ValidWorldClosure(target: ?op, universe: ?ud)
+        when ValidWorldClosure(target: ?op, universe: ?us)
+        when ValidWorldClosure(target: ?op, universe: ?up)
+        derive positive OperationCoreClosuresValid(operation: ?op)
+    }
+
+    rule DetectFoundationUnfavorableBasisDispute using PrivacyCoreBasis {
+        when ScopeIsBasisAssessment(scope: ?sc)
+        when AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when BasisClaimSubstantiated(operation: ?op, basis: ?b, assessment: ?ass)
+        when AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive FoundationBasisDisputedByAssessment(operation: ?op, basis: ?b)
+    }
+
+    rule DetectFoundationInconclusiveBasisDispute using PrivacyCoreBasis {
+        when ScopeIsBasisAssessment(scope: ?sc)
+        when AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when BasisClaimSubstantiated(operation: ?op, basis: ?b, assessment: ?ass)
+        when AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive FoundationBasisDisputedByAssessment(operation: ?op, basis: ?b)
+    }
+
+    // Unilateral BasisClaimedForOperation never self-establishes applicability without
+    // an uncontradicted admitted favorable assessment by an authority competent FOR ?ctrl.
+    rule DeriveApplicableBasis using PrivacyCoreBasis(?op: ProcessingOperation, ?ctrl: std::world::party::Party, ?b: NormativeBasis) {
+        when ScopeIsBasisAssessment(scope: ?sc)
+        when BasisClaimSubstantiated(operation: ?op, basis: ?b, assessment: ?ass)
+        when AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when BasisClaimedForOperation(operation: ?op, basis: ?b, permission: ?perm)
+        when RoleDesignatesController(privacy_role: ?role)
+        when ScopedPrivacyRole(holder: ?ctrl, privacy_role: ?role, operation: ?op)
+        when OperationCoreClosuresValid(operation: ?op)
+        when AuthorityCompetentForParty(authority: ?auth, governed_party: ?ctrl, scope: ?sc)
+        naf FoundationBasisBlocked(operation: ?op, basis: ?b)
+        naf FoundationOperationBlocked(operation: ?op)
+        naf FoundationBasisDisputedByAssessment(operation: ?op, basis: ?b)
+        derive positive BasisApplicableForOperation(operation: ?op, controller: ?ctrl, basis: ?b)
+    }
+
+    policy RequireApplicableBasisPolicy using PrivacyCoreBasis {
+        clause allow {
+            where $basis_applicable
+            note: "normative evaluation requires an established applicable legal basis bound to the exact governed processing operation"
+        }
+    }
+
+    infer CheckBasisApplicable($op: ProcessingOperation) using PrivacyCoreBasis {
+        goal BasisApplicableForOperation(operation: $op, controller: ?ctrl, basis: ?b)
+    }
+
+    authorize AuthorizeApplicableBasis($op: ProcessingOperation) using RequireApplicableBasisPolicy {
+        authority : PrivacyCoreBasis
+        basis_applicable : CheckBasisApplicable(op: $op)
+    }
+
+    export {
+        PrivacyGovernedTarget,
+        PrivacyRole,
+        LegalBasisPermission,
+        ProcessingOperation,
+        NormativeBasis,
+        AuthorityScope,
+        ClosureUniverse,
+        ClosureBasis,
+        AssessmentOutcomeValue,
+        AssessmentGateTag,
+        ScopedPrivacyRole,
+        RoleDesignatesController,
+        BasisClaimedForOperation,
+        CompetentPrivacyAuthority,
+        AuthorityStandingForParty,
+        IndependentSupervisoryAuthority,
+        AuthorityHasStanding,
+        AuthorityCompetenceInterval,
+        AuthorityCompetenceRevoked,
+        TargetGovernedByParty,
+        TargetEffectiveParty,
+        AuthorityCompetentForParty,
+        AuthorityCompetentForOperation,
+        AuthorityCompetentForTarget,
+        UnauthorizedCrossPartyAuthority,
+        ScopeIsBasisAssessment,
+        ScopeIsWorldClosure,
+        ScopeIsAnonymization,
+        ScopeIsPurposeCompatibility,
+        ScopeIsMinorBestInterest,
+        ScopeIsReidentification,
+        ScopeIsIncidentRisk,
+        ScopeIsRepresentationVerification,
+        ScopeIsSensitivityClassification,
+        AssessmentOutcomeIsFavorable,
+        AssessmentOutcomeIsUnfavorable,
+        AssessmentOutcomeIsInconclusive,
+        AssessmentValidityInterval,
+        AssessmentEvaluatedAt,
+        AssessmentHasEvaluatedAt,
+        AssessmentRevokedOrExpired,
+        AssessmentTemporallyInvalid,
+        AssessmentOutsideAuthorityTerm,
+        SelfContradictoryAssessment,
+        AssessmentBoundToTarget,
+        ReusedAssessmentAcrossTargets,
+        AssessmentDisputed,
+        AssessmentUsedForGate,
+        GateTagIsBasisSupport,
+        AdmittedAssessment,
+        AdmittedUnfavorableAssessment,
+        AdmittedInconclusiveAssessment,
+        BasisClaimSubstantiated,
+        FoundationBasisDisputedByAssessment,
+        WorldClosureAttestation,
+        ClosureAttestationDisputed,
+        ValidWorldClosure,
+        OperationCoreClosuresValid,
+        UniverseIsOperationSubjects,
+        UniverseIsOperationData,
+        UniverseIsOperationPurposes,
+        UniverseIsDatumSubjects,
+        UniverseIsOperationEvalTimes,
+        UniverseIsRetentionExceptions,
+        UniverseIsTransferConditions,
+        UniverseIsDatumOperations,
+        UniverseIsErasureRequestData,
+        BasisApplicableForOperation,
+        FoundationBasisBlocked,
+        FoundationOperationBlocked,
+        PrivacyCoreBasis,
+        ProjectPartyAuthorityStanding,
+        ProjectSupervisoryAuthorityStanding,
+        DeriveAuthorityCompetentForScopedParty,
+        DeriveAuthorityCompetentViaSupervisory,
+        DeriveAuthorityCompetentForOperation,
+        DeriveAuthorityCompetentForTargetViaParty,
+        DeriveAuthorityCompetentForClosureViaSupervisory,
+        DeriveTargetEffectivePartyFromOperation,
+        DeriveTargetEffectivePartyFromExplicit,
+        DetectUnauthorizedCrossPartyClosure,
+        DetectSelfContradictoryAssessmentValues,
+        ProjectSelfContradictoryToDisputed,
+        DetectBoundAssessmentMultiTarget,
+        DetectReusedFoundationBasisAssessment,
+        DetectReusedFoundationBasisAcrossBases,
+        MarkFoundationBasisSubGate,
+        DetectCrossGateReusedAssessment,
+        DetectMismatchedFoundationBoundBasisAssessment,
+        ProjectReusedAssessmentToDisputed,
+        DetectAssessmentTemporallyInvalidAtEval,
+        MarkAssessmentHasEvaluatedAt,
+        DetectAssessmentValidityMissingEvalTime,
+        ProjectRevokedAssessmentTemporallyInvalid,
+        DetectAuthorityTermMissingEvalTime,
+        DetectAssessmentOutsideAuthorityTerm,
+        DeriveAdmittedAssessment,
+        DeriveAdmittedUnfavorableAssessment,
+        DeriveAdmittedInconclusiveAssessment,
+        DeriveValidWorldClosure,
+        DeriveOperationCoreClosuresValid,
+        DetectFoundationUnfavorableBasisDispute,
+        DetectFoundationInconclusiveBasisDispute,
+        DeriveApplicableBasis,
+        RequireApplicableBasisPolicy,
+        CheckBasisApplicable,
+        AuthorizeApplicableBasis
+    }
+}

@@ -1,0 +1,80 @@
+/// P00 — Operation-scoped privacy roles and situated personal data classification.
+/// Demonstrates one organization holding Controller in op_payroll and Processor in
+/// op_analytics, and personal data qualified without storage handles.
+module forma::privacy::examples::p00_scoped_roles_and_data {
+    import std::world::party
+    import std::world::classification
+    import std::world::information
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+
+    // Same party ($org_acme) plays Controller in op_payroll and Processor in op_analytics.
+    assert claim acme_payroll_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_acme,
+        privacy_role: $role_controller,
+        operation: $op_payroll
+    ) { by : $registry }
+
+    assert claim acme_analytics_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $org_acme,
+        privacy_role: $role_processor,
+        operation: $op_analytics
+    ) { by : $registry }
+
+    assert claim analytics_instruction : forma::privacy::core::roles::ProcessorInstructedBy(
+        operation: $op_analytics,
+        processor: $org_acme,
+        controller: $org_client
+    ) { by : $contract_register }
+
+    // Situated personal data (attribute + derived score, not tied to a storage handle).
+    assert claim salary_relates : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_salary,
+        subject: $person_ana
+    ) { by : $hr_schema }
+
+    assert claim salary_artifact : forma::privacy::core::data::DatumCarriedByArtifact(
+        datum: $datum_salary,
+        artifact: $doc_payslip
+    ) { by : $hr_schema }
+
+    assert claim health_note_relates : forma::privacy::core::data::RelatesToDataSubject(
+        datum: $datum_health_note,
+        subject: $person_ana
+    ) { by : $clinic_schema }
+
+    assert claim health_note_sensitive : forma::privacy::core::data::DatumSensitivityInScheme(
+        datum: $datum_health_note,
+        category: $cat_health,
+        scheme: $sensitivity_scheme
+    ) { by : $clinic_schema }
+
+    match AcmeScopedRoles() {
+        pattern ?r: forma::privacy::core::foundation::ScopedPrivacyRole(
+            holder: "org_acme",
+            privacy_role: ?role,
+            operation: ?op
+        )
+    }
+
+    match AcmeControllerOperations() {
+        pattern ?r: forma::privacy::core::foundation::ScopedPrivacyRole(
+            holder: "org_acme",
+            privacy_role: "role_controller",
+            operation: ?op
+        )
+    }
+
+    match AnaSensitiveData() {
+        pattern ?rel: forma::privacy::core::data::RelatesToDataSubject(
+            datum: ?d,
+            subject: "person_ana"
+        )
+        pattern ?sens: forma::privacy::core::data::DatumSensitivityInScheme(
+            datum: ?d,
+            category: ?cat,
+            scheme: ?scheme
+        )
+    }
+}

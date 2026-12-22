@@ -1,0 +1,161 @@
+format = 1
+name = "e0_modular_composition"
+
+[world]
+roots = ["forma::privacy::witness::e0_modular_composition"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "infer_positive_admitted"
+operation = "run"
+application = "AdmittedOpBasisEvidence"
+gas = 50000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+    [[case.expect.application]]
+    application = "AdmittedOpBasisEvidence"
+    status = "FIXPOINT_REACHED"
+    [[case.expect.goal]]
+    name = "BasisApplicableForOperation"
+    exact = 1
+
+[[case]]
+name = "authorize_positive_admitted_granted"
+operation = "run"
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+gas = 50000
+args = { op = "$op_admitted" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+status = "GRANTED"
+
+[[case]]
+name = "authorize_unilateral_claim_denied"
+operation = "run"
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+gas = 50000
+args = { op = "$op_unilateral" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+status = "DENIED"
+
+[[case]]
+name = "infer_negative_unilateral"
+operation = "run"
+application = "UnilateralOpBasisEvidence"
+gas = 50000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "UnilateralOpBasisEvidence"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "BasisApplicableForOperation"
+exact = 0
+
+[[case]]
+name = "infer_negative_ungrounded"
+operation = "run"
+application = "UngroundedOpBasisEvidence"
+gas = 50000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "UngroundedOpBasisEvidence"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "BasisApplicableForOperation"
+exact = 0
+
+[[case]]
+name = "authorize_ungrounded_denied"
+operation = "run"
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+gas = 50000
+args = { op = "$op_ungrounded" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+status = "DENIED"
+
+[[case]]
+name = "infer_negative_processor_only"
+operation = "run"
+application = "ProcessorOnlyOpBasisEvidence"
+gas = 50000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "ProcessorOnlyOpBasisEvidence"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "BasisApplicableForOperation"
+exact = 0
+
+[[case]]
+name = "authorize_processor_only_denied"
+operation = "run"
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+gas = 50000
+args = { op = "$op_processor_only" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+status = "DENIED"
+
+[[case]]
+name = "run_out_of_gas_incomplete"
+operation = "run"
+application = "AdmittedOpBasisEvidence"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "AdmittedOpBasisEvidence"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "authorize_out_of_gas_unresolved"
+operation = "run"
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+gas = 1
+args = { op = "$op_admitted" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+status = "UNRESOLVED"
+
+[[case]]
+name = "authorize_cross_operation_witness_swap_denied"
+operation = "run"
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+gas = 50000
+args = { op = "$op_ungrounded" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+status = "DENIED"

@@ -1,0 +1,116 @@
+/// FormaPrivacy jurisdiction-agnostic static resilience analysis:
+/// identifies single-point normative dependencies (single established legal basis via
+/// native R2 inequality ?b1 != ?b2, sole reliance on revocable consent, and sole reliance
+/// on adequacy instruments without fallback transfer safeguards) without opportunistic
+/// basis migration or arbitrary numeric scores.
+module forma::privacy::resilience::dependencies {
+    import forma::privacy::core::foundation
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::lifecycle_governance
+
+    content PrivacyResilienceContext
+
+    relation CoreOperationHasMultipleEstablishedBases {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationHasEstablishedNonConsentBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationHasSingleEstablishedBasis {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role basis: forma::privacy::core::foundation::NormativeBasis
+        premise_origin : $consequence_only
+    }
+
+    relation CoreOperationDependsSolelyOnConsent {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation CoreTransferHasNonAdequacySafeguard {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        premise_origin : $consequence_only
+    }
+
+    relation CoreTransferDependsSolelyOnAdequacy {
+        role transfer: forma::privacy::core::disclosure::DataTransfer
+        role instrument: forma::privacy::core::disclosure::AdequacyInstrument
+        premise_origin : $consequence_only
+    }
+
+    rule DeriveCoreMultipleEstablishedBases using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::NormativeBasisEstablishedForOperation(operation: ?op, controller: ?c1, basis: ?b1)
+        when forma::privacy::rules::basis_evaluation::NormativeBasisEstablishedForOperation(operation: ?op, controller: ?c2, basis: ?b2)
+        where ?b1 != ?b2
+        derive positive CoreOperationHasMultipleEstablishedBases(operation: ?op)
+    }
+
+    rule DeriveCoreSingleEstablishedBasis using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::NormativeBasisEstablishedForOperation(operation: ?op, controller: ?ctrl, basis: ?b)
+        naf CoreOperationHasMultipleEstablishedBases(operation: ?op)
+        derive positive CoreOperationHasSingleEstablishedBasis(operation: ?op, basis: ?b)
+    }
+
+    rule MarkCoreHasEstablishedNonConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::NormativeBasisEstablishedForOperation(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ActiveNonConsentBasisForOperation(operation: ?op, controller: ?ctrl, basis: ?b, kind: ?k)
+        derive positive CoreOperationHasEstablishedNonConsentBasis(operation: ?op)
+    }
+
+    rule DeriveCoreDependsSolelyOnConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::NormativeBasisEstablishedForOperation(operation: ?op, controller: ?ctrl, basis: ?b)
+        when forma::privacy::rules::basis_evaluation::ActiveConsentBasisForOperation(
+            operation: ?op, controller: ?ctrl, subject: ?subj, consent: ?c, basis: ?b
+        )
+        naf CoreOperationHasEstablishedNonConsentBasis(operation: ?op)
+        derive positive CoreOperationDependsSolelyOnConsent(operation: ?op)
+    }
+
+    rule MarkCoreTransferNonAdequacySafeguard using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::disclosure::TransferUsesMechanism(transfer: ?tr, mechanism: ?mech)
+        when forma::privacy::rules::lifecycle_governance::TransferSafeguardEstablished(transfer: ?tr)
+        derive positive CoreTransferHasNonAdequacySafeguard(transfer: ?tr)
+    }
+
+    rule DeriveCoreTransferDependsSolelyOnAdequacy using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::lifecycle_governance::TransferAdequacyValid(transfer: ?tr, instrument: ?inst, jurisdiction: ?jur)
+        naf CoreTransferHasNonAdequacySafeguard(transfer: ?tr)
+        derive positive CoreTransferDependsSolelyOnAdequacy(transfer: ?tr, instrument: ?inst)
+    }
+
+    infer CheckCoreSingleEstablishedBasis($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CoreOperationHasSingleEstablishedBasis(operation: $op, basis: ?b)
+    }
+
+    infer CheckCoreDependsSolelyOnConsent($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CoreOperationDependsSolelyOnConsent(operation: $op)
+    }
+
+    infer CheckCoreTransferSolelyOnAdequacy($transfer: forma::privacy::core::disclosure::DataTransfer) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal CoreTransferDependsSolelyOnAdequacy(transfer: $transfer, instrument: ?inst)
+    }
+
+    export {
+        PrivacyResilienceContext,
+        CoreOperationHasMultipleEstablishedBases,
+        CoreOperationHasEstablishedNonConsentBasis,
+        CoreOperationHasSingleEstablishedBasis,
+        CoreOperationDependsSolelyOnConsent,
+        CoreTransferHasNonAdequacySafeguard,
+        CoreTransferDependsSolelyOnAdequacy,
+        DeriveCoreMultipleEstablishedBases,
+        DeriveCoreSingleEstablishedBasis,
+        MarkCoreHasEstablishedNonConsent,
+        DeriveCoreDependsSolelyOnConsent,
+        MarkCoreTransferNonAdequacySafeguard,
+        DeriveCoreTransferDependsSolelyOnAdequacy,
+        CheckCoreSingleEstablishedBasis,
+        CheckCoreDependsSolelyOnConsent,
+        CheckCoreTransferSolelyOnAdequacy
+    }
+}

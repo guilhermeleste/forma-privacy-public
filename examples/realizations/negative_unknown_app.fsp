@@ -1,0 +1,6 @@
+realization NegativeUnknownApp {
+    app NonExistentGovernanceHook {
+        require capability: Engine
+        bind capability to external "local-engine"
+    }
+}

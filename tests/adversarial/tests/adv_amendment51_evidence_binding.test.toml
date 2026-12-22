@@ -1,0 +1,857 @@
+format = 1
+name = "adv_amendment51_evidence_binding"
+
+[world]
+roots = ["forma::privacy::adversarial::adv_amendment51_evidence_binding"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+# --- G01 & G07: Single reusable library gate over dynamic runtime facts & targets ---
+
+[[case]]
+name = "g01_reusable_authorize_dynamic_valid_op_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 150000
+args = { op = "$dyn_op_valid" }
+
+[[case.fact]]
+relation = "forma::privacy::core::data::RelatesToDataSubject"
+roles = { datum = "$dyn_d_valid", subject = "$dyn_subj_1" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::DatumBoundToPurpose"
+roles = { datum = "$dyn_d_valid", purpose = "$p_dyn_service" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_d_valid", universe = "$UniverseDatumSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::ScopedPrivacyRole"
+roles = { holder = "$ctrl_a51", privacy_role = "$role_controller", operation = "$dyn_op_valid" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationProcessesDatum"
+roles = { operation = "$dyn_op_valid", datum = "$dyn_d_valid" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationHasPurpose"
+roles = { operation = "$dyn_op_valid", purpose = "$p_dyn_service" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_valid", universe = "$UniverseOperationData", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_valid", universe = "$UniverseOperationSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_valid", universe = "$UniverseOperationPurposes", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::BasisClaimedForOperation"
+roles = { operation = "$dyn_op_valid", basis = "$dyn_b_valid", permission = "$dyn_pm_valid" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisHasKind"
+roles = { basis = "$dyn_b_valid", kind = "$LgpdArt7LegalObligation" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisSupportedByAssessment"
+roles = { basis = "$dyn_b_valid", operation = "$dyn_op_valid", assessment = "$dyn_ass_valid" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessedBy"
+roles = { assessment = "$dyn_ass_valid", assessor = "$a51_board" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessmentValue"
+roles = { assessment = "$dyn_ass_valid", assessment_value = "$AssessmentFavorable" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "GRANTED"
+
+[[case]]
+name = "g01_same_reusable_authorize_dynamic_creep_op_denied_with_valid_op_present"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 150000
+args = { op = "$dyn_op_creep" }
+
+# Valid op present in the exact same runtime world: verifies no leakage across dynamic targets.
+[[case.fact]]
+relation = "forma::privacy::core::data::RelatesToDataSubject"
+roles = { datum = "$dyn_d_valid", subject = "$dyn_subj_1" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::DatumBoundToPurpose"
+roles = { datum = "$dyn_d_valid", purpose = "$p_dyn_service" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_d_valid", universe = "$UniverseDatumSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::ScopedPrivacyRole"
+roles = { holder = "$ctrl_a51", privacy_role = "$role_controller", operation = "$dyn_op_valid" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationProcessesDatum"
+roles = { operation = "$dyn_op_valid", datum = "$dyn_d_valid" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationHasPurpose"
+roles = { operation = "$dyn_op_valid", purpose = "$p_dyn_service" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_valid", universe = "$UniverseOperationData", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_valid", universe = "$UniverseOperationSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_valid", universe = "$UniverseOperationPurposes", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::BasisClaimedForOperation"
+roles = { operation = "$dyn_op_valid", basis = "$dyn_b_valid", permission = "$dyn_pm_valid" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisHasKind"
+roles = { basis = "$dyn_b_valid", kind = "$LgpdArt7LegalObligation" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisSupportedByAssessment"
+roles = { basis = "$dyn_b_valid", operation = "$dyn_op_valid", assessment = "$dyn_ass_valid" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessedBy"
+roles = { assessment = "$dyn_ass_valid", assessor = "$a51_board" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessmentValue"
+roles = { assessment = "$dyn_ass_valid", assessment_value = "$AssessmentFavorable" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+# Second operation in same world has purpose creep ($p_dyn_ads not bound to $dyn_d_valid).
+[[case.fact]]
+relation = "forma::privacy::core::foundation::ScopedPrivacyRole"
+roles = { holder = "$ctrl_a51", privacy_role = "$role_controller", operation = "$dyn_op_creep" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationProcessesDatum"
+roles = { operation = "$dyn_op_creep", datum = "$dyn_d_valid" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationHasPurpose"
+roles = { operation = "$dyn_op_creep", purpose = "$p_dyn_ads" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_creep", universe = "$UniverseOperationData", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_creep", universe = "$UniverseOperationSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$dyn_op_creep", universe = "$UniverseOperationPurposes", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::BasisClaimedForOperation"
+roles = { operation = "$dyn_op_creep", basis = "$dyn_b_creep", permission = "$dyn_pm_creep" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisHasKind"
+roles = { basis = "$dyn_b_creep", kind = "$LgpdArt7LegalObligation" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisSupportedByAssessment"
+roles = { basis = "$dyn_b_creep", operation = "$dyn_op_creep", assessment = "$dyn_ass_creep" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessedBy"
+roles = { assessment = "$dyn_ass_creep", assessor = "$a51_board" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessmentValue"
+roles = { assessment = "$dyn_ass_creep", assessment_value = "$AssessmentFavorable" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "DENIED"
+
+[[case]]
+name = "g01_reusable_authorize_missing_op_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 150000
+args = { op = "$dyn_op_missing" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "DENIED"
+
+[[case]]
+name = "g07_species_zero_args_fails_closed_unresolved"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "UNRESOLVED"
+
+# --- G03 / L0-01: Subtype closure, aliased cross-module call, Reference != Designator != String ---
+
+[[case]]
+name = "g03_subtype_reference_matches_reference_granted"
+operation = "run"
+application = "AuthorizeSpecialOp"
+gas = 150000
+args = { sop = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef" }
+
+[[case.fact]]
+relation = "forma::privacy::core::data::RelatesToDataSubject"
+roles = { datum = "$d_ref", subject = "$s_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::DatumBoundToPurpose"
+roles = { datum = "$d_ref", purpose = "$p_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$d_ref", universe = "$UniverseDatumSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::ScopedPrivacyRole"
+roles = { holder = "$ctrl_a51", privacy_role = "$role_controller", operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationProcessesDatum"
+roles = { operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", datum = "$d_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationHasPurpose"
+roles = { operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", purpose = "$p_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", universe = "$UniverseOperationData", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", universe = "$UniverseOperationSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", universe = "$UniverseOperationPurposes", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::BasisClaimedForOperation"
+roles = { operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", basis = "$b_ref", permission = "$pm_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisHasKind"
+roles = { basis = "$b_ref", kind = "$LgpdArt7LegalObligation" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisSupportedByAssessment"
+roles = { basis = "$b_ref", operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", assessment = "$ass_ref" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessedBy"
+roles = { assessment = "$ass_ref", assessor = "$a51_board" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessmentValue"
+roles = { assessment = "$ass_ref", assessment_value = "$AssessmentFavorable" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeSpecialOp"
+status = "GRANTED"
+
+[[case]]
+name = "g03_designator_does_not_match_reference_denied"
+operation = "run"
+application = "AuthorizeSpecialOp"
+gas = 150000
+args = { sop = "$SpecialOpRef" }
+
+[[case.fact]]
+relation = "forma::privacy::core::data::RelatesToDataSubject"
+roles = { datum = "$d_ref", subject = "$s_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::DatumBoundToPurpose"
+roles = { datum = "$d_ref", purpose = "$p_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "$d_ref", universe = "$UniverseDatumSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::ScopedPrivacyRole"
+roles = { holder = "$ctrl_a51", privacy_role = "$role_controller", operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationProcessesDatum"
+roles = { operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", datum = "$d_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationHasPurpose"
+roles = { operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", purpose = "$p_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", universe = "$UniverseOperationData", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", universe = "$UniverseOperationSubjects", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::WorldClosureAttestation"
+roles = { target = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", universe = "$UniverseOperationPurposes", authority = "$a51_board", closure_basis = "$cb" }
+origin = "closure-board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::BasisClaimedForOperation"
+roles = { operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", basis = "$b_ref", permission = "$pm_ref" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisHasKind"
+roles = { basis = "$b_ref", kind = "$LgpdArt7LegalObligation" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::basis::BasisSupportedByAssessment"
+roles = { basis = "$b_ref", operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef", assessment = "$ass_ref" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessedBy"
+roles = { assessment = "$ass_ref", assessor = "$a51_board" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "std::world::observation::AssessmentValue"
+roles = { assessment = "$ass_ref", assessment_value = "$AssessmentFavorable" }
+origin = "a51_board"
+issuer = "a51_board"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeSpecialOp"
+status = "DENIED"
+
+[[case]]
+name = "g03_string_literal_does_not_match_reference_denied"
+operation = "run"
+application = "AuthorizeSpecialOp"
+gas = 150000
+args = { sop = '"SpecialOpRef"' }
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::ScopedPrivacyRole"
+roles = { holder = "$ctrl_a51", privacy_role = "$role_controller", operation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::SpecialOpRef" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeSpecialOp"
+status = "DENIED"
+
+[[case]]
+name = "g03_specializes_without_subtype_rejected_failed"
+operation = "run"
+application = "AuthorizeUnadmittedSpecializes"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "rejected"
+[[case.expect.application]]
+application = "AuthorizeUnadmittedSpecializes"
+status = "FAILED"
+
+# --- G04: Context continuity (SP-FINAL-02) & context conflict rejection ---
+
+[[case]]
+name = "g04_context_matching_frame_granted_cross_frame_isolated_denied"
+operation = "run"
+application = "AuthorizeInFrame"
+gas = 150000
+args = { op = "$ctx_op", frame = "forma::privacy::adversarial::adv_amendment51_evidence_binding::LgpdFrame" }
+
+[[case.fact]]
+relation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::ContextualOperationClaimed"
+roles = { operation = "$ctx_op" }
+origin = "frame-audit"
+statute = "observacao_admitida"
+under = "forma::privacy::adversarial::adv_amendment51_evidence_binding::LgpdFrame"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeInFrame"
+status = "GRANTED"
+
+[[case]]
+name = "g04_wrong_frame_no_context_leakage_denied"
+operation = "run"
+application = "AuthorizeInFrame"
+gas = 150000
+args = { op = "$ctx_op", frame = "forma::privacy::adversarial::adv_amendment51_evidence_binding::GdprFrame" }
+
+[[case.fact]]
+relation = "forma::privacy::adversarial::adv_amendment51_evidence_binding::ContextualOperationClaimed"
+roles = { operation = "$ctx_op" }
+origin = "frame-audit"
+statute = "observacao_admitida"
+under = "forma::privacy::adversarial::adv_amendment51_evidence_binding::LgpdFrame"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeInFrame"
+status = "DENIED"
+
+[[case]]
+name = "g04_conflicting_caller_callee_context_rejected_failed"
+operation = "run"
+application = "AuthorizeContextConflict"
+gas = 150000
+args = { op = "$dyn_op_valid" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "rejected"
+[[case.expect.application]]
+application = "AuthorizeContextConflict"
+status = "FAILED"
+
+# --- G06 / L0-02: consequence_only injection rejected & statute withholding ---
+
+[[case]]
+name = "g06_direct_consequence_only_lgpd_operation_admissible_rejected"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 150000
+args = { op = "$forged_op" }
+
+[[case.fact]]
+relation = "forma::privacy::br::lgpd::legal_bases::LgpdOperationAdmissible"
+roles = { operation = "$forged_op", controller = "$ctrl_a51", basis = "$b_forged" }
+origin = "untrusted-caller"
+issuer = "attacker"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "rejected"
+
+[[case]]
+name = "g06_direct_consequence_only_erasure_admissible_rejected"
+operation = "run"
+application = "forma::privacy::rules::lifecycle_governance::AuthorizeErasureRequest"
+gas = 150000
+args = { request = "$forged_erasure" }
+
+[[case.fact]]
+relation = "forma::privacy::rules::lifecycle_governance::ErasureRequestFullyAdmissible"
+roles = { request = "$forged_erasure" }
+origin = "untrusted-caller"
+issuer = "attacker"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "rejected"
+
+[[case]]
+name = "g06_direct_consequence_only_foundation_basis_rejected"
+operation = "run"
+application = "forma::privacy::core::foundation::AuthorizeApplicableBasis"
+gas = 150000
+args = { op = "$forged_basis_op" }
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::BasisApplicableForOperation"
+roles = { operation = "$forged_basis_op", controller = "$ctrl_a51", basis = "$b_forged" }
+origin = "untrusted-caller"
+issuer = "attacker"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "rejected"
+
+[[case]]
+name = "g06_withheld_statutes_comunicado_and_revogada_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 150000
+args = { op = "$withheld_op" }
+
+[[case.fact]]
+relation = "forma::privacy::core::data::RelatesToDataSubject"
+roles = { datum = "$d_wh", subject = "$s_wh" }
+origin = "intake"
+statute = "comunicado"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::DatumBoundToPurpose"
+roles = { datum = "$d_wh", purpose = "$p_wh" }
+origin = "intake"
+statute = "comunicado"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::ScopedPrivacyRole"
+roles = { holder = "$ctrl_a51", privacy_role = "$role_controller", operation = "$withheld_op" }
+origin = "intake"
+statute = "comunicado"
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::BasisClaimedForOperation"
+roles = { operation = "$withheld_op", basis = "$b_wh", permission = "$pm_wh" }
+origin = "intake"
+statute = "fonte_revogada"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "DENIED"
+
+[[case]]
+name = "l0_02_non_admissible_relation_never_satisfies_check_lgpd_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 150000
+args = { op = "$op_non_adm_rel" }
+
+[[case.fact]]
+relation = "forma::privacy::core::foundation::ScopedPrivacyRole"
+roles = { holder = "$ctrl_a51", privacy_role = "$role_controller", operation = "$op_non_adm_rel" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationProcessesDatum"
+roles = { operation = "$op_non_adm_rel", datum = "$d_pa" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[[case.fact]]
+relation = "forma::privacy::core::processing::OperationHasPurpose"
+roles = { operation = "$op_non_adm_rel", purpose = "$p_pa" }
+origin = "runtime-intake"
+statute = "observacao_admitida"
+
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "DENIED"
+
+# --- G02 / L0-03: N-ary atomic tuple correlation (cross-pair combinations denied) ---
+
+[[case]]
+name = "g02_nary_op_basis_pair_a_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperationWithBasis"
+gas = 150000
+args = { op = "$op_pair_a", basis = "$basis_pair_a" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperationWithBasis"
+status = "GRANTED"
+
+[[case]]
+name = "g02_nary_op_basis_pair_b_granted"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperationWithBasis"
+gas = 150000
+args = { op = "$op_pair_b", basis = "$basis_pair_b" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperationWithBasis"
+status = "GRANTED"
+
+[[case]]
+name = "g02_nary_op_basis_cross_pair_denied"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperationWithBasis"
+gas = 150000
+args = { op = "$op_pair_a", basis = "$basis_pair_b" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperationWithBasis"
+status = "DENIED"
+
+[[case]]
+name = "g02_nary_erasure_datum_pair_1_granted"
+operation = "run"
+application = "forma::privacy::rules::lifecycle_governance::AuthorizeErasureForDatum"
+gas = 150000
+args = { request = "$req_e1", datum = "$datum_e1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::rules::lifecycle_governance::AuthorizeErasureForDatum"
+status = "GRANTED"
+
+[[case]]
+name = "g02_nary_erasure_datum_cross_pair_denied"
+operation = "run"
+application = "forma::privacy::rules::lifecycle_governance::AuthorizeErasureForDatum"
+gas = 150000
+args = { request = "$req_e1", datum = "$datum_e2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::rules::lifecycle_governance::AuthorizeErasureForDatum"
+status = "DENIED"
+
+[[case]]
+name = "g02_nary_minor_subject_pair_1_granted"
+operation = "run"
+application = "forma::privacy::br::anpd::enunciado_01_2023::AuthorizeAnpdMinorOperationForSubject"
+gas = 150000
+args = { op = "$op_m1", minor = "$minor_1" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::anpd::enunciado_01_2023::AuthorizeAnpdMinorOperationForSubject"
+status = "GRANTED"
+
+[[case]]
+name = "g02_nary_minor_subject_cross_pair_denied"
+operation = "run"
+application = "forma::privacy::br::anpd::enunciado_01_2023::AuthorizeAnpdMinorOperationForSubject"
+gas = 150000
+args = { op = "$op_m1", minor = "$minor_2" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::anpd::enunciado_01_2023::AuthorizeAnpdMinorOperationForSubject"
+status = "DENIED"
+
+# --- G08: OUT_OF_GAS -> UNRESOLVED continuity ---
+
+[[case]]
+name = "g08_out_of_gas_unresolved_continuity"
+operation = "run"
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+gas = 1
+args = { op = "$op_pair_a" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "forma::privacy::br::lgpd::legal_bases::AuthorizeLgpdOperation"
+status = "UNRESOLVED"

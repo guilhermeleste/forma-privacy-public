@@ -1,0 +1,348 @@
+/// Adversarial India DPDP Act 2023 + Rules 2025 Suite (v0.9.3):
+/// Covers Sec. 5 Notice, Sec. 6 Consent & Consent Managers, rejection of EU Legitimate Interest,
+/// Sec. 7(a) Voluntary objection, Sec. 9 (<18) VPC + tracking/ads bans, Sec. 10 SDF DPIA feeding
+/// universal ImpactAssessmentLegallyRequired, Sec. 16 negative-list transfers, Sec. 8(6) universal
+/// breach notification, multi-subject consent, and 0-overlap / 0-orphan tripartition across 14 ops.
+module forma::privacy::adversarial::adv_in_dpdp {
+    import std::world::party
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::core::lifecycle
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::diagnostics::admissibility
+    import forma::privacy::eu::gdpr::sources
+    import forma::privacy::ind::dpdp::sources
+    import forma::privacy::ind::dpdp::governance
+    import forma::privacy::ind::dpdp::sdf_transfers
+    import forma::privacy::ind::dpdp::diagnostics
+    import forma::privacy::ind::dpdp::resilience
+
+    // Authorities, Fiduciaries, Child Guardian, Consent Managers & Clock
+    assert claim in_ctrl_r : forma::privacy::core::foundation::RoleDesignatesController(privacy_role: $role_controller) { by : $reg }
+    assert claim in_auth_b : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $in_dpbi_board, scope: $ScopeBasisAssessment) { by : $reg }
+    assert claim in_auth_c : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $in_dpbi_board, scope: $ScopeWorldClosure) { by : $reg }
+    assert claim in_auth_r : forma::privacy::core::foundation::CompetentPrivacyAuthority(authority: $in_dpbi_board, scope: $ScopeRepresentationVerification) { by : $reg }
+    assert claim in_st_1 : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $in_dpbi_board, governed_party: $in_fiduciary_ctrl) { by : $reg }
+    assert claim in_st_2 : forma::privacy::core::foundation::AuthorityStandingForParty(authority: $in_dpbi_board, governed_party: $in_sdf_corp) { by : $reg }
+    assert claim in_clk : std::world::time::Before(earlier: $t0, later: $t_eval) { by : $clock }
+
+    assert claim in_mgr_reg : forma::privacy::ind::dpdp::governance::InDpdpRegisteredConsentManager(manager: $mgr_reg) { by : $dpbi_registry }
+
+    assert claim in_sdf_tag : forma::privacy::ind::dpdp::sdf_transfers::InDpdpSignificantDataFiduciary(fiduciary: $in_sdf_corp) { by : $meity }
+    assert claim in_sdf_dpo : forma::privacy::ind::dpdp::sdf_transfers::InDpdpIndiaDpoAppointed(fiduciary: $in_sdf_corp, officer: $in_dpo_sharma) { by : $corp }
+    assert claim in_sdf_aud : forma::privacy::ind::dpdp::sdf_transfers::InDpdpIndependentDataAuditorAppointed(fiduciary: $in_sdf_corp, auditor: $in_aud_kpmg) { by : $corp }
+
+    assert claim in_kid_tag : forma::privacy::ind::dpdp::governance::InDpdpProtectedChildSubject(subject: $s_in_child) { by : $reg }
+    assert claim in_rep : forma::privacy::core::roles::LegalRepresentativeOfSubject(representative: $s_in_parent, subject: $s_in_child, representation_authority: $ra_in_parent) { by : $reg }
+    assert claim in_rep_ver : forma::privacy::core::roles::RepresentationAuthorityVerified(representation_authority: $ra_in_parent, assessment: $ass_rep_in) { by : $in_dpbi_board }
+    assert claim in_rep_by : std::world::observation::AssessedBy(assessment: $ass_rep_in, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim in_rep_val : std::world::observation::AssessmentValue(assessment: $ass_rep_in, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // Datums
+    assert claim in_dg_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_in_gen, subject: $s_in_arjun) { by : $reg }
+    assert claim in_dg_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_in_gen, purpose: $p_in_app) { by : $reg }
+    assert claim in_dg_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_in_gen, universe: $UniverseDatumSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+
+    assert claim in_dm_s1 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_in_multi_gen, subject: $s_in_arjun) { by : $reg }
+    assert claim in_dm_s2 : forma::privacy::core::data::RelatesToDataSubject(datum: $d_in_multi_gen, subject: $s_in_priya) { by : $reg }
+    assert claim in_dm_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_in_multi_gen, purpose: $p_in_app) { by : $reg }
+    assert claim in_dm_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_in_multi_gen, universe: $UniverseDatumSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+
+    assert claim in_dk_s : forma::privacy::core::data::RelatesToDataSubject(datum: $d_in_kid, subject: $s_in_child) { by : $reg }
+    assert claim in_dk_p : forma::privacy::core::processing::DatumBoundToPurpose(datum: $d_in_kid, purpose: $p_in_edu) { by : $reg }
+    assert claim in_dk_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $d_in_kid, universe: $UniverseDatumSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+
+    // 1. $in_op_sec6_with_notice_ok -> GRANTED, DependsSolelyOnConsent=1
+    assert claim i1_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_sec6_with_notice_ok) { by : $reg }
+    assert claim i1_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_sec6_with_notice_ok, datum: $d_in_gen) { by : $reg }
+    assert claim i1_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_sec6_with_notice_ok, purpose: $p_in_app) { by : $reg }
+    assert claim i1_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_sec6_with_notice_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim i1_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_with_notice_ok, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i1_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_with_notice_ok, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i1_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_with_notice_ok, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i1_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_with_notice_ok, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i1_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_in_1, subject: $s_in_arjun, basis: $b_in_1, purpose: $p_in_app, granted_at: $t0) { by : $clog }
+    assert claim i1_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_1, operation: $in_op_sec6_with_notice_ok) { by : $clog }
+    assert claim i1_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_1, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim i1_mg : forma::privacy::ind::dpdp::governance::InDpdpConsentRoutedViaManager(consent: $c_in_1, manager: $mgr_reg) { by : $clog }
+    assert claim i1_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $in_op_sec6_with_notice_ok, assessment: $ass_in_n1) { by : $comp }
+    assert claim i1_nby : std::world::observation::AssessedBy(assessment: $ass_in_n1, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i1_nv : std::world::observation::AssessmentValue(assessment: $ass_in_n1, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 2. $in_op_sec6_no_notice -> DENIED, SubstantivelyImpeded
+    assert claim i2_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_sec6_no_notice) { by : $reg }
+    assert claim i2_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_sec6_no_notice, datum: $d_in_gen) { by : $reg }
+    assert claim i2_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_sec6_no_notice, purpose: $p_in_app) { by : $reg }
+    assert claim i2_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_sec6_no_notice, evaluated_at: $t_eval) { by : $clock }
+    assert claim i2_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_no_notice, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i2_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_no_notice, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i2_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_no_notice, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i2_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_no_notice, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i2_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_in_2, subject: $s_in_arjun, basis: $b_in_2, purpose: $p_in_app, granted_at: $t0) { by : $clog }
+    assert claim i2_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_2, operation: $in_op_sec6_no_notice) { by : $clog }
+    assert claim i2_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_2, kind: $InDpdpSec6Consent) { by : $clog }
+
+    // 3. $in_op_sec6_pending_notice -> EpistemicallyIndeterminate
+    assert claim i3_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_sec6_pending_notice) { by : $reg }
+    assert claim i3_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_sec6_pending_notice, datum: $d_in_gen) { by : $reg }
+    assert claim i3_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_sec6_pending_notice, purpose: $p_in_app) { by : $reg }
+    assert claim i3_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_sec6_pending_notice, evaluated_at: $t_eval) { by : $clock }
+    assert claim i3_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_pending_notice, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i3_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_pending_notice, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i3_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_pending_notice, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i3_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_pending_notice, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i3_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_in_3, subject: $s_in_arjun, basis: $b_in_3, purpose: $p_in_app, granted_at: $t0) { by : $clog }
+    assert claim i3_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_3, operation: $in_op_sec6_pending_notice) { by : $clog }
+    assert claim i3_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_3, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim i3_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $in_op_sec6_pending_notice, assessment: $ass_in_n3_unass) { by : $comp }
+
+    // 4. $in_op_unreg_manager -> DENIED, SubstantivelyImpeded
+    assert claim i4_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_unreg_manager) { by : $reg }
+    assert claim i4_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_unreg_manager, datum: $d_in_gen) { by : $reg }
+    assert claim i4_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_unreg_manager, purpose: $p_in_app) { by : $reg }
+    assert claim i4_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_unreg_manager, evaluated_at: $t_eval) { by : $clock }
+    assert claim i4_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_unreg_manager, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i4_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_unreg_manager, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i4_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_unreg_manager, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i4_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_unreg_manager, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i4_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_in_4, subject: $s_in_arjun, basis: $b_in_4, purpose: $p_in_app, granted_at: $t0) { by : $clog }
+    assert claim i4_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_4, operation: $in_op_unreg_manager) { by : $clog }
+    assert claim i4_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_4, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim i4_mg : forma::privacy::ind::dpdp::governance::InDpdpConsentRoutedViaManager(consent: $c_in_4, manager: $mgr_unreg) { by : $clog }
+    assert claim i4_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $in_op_unreg_manager, assessment: $ass_in_n4) { by : $comp }
+    assert claim i4_nby : std::world::observation::AssessedBy(assessment: $ass_in_n4, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i4_nv : std::world::observation::AssessmentValue(assessment: $ass_in_n4, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 5. $in_op_euro_li_denied (EU GDPR Art. 6(1)(f) LI disallowed in India DPDP) -> DENIED + DeficiencyInDpdpBasisNotSec6Or7
+    assert claim i5_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_euro_li_denied) { by : $reg }
+    assert claim i5_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_euro_li_denied, datum: $d_in_gen) { by : $reg }
+    assert claim i5_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_euro_li_denied, purpose: $p_in_app) { by : $reg }
+    assert claim i5_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_euro_li_denied, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i5_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_euro_li_denied, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i5_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_euro_li_denied, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i5_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $in_op_euro_li_denied, basis: $b_in_5_li, permission: $pm_in_5) { by : $comp }
+    assert claim i5_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_5_li, kind: $GdprArt6fLegitimateInterests) { by : $comp }
+    assert claim i5_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_in_5_li, operation: $in_op_euro_li_denied, assessment: $ass_in_5) { by : $in_dpbi_board }
+    assert claim i5_by : std::world::observation::AssessedBy(assessment: $ass_in_5, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i5_v : std::world::observation::AssessmentValue(assessment: $ass_in_5, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 6. $in_op_sec7a_voluntary_ok -> GRANTED (not solely consent)
+    assert claim i6_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_sec7a_voluntary_ok) { by : $reg }
+    assert claim i6_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_sec7a_voluntary_ok, datum: $d_in_gen) { by : $reg }
+    assert claim i6_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_sec7a_voluntary_ok, purpose: $p_in_app) { by : $reg }
+    assert claim i6_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec7a_voluntary_ok, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i6_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec7a_voluntary_ok, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i6_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec7a_voluntary_ok, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i6_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $in_op_sec7a_voluntary_ok, basis: $b_in_6, permission: $pm_in_6) { by : $comp }
+    assert claim i6_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_6, kind: $InDpdpSec7aVoluntaryProvided) { by : $comp }
+    assert claim i6_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_in_6, operation: $in_op_sec7a_voluntary_ok, assessment: $ass_in_6) { by : $in_dpbi_board }
+    assert claim i6_by : std::world::observation::AssessedBy(assessment: $ass_in_6, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i6_v : std::world::observation::AssessmentValue(assessment: $ass_in_6, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 7. $in_op_sec7a_objected -> DENIED, SubstantivelyImpeded
+    assert claim i7_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_sec7a_objected) { by : $reg }
+    assert claim i7_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_sec7a_objected, datum: $d_in_gen) { by : $reg }
+    assert claim i7_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_sec7a_objected, purpose: $p_in_app) { by : $reg }
+    assert claim i7_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec7a_objected, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i7_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec7a_objected, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i7_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec7a_objected, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i7_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $in_op_sec7a_objected, basis: $b_in_7, permission: $pm_in_7) { by : $comp }
+    assert claim i7_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_7, kind: $InDpdpSec7aVoluntaryProvided) { by : $comp }
+    assert claim i7_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_in_7, operation: $in_op_sec7a_objected, assessment: $ass_in_7) { by : $in_dpbi_board }
+    assert claim i7_by : std::world::observation::AssessedBy(assessment: $ass_in_7, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i7_v : std::world::observation::AssessmentValue(assessment: $ass_in_7, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+    assert claim i7_ob : forma::privacy::ind::dpdp::governance::InDpdpSec7aSubjectObjected(subject: $s_in_arjun, operation: $in_op_sec7a_objected) { by : $clog }
+
+    // 8. $in_op_child_no_vpc (Sec. 9 child < 18 missing VPC) -> DENIED
+    assert claim i8_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_child_no_vpc) { by : $reg }
+    assert claim i8_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_child_no_vpc, datum: $d_in_kid) { by : $reg }
+    assert claim i8_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_child_no_vpc, purpose: $p_in_edu) { by : $reg }
+    assert claim i8_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_child_no_vpc, evaluated_at: $t_eval) { by : $clock }
+    assert claim i8_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_no_vpc, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i8_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_no_vpc, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i8_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_no_vpc, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i8_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_no_vpc, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i8_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_in_8, subject: $s_in_child, basis: $b_in_8, purpose: $p_in_edu, granted_at: $t0) { by : $clog }
+    assert claim i8_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_8, operation: $in_op_child_no_vpc) { by : $clog }
+    assert claim i8_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_8, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim i8_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $in_op_child_no_vpc, assessment: $ass_in_n8) { by : $comp }
+    assert claim i8_nby : std::world::observation::AssessedBy(assessment: $ass_in_n8, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i8_nv : std::world::observation::AssessmentValue(assessment: $ass_in_n8, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 9. $in_op_child_vpc_ok (Sec. 9 child < 18 w/ VPC) -> GRANTED
+    assert claim i9_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_child_vpc_ok) { by : $reg }
+    assert claim i9_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_child_vpc_ok, datum: $d_in_kid) { by : $reg }
+    assert claim i9_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_child_vpc_ok, purpose: $p_in_edu) { by : $reg }
+    assert claim i9_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_child_vpc_ok, evaluated_at: $t_eval) { by : $clock }
+    assert claim i9_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_vpc_ok, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i9_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_vpc_ok, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i9_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_vpc_ok, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i9_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_vpc_ok, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i9_g : forma::privacy::core::basis::ConsentGrantedByRepresentative(consent: $c_in_9, grantor: $s_in_parent, subject: $s_in_child, representation_authority: $ra_in_parent, basis: $b_in_9, purpose: $p_in_edu, granted_at: $t0) { by : $clog }
+    assert claim i9_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_9, operation: $in_op_child_vpc_ok) { by : $clog }
+    assert claim i9_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_9, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim i9_vpc : forma::privacy::ind::dpdp::governance::InDpdpVpcRecorded(operation: $in_op_child_vpc_ok, child_subject: $s_in_child, guardian: $s_in_parent, representation_authority: $ra_in_parent, consent: $c_in_9, recorded_at: $t0) { by : $clog }
+    assert claim i9_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $in_op_child_vpc_ok, assessment: $ass_in_n9) { by : $comp }
+    assert claim i9_nby : std::world::observation::AssessedBy(assessment: $ass_in_n9, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i9_nv : std::world::observation::AssessmentValue(assessment: $ass_in_n9, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 10. $in_op_child_tracking_banned (EVEN WITH VPC!) -> DENIED, SubstantivelyImpeded
+    assert claim i10_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_child_tracking_banned) { by : $reg }
+    assert claim i10_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_child_tracking_banned, datum: $d_in_kid) { by : $reg }
+    assert claim i10_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_child_tracking_banned, purpose: $p_in_edu) { by : $reg }
+    assert claim i10_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_child_tracking_banned, evaluated_at: $t_eval) { by : $clock }
+    assert claim i10_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_tracking_banned, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i10_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_tracking_banned, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i10_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_tracking_banned, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i10_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_tracking_banned, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i10_g : forma::privacy::core::basis::ConsentGrantedByRepresentative(consent: $c_in_10, grantor: $s_in_parent, subject: $s_in_child, representation_authority: $ra_in_parent, basis: $b_in_10, purpose: $p_in_edu, granted_at: $t0) { by : $clog }
+    assert claim i10_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_10, operation: $in_op_child_tracking_banned) { by : $clog }
+    assert claim i10_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_10, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim i10_vpc : forma::privacy::ind::dpdp::governance::InDpdpVpcRecorded(operation: $in_op_child_tracking_banned, child_subject: $s_in_child, guardian: $s_in_parent, representation_authority: $ra_in_parent, consent: $c_in_10, recorded_at: $t0) { by : $clog }
+    assert claim i10_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $in_op_child_tracking_banned, assessment: $ass_in_n10) { by : $comp }
+    assert claim i10_nby : std::world::observation::AssessedBy(assessment: $ass_in_n10, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i10_nv : std::world::observation::AssessmentValue(assessment: $ass_in_n10, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+    assert claim i10_trk : forma::privacy::ind::dpdp::governance::InDpdpChildBehavioralTracking(operation: $in_op_child_tracking_banned) { by : $reg }
+
+    // 11. $in_op_child_ads_banned -> DENIED, SubstantivelyImpeded
+    assert claim i11_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_child_ads_banned) { by : $reg }
+    assert claim i11_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_child_ads_banned, datum: $d_in_kid) { by : $reg }
+    assert claim i11_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_child_ads_banned, purpose: $p_in_edu) { by : $reg }
+    assert claim i11_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_child_ads_banned, evaluated_at: $t_eval) { by : $clock }
+    assert claim i11_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_ads_banned, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i11_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_ads_banned, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i11_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_ads_banned, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i11_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_child_ads_banned, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i11_g : forma::privacy::core::basis::ConsentGrantedByRepresentative(consent: $c_in_11, grantor: $s_in_parent, subject: $s_in_child, representation_authority: $ra_in_parent, basis: $b_in_11, purpose: $p_in_edu, granted_at: $t0) { by : $clog }
+    assert claim i11_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_11, operation: $in_op_child_ads_banned) { by : $clog }
+    assert claim i11_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_11, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim i11_vpc : forma::privacy::ind::dpdp::governance::InDpdpVpcRecorded(operation: $in_op_child_ads_banned, child_subject: $s_in_child, guardian: $s_in_parent, representation_authority: $ra_in_parent, consent: $c_in_11, recorded_at: $t0) { by : $clog }
+    assert claim i11_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $in_op_child_ads_banned, assessment: $ass_in_n11) { by : $comp }
+    assert claim i11_nby : std::world::observation::AssessedBy(assessment: $ass_in_n11, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i11_nv : std::world::observation::AssessmentValue(assessment: $ass_in_n11, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+    assert claim i11_ads : forma::privacy::ind::dpdp::governance::InDpdpChildTargetedAdvertising(operation: $in_op_child_ads_banned) { by : $reg }
+
+    // 12. $in_op_sdf_ok (SDF + India DPO + Auditor + favorable DPIA -> ImpactAssessmentLegallyRequired + SDF compliant)
+    assert claim i12_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_sdf_corp, privacy_role: $role_controller, operation: $in_op_sdf_ok) { by : $reg }
+    assert claim i12_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_sdf_ok, datum: $d_in_gen) { by : $reg }
+    assert claim i12_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_sdf_ok, purpose: $p_in_app) { by : $reg }
+    assert claim i12_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sdf_ok, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i12_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sdf_ok, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i12_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sdf_ok, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i12_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $in_op_sdf_ok, basis: $b_in_12, permission: $pm_in_12) { by : $comp }
+    assert claim i12_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_12, kind: $InDpdpSec7iEmploymentSafeguarding) { by : $comp }
+    assert claim i12_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_in_12, operation: $in_op_sdf_ok, assessment: $ass_in_12) { by : $in_dpbi_board }
+    assert claim i12_by : std::world::observation::AssessedBy(assessment: $ass_in_12, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i12_v : std::world::observation::AssessmentValue(assessment: $ass_in_12, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+    assert claim i12_dp : forma::privacy::ind::dpdp::sdf_transfers::InDpdpSdfDpiaClaimed(operation: $in_op_sdf_ok, assessment: $ass_dpia_12) { by : $comp }
+    assert claim i12_dby : std::world::observation::AssessedBy(assessment: $ass_dpia_12, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i12_dv : std::world::observation::AssessmentValue(assessment: $ass_dpia_12, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 13. $in_op_sdf_missing_dpia (SDF without DPIA) -> SdfCompliant DENIED, DPIA required = 1
+    assert claim i13_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_sdf_corp, privacy_role: $role_controller, operation: $in_op_sdf_missing_dpia) { by : $reg }
+    assert claim i13_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_sdf_missing_dpia, datum: $d_in_gen) { by : $reg }
+    assert claim i13_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_sdf_missing_dpia, purpose: $p_in_app) { by : $reg }
+    assert claim i13_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sdf_missing_dpia, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i13_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sdf_missing_dpia, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i13_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sdf_missing_dpia, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i13_b : forma::privacy::core::foundation::BasisClaimedForOperation(operation: $in_op_sdf_missing_dpia, basis: $b_in_13, permission: $pm_in_13) { by : $comp }
+    assert claim i13_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_13, kind: $InDpdpSec7iEmploymentSafeguarding) { by : $comp }
+    assert claim i13_s : forma::privacy::core::basis::BasisSupportedByAssessment(basis: $b_in_13, operation: $in_op_sdf_missing_dpia, assessment: $ass_in_13) { by : $in_dpbi_board }
+    assert claim i13_by : std::world::observation::AssessedBy(assessment: $ass_in_13, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i13_v : std::world::observation::AssessmentValue(assessment: $ass_in_13, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 14. $in_op_sec6_partial_consent (multi-subject datum: only $s_in_arjun consented, $s_in_priya missing) -> DENIED
+    assert claim i14_r : forma::privacy::core::foundation::ScopedPrivacyRole(holder: $in_fiduciary_ctrl, privacy_role: $role_controller, operation: $in_op_sec6_partial_consent) { by : $reg }
+    assert claim i14_d : forma::privacy::core::processing::OperationProcessesDatum(operation: $in_op_sec6_partial_consent, datum: $d_in_multi_gen) { by : $reg }
+    assert claim i14_p : forma::privacy::core::processing::OperationHasPurpose(operation: $in_op_sec6_partial_consent, purpose: $p_in_app) { by : $reg }
+    assert claim i14_et : forma::privacy::core::processing::OperationEvaluationTime(operation: $in_op_sec6_partial_consent, evaluated_at: $t_eval) { by : $clock }
+    assert claim i14_cd : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_partial_consent, universe: $UniverseOperationData, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i14_cs : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_partial_consent, universe: $UniverseOperationSubjects, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i14_cp : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_partial_consent, universe: $UniverseOperationPurposes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i14_ce : forma::privacy::core::foundation::WorldClosureAttestation(target: $in_op_sec6_partial_consent, universe: $UniverseOperationEvalTimes, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+    assert claim i14_g : forma::privacy::core::basis::ConsentGrantedBySubject(consent: $c_in_14, subject: $s_in_arjun, basis: $b_in_14, purpose: $p_in_app, granted_at: $t0) { by : $clog }
+    assert claim i14_sc : forma::privacy::core::basis::ConsentScopedToOperation(consent: $c_in_14, operation: $in_op_sec6_partial_consent) { by : $clog }
+    assert claim i14_k : forma::privacy::core::basis::BasisHasKind(basis: $b_in_14, kind: $InDpdpSec6Consent) { by : $clog }
+    assert claim i14_nt : forma::privacy::ind::dpdp::governance::InDpdpSec5NoticeClaimed(operation: $in_op_sec6_partial_consent, assessment: $ass_in_n14) { by : $comp }
+    assert claim i14_nby : std::world::observation::AssessedBy(assessment: $ass_in_n14, assessor: $in_dpbi_board) { by : $in_dpbi_board }
+    assert claim i14_nv : std::world::observation::AssessmentValue(assessment: $ass_in_n14, assessment_value: $AssessmentFavorable) { by : $in_dpbi_board }
+
+    // 15. Sec. 16 Negative-list Cross-Border Transfers
+    assert claim in_blk : forma::privacy::ind::dpdp::sdf_transfers::InDpdpRestrictedDestinationJurisdiction(jurisdiction: $jur_blacklisted) { by : $meity }
+
+    assert claim itr1_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_in_unrestricted_ok, operation: $in_op_sec6_with_notice_ok) { by : $reg }
+    assert claim itr1_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_in_unrestricted_ok, occurred_at: $t_eval) { by : $clock }
+    assert claim itr1_j : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_in_unrestricted_ok, jurisdiction: $jur_singapore) { by : $reg }
+    assert claim itr1_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_in_unrestricted_ok, universe: $UniverseTransferConditions, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+
+    assert claim itr2_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_in_blacklisted_denied, operation: $in_op_sec6_with_notice_ok) { by : $reg }
+    assert claim itr2_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_in_blacklisted_denied, occurred_at: $t_eval) { by : $clock }
+    assert claim itr2_j : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_in_blacklisted_denied, jurisdiction: $jur_blacklisted) { by : $reg }
+    assert claim itr2_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_in_blacklisted_denied, universe: $UniverseTransferConditions, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+
+    assert claim itr3_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_in_sectoral_denied, operation: $in_op_sec6_with_notice_ok) { by : $reg }
+    assert claim itr3_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_in_sectoral_denied, occurred_at: $t_eval) { by : $clock }
+    assert claim itr3_j : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_in_sectoral_denied, jurisdiction: $jur_singapore) { by : $reg }
+    assert claim itr3_s : forma::privacy::ind::dpdp::sdf_transfers::InDpdpSectoralLocalizationOverride(transfer: $tr_in_sectoral_denied) { by : $rbi }
+    assert claim itr3_c : forma::privacy::core::foundation::WorldClosureAttestation(target: $tr_in_sectoral_denied, universe: $UniverseTransferConditions, authority: $in_dpbi_board, closure_basis: $cb) { by : $in_dpbi_board }
+
+    assert claim itr4_op : forma::privacy::core::disclosure::TransferForOperation(transfer: $tr_in_unclosed_denied, operation: $in_op_sec6_with_notice_ok) { by : $reg }
+    assert claim itr4_t : forma::privacy::core::disclosure::TransferOccurredAt(transfer: $tr_in_unclosed_denied, occurred_at: $t_eval) { by : $clock }
+    assert claim itr4_j : forma::privacy::core::disclosure::TransferDestinationJurisdiction(transfer: $tr_in_unclosed_denied, jurisdiction: $jur_singapore) { by : $reg }
+
+    // 16. Sec. 8(6) Universal Breach Notification
+    assert claim in_br : forma::privacy::ind::dpdp::sdf_transfers::InDpdpPersonalDataBreachDetected(incident: $inc_in_breach) { by : $sec }
+
+    // 17. DPDP Tripartition Audit
+    relation InDpdpTripartitionOverlap { role operation: forma::privacy::core::foundation::ProcessingOperation }
+    relation InDpdpTripartitionOrphan { role operation: forma::privacy::core::foundation::ProcessingOperation }
+
+    rule InOv1 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::diagnostics::InDpdpOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::ind::dpdp::diagnostics::InDpdpOperationSubstantivelyImpeded(operation: ?op)
+        derive positive InDpdpTripartitionOverlap(operation: ?op)
+    }
+    rule InOv2 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::diagnostics::InDpdpOperationDiagnosedAdmissible(operation: ?op)
+        when forma::privacy::ind::dpdp::diagnostics::InDpdpOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive InDpdpTripartitionOverlap(operation: ?op)
+    }
+    rule InOv3 using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::ind::dpdp::diagnostics::InDpdpOperationSubstantivelyImpeded(operation: ?op)
+        when forma::privacy::ind::dpdp::diagnostics::InDpdpOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive InDpdpTripartitionOverlap(operation: ?op)
+    }
+    rule InOrph using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+        naf forma::privacy::ind::dpdp::diagnostics::InDpdpOperationDiagnosedAdmissible(operation: ?op)
+        naf forma::privacy::ind::dpdp::diagnostics::InDpdpOperationSubstantivelyImpeded(operation: ?op)
+        naf forma::privacy::ind::dpdp::diagnostics::InDpdpOperationEpistemicallyIndeterminate(operation: ?op)
+        derive positive InDpdpTripartitionOrphan(operation: ?op)
+    }
+
+    infer AllDeclaredInDpdpOps using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::diagnostics::admissibility::DeclaredProcessingOperation(operation: ?op)
+    }
+
+    infer CheckInDpdpTripartitionClean using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal InDpdpTripartitionOverlap(operation: ?o1)
+        goal InDpdpTripartitionOrphan(operation: ?o2)
+    }
+
+    export {
+        InDpdpTripartitionOverlap,
+        InDpdpTripartitionOrphan,
+        InOv1, InOv2, InOv3, InOrph,
+        AllDeclaredInDpdpOps,
+        CheckInDpdpTripartitionClean
+    }
+}

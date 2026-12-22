@@ -1,0 +1,215 @@
+format = 1
+name = "p05"
+
+[world]
+roots = ["forma::privacy::examples::p05_br_minors_and_transfers"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "p05_minor_ok_admissible"
+operation = "run"
+application = "MinorOkBi"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "MinorOkBi"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "AnpdMinorProcessingAdmissible"
+exact = 1
+
+[[case]]
+name = "p05_minor_ok_granted"
+operation = "run"
+application = "AuthorizeMinorOk"
+gas = 300000
+args = { op = "$op_minor_ok" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeMinorOk"
+status = "GRANTED"
+
+[[case]]
+name = "p05_minor_no_bi_absent"
+operation = "run"
+application = "MinorNoBiBi"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "MinorNoBiBi"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "AnpdMinorProcessingAdmissible"
+exact = 0
+
+[[case]]
+name = "p05_minor_no_bi_denied"
+operation = "run"
+application = "AuthorizeMinorNoBi"
+gas = 300000
+args = { op = "$op_minor_no_bi" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeMinorNoBi"
+status = "DENIED"
+
+[[case]]
+name = "p05_minor_unfavorable_bi_denied"
+operation = "run"
+application = "AuthorizeMinorUnfavorableBi"
+gas = 300000
+args = { op = "$op_minor_unfav_bi" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeMinorUnfavorableBi"
+status = "DENIED"
+
+[[case]]
+name = "p05_eu_commercial_adequate"
+operation = "run"
+application = "EuCommercialAuth"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "EuCommercialAuth"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferOperationAdmissible"
+exact = 1
+
+[[case]]
+name = "p05_eu_commercial_granted"
+operation = "run"
+application = "AuthorizeEuCommercialTransfer"
+gas = 300000
+args = { transfer = "$tr_eu_commercial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeEuCommercialTransfer"
+status = "GRANTED"
+
+[[case]]
+name = "p05_eu_pre_effective_denied"
+operation = "run"
+application = "AuthorizeEuPreEffectiveTransfer"
+gas = 300000
+args = { transfer = "$tr_eu_pre_effective" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeEuPreEffectiveTransfer"
+status = "DENIED"
+
+[[case]]
+name = "p05_eu_criminal_excluded"
+operation = "run"
+application = "EuCrimAuth"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "EuCrimAuth"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferOperationAdmissible"
+exact = 0
+
+[[case]]
+name = "p05_eu_criminal_denied"
+operation = "run"
+application = "AuthorizeEuCrimTransfer"
+gas = 300000
+args = { transfer = "$tr_eu_crim" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeEuCrimTransfer"
+status = "DENIED"
+
+[[case]]
+name = "p05_us_bare_denied"
+operation = "run"
+application = "AuthorizeUsBareTransfer"
+gas = 300000
+args = { transfer = "$tr_us_bare" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeUsBareTransfer"
+status = "DENIED"
+
+[[case]]
+name = "p05_us_scc_authorized"
+operation = "run"
+application = "UsSccAuth"
+gas = 300000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "UsSccAuth"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdTransferOperationAdmissible"
+exact = 1
+
+[[case]]
+name = "p05_us_scc_granted"
+operation = "run"
+application = "AuthorizeUsSccTransfer"
+gas = 300000
+args = { transfer = "$tr_us_scc" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeUsSccTransfer"
+status = "GRANTED"
+
+[[case]]
+name = "p05_out_of_gas_incomplete"
+operation = "run"
+application = "EuCommercialAuth"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "EuCommercialAuth"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "p05_out_of_gas_unresolved"
+operation = "run"
+application = "AuthorizeEuCommercialTransfer"
+gas = 1
+args = { transfer = "$tr_eu_commercial" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeEuCommercialTransfer"
+status = "UNRESOLVED"

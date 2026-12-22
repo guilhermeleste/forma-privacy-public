@@ -1,0 +1,215 @@
+/// P07 — Normative hypothetical scenario simulation with strict baseline isolation
+/// (Scenario != Baseline; Assumption != Claim): simulating a hypothetical suspension
+/// of Res. CD/ANPD 32/2026 EU/EEA adequacy via `mask $AnpdRes32Instrument`, verifying
+/// counterfactual denial (`denied`) inside the scenario while baseline EU adequacy stays GRANTED.
+module forma::privacy::examples::p07_normative_scenario_simulation {
+    import std::world::time
+    import std::world::space
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::basis
+    import forma::privacy::core::processing
+    import forma::privacy::core::disclosure
+    import forma::privacy::rules::lifecycle_governance
+    import forma::privacy::br::lgpd::sources
+    import forma::privacy::br::lgpd::legal_bases
+    import forma::privacy::br::lgpd::minors_rights_transfers
+    import forma::privacy::br::anpd::cd_19_2024
+    import forma::privacy::br::anpd::cd_32_2026
+
+    assert claim role_ctrl_p07 : forma::privacy::core::foundation::RoleDesignatesController(
+        privacy_role: $role_controller
+    ) { by : $registry }
+
+    assert claim transfer_auth_basis : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $transfer_governance_board,
+        scope: $ScopeBasisAssessment
+    ) { by : $registry }
+
+    assert claim transfer_auth_closure : forma::privacy::core::foundation::CompetentPrivacyAuthority(
+        authority: $transfer_governance_board,
+        scope: $ScopeWorldClosure
+    ) { by : $registry }
+
+    assert claim transfer_auth_standing : forma::privacy::core::foundation::AuthorityStandingForParty(
+        authority: $transfer_governance_board,
+        governed_party: $saas_ctrl
+    ) { by : $registry }
+
+    assert claim t_after_res32 : std::world::time::TemporalContains(
+        container: $interval_2026_01_27_onward,
+        contained: $t_2026_03_01
+    ) { by : $time_registry }
+
+    // Underlying admissible domestic operations for baseline EU and US contingency transfers.
+    assert claim eu_ops_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $saas_ctrl, privacy_role: $role_controller, operation: $op_eu_ops
+    ) { by : $registry }
+    assert claim eu_ops_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_eu_ops,
+        purpose: $purp_saas_ops
+    ) { by : $registry }
+    assert claim eu_ops_c_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_ops, universe: $UniverseOperationData, authority: $transfer_governance_board, closure_basis: $closure_data_audit
+    ) { by : $transfer_governance_board }
+    assert claim eu_ops_c_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_ops, universe: $UniverseOperationSubjects, authority: $transfer_governance_board, closure_basis: $closure_subj_audit
+    ) { by : $transfer_governance_board }
+    assert claim eu_ops_c_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_eu_ops, universe: $UniverseOperationPurposes, authority: $transfer_governance_board, closure_basis: $closure_purp_audit
+    ) { by : $transfer_governance_board }
+    assert claim eu_ops_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_eu_ops, basis: $basis_eu_ops, permission: $perm_eu_ops
+    ) { by : $compliance }
+    assert claim eu_ops_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_eu_ops, kind: $LgpdArt7ContractExecution
+    ) { by : $compliance }
+    assert claim eu_ops_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_eu_ops, operation: $op_eu_ops, assessment: $ass_saas_basis
+    ) { by : $transfer_governance_board }
+    assert claim ass_saas_by : std::world::observation::AssessedBy(
+        assessment: $ass_saas_basis, assessor: $transfer_governance_board
+    ) { by : $transfer_governance_board }
+    assert claim ass_saas_val : std::world::observation::AssessmentValue(
+        assessment: $ass_saas_basis, assessment_value: $AssessmentFavorable
+    ) { by : $transfer_governance_board }
+
+    // Baseline 1: EU commercial SaaS transfer authorized under active Res. CD/ANPD 32/2026.
+    assert claim eu_ops_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_eu_ops,
+        operation: $op_eu_ops
+    ) { by : $registry }
+    assert claim eu_ops_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_eu_ops,
+        occurred_at: $t_2026_03_01
+    ) { by : $transfer_log }
+    assert claim eu_ops_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_eu_ops,
+        universe: $UniverseTransferConditions,
+        authority: $transfer_governance_board,
+        closure_basis: $closure_transfer_audit
+    ) { by : $transfer_governance_board }
+    assert claim eu_ops_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_eu_ops,
+        jurisdiction: $JurisdictionEU
+    ) { by : $registry }
+
+    // Baseline 2: US contingency transfer covered by Res. CD/ANPD 19/2024 integral Annex II SCCs.
+    assert claim us_cont_role : forma::privacy::core::foundation::ScopedPrivacyRole(
+        holder: $saas_ctrl, privacy_role: $role_controller, operation: $op_us_contingency
+    ) { by : $registry }
+    assert claim us_cont_purp : forma::privacy::core::processing::OperationHasPurpose(
+        operation: $op_us_contingency,
+        purpose: $purp_saas_ops
+    ) { by : $registry }
+    assert claim us_cont_c_data : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_contingency, universe: $UniverseOperationData, authority: $transfer_governance_board, closure_basis: $closure_data_audit
+    ) { by : $transfer_governance_board }
+    assert claim us_cont_c_subj : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_contingency, universe: $UniverseOperationSubjects, authority: $transfer_governance_board, closure_basis: $closure_subj_audit
+    ) { by : $transfer_governance_board }
+    assert claim us_cont_c_purp : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $op_us_contingency, universe: $UniverseOperationPurposes, authority: $transfer_governance_board, closure_basis: $closure_purp_audit
+    ) { by : $transfer_governance_board }
+    assert claim us_cont_basis : forma::privacy::core::foundation::BasisClaimedForOperation(
+        operation: $op_us_contingency, basis: $basis_us_cont, permission: $perm_us_cont
+    ) { by : $compliance }
+    assert claim us_cont_kind : forma::privacy::core::basis::BasisHasKind(
+        basis: $basis_us_cont, kind: $LgpdArt7ContractExecution
+    ) { by : $compliance }
+    assert claim us_cont_sup : forma::privacy::core::basis::BasisSupportedByAssessment(
+        basis: $basis_us_cont, operation: $op_us_contingency, assessment: $ass_us_cont_basis
+    ) { by : $transfer_governance_board }
+    assert claim ass_us_cont_by : std::world::observation::AssessedBy(
+        assessment: $ass_us_cont_basis, assessor: $transfer_governance_board
+    ) { by : $transfer_governance_board }
+    assert claim ass_us_cont_val : std::world::observation::AssessmentValue(
+        assessment: $ass_us_cont_basis, assessment_value: $AssessmentFavorable
+    ) { by : $transfer_governance_board }
+    assert claim us_cont_tr : forma::privacy::core::disclosure::TransferForOperation(
+        transfer: $tr_us_contingency,
+        operation: $op_us_contingency
+    ) { by : $registry }
+    assert claim us_cont_time : forma::privacy::core::disclosure::TransferOccurredAt(
+        transfer: $tr_us_contingency,
+        occurred_at: $t_2026_03_01
+    ) { by : $transfer_log }
+    assert claim us_cont_clos : forma::privacy::core::foundation::WorldClosureAttestation(
+        target: $tr_us_contingency,
+        universe: $UniverseTransferConditions,
+        authority: $transfer_governance_board,
+        closure_basis: $closure_transfer_audit
+    ) { by : $transfer_governance_board }
+    assert claim us_cont_jur : forma::privacy::core::disclosure::TransferDestinationJurisdiction(
+        transfer: $tr_us_contingency,
+        jurisdiction: $JurisdictionUS
+    ) { by : $registry }
+    assert claim us_cont_scc : forma::privacy::br::anpd::cd_19_2024::Anpd19SccAdopted(
+        transfer: $tr_us_contingency,
+        mechanism: $cpc_contingency_set
+    ) { by : $legal_ops }
+    assert claim us_cont_scc_int : forma::privacy::br::anpd::cd_19_2024::Anpd19SccIntegralAnnexIIAttested(
+        transfer: $tr_us_contingency,
+        mechanism: $cpc_contingency_set
+    ) { by : $legal_ops }
+
+    // Baseline queries & goals (must remain invariant before and after scenario evaluation).
+    match BaselineAnpd32Coverage() {
+        pattern ?c: forma::privacy::core::disclosure::AdequacyCoversJurisdiction(
+            instrument: "AnpdRes32Instrument",
+            jurisdiction: ?jur
+        )
+    }
+
+    infer EuBaselineAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_eu_ops",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+
+    infer UsContingencyAuth() using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal forma::privacy::br::lgpd::legal_bases::LgpdTransferOperationAdmissible(
+            transfer: "tr_us_contingency",
+            operation: ?op,
+            controller: ?ctrl,
+            basis: ?b
+        )
+    }
+
+    authorize AuthorizeEuBaseline() using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : $EuBaselineAuth
+    }
+
+    authorize AuthorizeUsContingency() using forma::privacy::br::anpd::cd_19_2024::AnpdTransferCompliancePolicy {
+        authority : forma::privacy::br::anpd::cd_19_2024::Anpd19Context
+        lgpd_transfer_admissible : $UsContingencyAuth
+    }
+
+    // Counterfactual simulation (CL-04): masking $AnpdRes32Instrument makes AuthorizeEuBaseline()
+    // evaluate to `denied` inside the scenario without mutating baseline AuthorizeEuBaseline().
+    scenario SimulateAnpd32Suspension($base: forma::privacy::core::disclosure::AdequacyInstrument) using forma::privacy::br::anpd::cd_32_2026::Anpd32Context from $base {
+        with suspension_window: $t_review_2030
+        assume $anpd32_adequacy_suspended
+        mask $AnpdRes32Instrument under forma::privacy::br::anpd::cd_32_2026::Anpd32Context
+        substitute $AnpdRes32Instrument with $cpc_contingency_set under forma::privacy::br::anpd::cd_32_2026::Anpd32Context
+        introduce local contingency_mechanism: forma::privacy::br::anpd::cd_19_2024::AnpdStandardContractualClauses using forma::privacy::br::anpd::cd_32_2026::Anpd32Context { note: "fallback CPCs for EU transfer" }
+        transition hypothetical using forma::privacy::br::anpd::cd_32_2026::Anpd32Context { note: "switch EU transfers to Res. 19/2024 SCCs" }
+        let $sim_eu = AuthorizeEuBaseline()
+        case $sim_eu {
+            denied => let $confirmed_contingency = UsContingencyAuth()
+        }
+    }
+
+    // Negative control scenario: expecting `granted` while $AnpdRes32Instrument is masked MUST fail closed.
+    scenario SimulateAnpd32SuspensionWrongExpectation($base: forma::privacy::core::disclosure::AdequacyInstrument) using forma::privacy::br::anpd::cd_32_2026::Anpd32Context from $base {
+        mask $AnpdRes32Instrument under forma::privacy::br::anpd::cd_32_2026::Anpd32Context
+        let $sim_eu = AuthorizeEuBaseline()
+        case $sim_eu {
+            granted => let $impossible = UsContingencyAuth()
+        }
+    }
+}

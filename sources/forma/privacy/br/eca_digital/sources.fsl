@@ -1,0 +1,108 @@
+/// FormaPrivacy Brazil ECA Digital (Lei nº 15.211/2025 & Decreto nº 12.880/2026) normative
+/// sources, age-assurance method taxonomy, and deficiency markers:
+///   - Lei nº 15.211/2025 (2025-09-17) & Decreto nº 12.880/2026 (2026-03-18) designating ANPD
+///     as central oversight/regulatory authority;
+///   - Reliable age-assurance methods (document verification, privacy-preserving biometric,
+///     OS/app-store minimal age signal, technical estimation) vs. prohibited simple self-declaration;
+///   - Situated ECA Digital deficiency markers composing on top of br::lgpd.
+module forma::privacy::br::eca_digital::sources {
+    import std::world::time
+    import forma::privacy::core::basis
+
+    content EcaDigitalNormativeRegistry
+
+    type EcaDigitalAgeAssuranceMethodKind
+    type EcaDigitalOperationDeficiencyKind
+
+    assert claim br_eca_lei_15211_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $BrEcaDigitalLei15211Source,
+        normative_revision: $BrEcaLei15211_2025Rev,
+        publication_time: $t_2025_09_17,
+        validity_interval: $interval_br_eca_lei15211_onward,
+        applicability_scope: $BrEcaDigitalMinorChildAdolescentScope,
+        review_obligation: $BrAnpdRegulatoryOversightReview
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    assert claim br_eca_decreto_12880_metadata : forma::privacy::core::basis::NormativeSourceMetadata(
+        normative_identity: $BrEcaDigitalDecreto12880Source,
+        normative_revision: $BrEcaDecreto12880_2026Rev,
+        publication_time: $t_2026_03_18,
+        validity_interval: $interval_br_eca_decreto12880_onward,
+        applicability_scope: $BrEcaDigitalTwoTierAgeAssuranceScope,
+        review_obligation: $BrAnpdRegulatoryOversightReview
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    // Age-assurance method classification
+    relation EcaDigitalReliableAgeMethodTag {
+        role method_kind: EcaDigitalAgeAssuranceMethodKind
+    }
+
+    relation EcaDigitalAppStoreSignalMethodTag {
+        role method_kind: EcaDigitalAgeAssuranceMethodKind
+    }
+
+    relation EcaDigitalSelfDeclarationMethodTag {
+        role method_kind: EcaDigitalAgeAssuranceMethodKind
+    }
+
+    assert claim eca_age_doc : EcaDigitalReliableAgeMethodTag(
+        method_kind: $EcaAgeMethodDocumentVerification
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    assert claim eca_age_bio : EcaDigitalReliableAgeMethodTag(
+        method_kind: $EcaAgeMethodPrivacyPreservingBiometric
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    assert claim eca_age_sig : EcaDigitalReliableAgeMethodTag(
+        method_kind: $EcaAgeMethodAppStoreOsAgeSignal
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    assert claim eca_age_sig_tag : EcaDigitalAppStoreSignalMethodTag(
+        method_kind: $EcaAgeMethodAppStoreOsAgeSignal
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    assert claim eca_age_est : EcaDigitalReliableAgeMethodTag(
+        method_kind: $EcaAgeMethodTechnicalEstimation
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    assert claim eca_age_self_ban : EcaDigitalSelfDeclarationMethodTag(
+        method_kind: $EcaAgeMethodSimpleSelfDeclaration
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    // ECA Digital deficiency markers
+    relation EcaDigitalDeficiencyLgpdFailedKind { role kind: EcaDigitalOperationDeficiencyKind }
+    relation EcaDigitalDeficiencySelfDeclKind { role kind: EcaDigitalOperationDeficiencyKind }
+    relation EcaDigitalDeficiencyAgeAssuranceKind { role kind: EcaDigitalOperationDeficiencyKind }
+    relation EcaDigitalDeficiencyDefaultsKind { role kind: EcaDigitalOperationDeficiencyKind }
+    relation EcaDigitalDeficiencyExploitationKind { role kind: EcaDigitalOperationDeficiencyKind }
+
+    assert claim eca_def_lgpd : EcaDigitalDeficiencyLgpdFailedKind(
+        kind: $EcaDeficiencyLgpdBaselineFailed
+    ) { by : $EcaDigitalNormativeRegistry }
+    assert claim eca_def_self : EcaDigitalDeficiencySelfDeclKind(
+        kind: $EcaDeficiencySelfDeclarationProhibited
+    ) { by : $EcaDigitalNormativeRegistry }
+    assert claim eca_def_age : EcaDigitalDeficiencyAgeAssuranceKind(
+        kind: $EcaDeficiencyAgeAssuranceMissingOrExcessive
+    ) { by : $EcaDigitalNormativeRegistry }
+    assert claim eca_def_def : EcaDigitalDeficiencyDefaultsKind(
+        kind: $EcaDeficiencyHighPrivacyDefaultsMissing
+    ) { by : $EcaDigitalNormativeRegistry }
+    assert claim eca_def_exp : EcaDigitalDeficiencyExploitationKind(
+        kind: $EcaDeficiencyMinorExploitationProhibited
+    ) { by : $EcaDigitalNormativeRegistry }
+
+    export {
+        EcaDigitalNormativeRegistry,
+        EcaDigitalAgeAssuranceMethodKind,
+        EcaDigitalOperationDeficiencyKind,
+        EcaDigitalReliableAgeMethodTag,
+        EcaDigitalAppStoreSignalMethodTag,
+        EcaDigitalSelfDeclarationMethodTag,
+        EcaDigitalDeficiencyLgpdFailedKind,
+        EcaDigitalDeficiencySelfDeclKind,
+        EcaDigitalDeficiencyAgeAssuranceKind,
+        EcaDigitalDeficiencyDefaultsKind,
+        EcaDigitalDeficiencyExploitationKind
+    }
+}

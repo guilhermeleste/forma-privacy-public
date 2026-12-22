@@ -1,0 +1,249 @@
+format = 1
+name = "p06"
+
+[world]
+roots = ["forma::privacy::examples::p06_transform_lineage_and_continuity"]
+
+[[case]]
+name = "check_accepts"
+operation = "check"
+[case.expect]
+subject = "accepted"
+
+[[case]]
+name = "p06_propagated_subject_stops_at_declassification"
+operation = "run"
+application = "InspectPropagatedSubject"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InspectPropagatedSubject"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "EffectivePersonalDatumSubject"
+exact = 5
+
+[[case]]
+name = "p06_downstream_historical_continuity_intact"
+operation = "run"
+application = "InspectDownstreamHistoricalContinuity"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InspectDownstreamHistoricalContinuity"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "TransitivelyDerivedDatum"
+exact = 1
+
+[[case]]
+name = "p06_downstream_sensitivity_blocked_by_intermediate_anon"
+operation = "run"
+application = "InspectDownstreamSensitivity"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "InspectDownstreamSensitivity"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "EffectiveDatumSensitivity"
+exact = 0
+
+[[case]]
+name = "p06_cross_module_transform_executed"
+operation = "run"
+application = "DeriveOperationDatumLineage"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "DeriveOperationDatumLineage"
+status = "TRANSFORM_EXECUTED"
+
+[[case]]
+name = "p06_composition_composed"
+operation = "run"
+application = "LineageGovernancePipeline"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "LineageGovernancePipeline"
+status = "COMPOSED"
+
+[[case]]
+name = "p06_tainted_reuse_purpose_creep"
+operation = "run"
+application = "TaintedReuseCreep"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "TaintedReuseCreep"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PurposeCreepViolation"
+exact = 1
+
+[[case]]
+name = "p06_tainted_reuse_sensitive_violation"
+operation = "run"
+application = "TaintedReuseViolation"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "TaintedReuseViolation"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdOperationHasSensitiveViolation"
+exact = 1
+
+[[case]]
+name = "p06_tainted_reuse_not_lawful"
+operation = "run"
+application = "TaintedReuseLawful"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "TaintedReuseLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 0
+
+[[case]]
+name = "p06_tainted_reuse_denied"
+operation = "run"
+application = "AuthorizeTaintedReuse"
+gas = 150000
+args = { op = "$op_marketing_reuse" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeTaintedReuse"
+status = "DENIED"
+
+[[case]]
+name = "p06_declassified_stats_no_creep"
+operation = "run"
+application = "PublicStatsCreep"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "PublicStatsCreep"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "PurposeCreepViolation"
+exact = 0
+
+[[case]]
+name = "p06_declassified_stats_lawful"
+operation = "run"
+application = "PublicStatsLawful"
+gas = 150000
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "PublicStatsLawful"
+status = "FIXPOINT_REACHED"
+[[case.expect.goal]]
+name = "LgpdLawfulBasisEstablished"
+exact = 1
+
+[[case]]
+name = "p06_declassified_stats_granted"
+operation = "run"
+application = "AuthorizeDeclassifiedStats"
+gas = 150000
+args = { op = "$op_public_stats" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeDeclassifiedStats"
+status = "GRANTED"
+
+[[case]]
+name = "p06_downstream_post_anon_granted"
+operation = "run"
+application = "AuthorizeDownstreamPostAnon"
+gas = 150000
+args = { op = "$op_downstream_post_anon" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeDownstreamPostAnon"
+status = "GRANTED"
+
+[[case]]
+name = "p06_reopened_reidentification_denied"
+operation = "run"
+application = "AuthorizeReopenedReuse"
+gas = 150000
+args = { op = "$op_reopened_reuse" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeReopenedReuse"
+status = "DENIED"
+
+[[case]]
+name = "p06_realize_bound"
+operation = "realize"
+plan = "realizations/reference_governance_local.fsp"
+[case.expect]
+subject = "accepted"
+realize-status = "bound"
+
+[[case]]
+name = "p06_realize_negative_rejected"
+operation = "realize"
+plan = "realizations/negative_unknown_app.fsp"
+[case.expect]
+subject = "accepted"
+realize-status = "rejected"
+diagnostic-codes = ["UNKNOWN_REALIZATION_TARGET"]
+
+[[case]]
+name = "p06_out_of_gas_incomplete"
+operation = "run"
+application = "TaintedReuseCreep"
+gas = 1
+[case.expect]
+subject = "accepted"
+aggregate-status = "resource_exhausted"
+[[case.expect.application]]
+application = "TaintedReuseCreep"
+status = "OUT_OF_GAS"
+
+[[case]]
+name = "p06_out_of_gas_unresolved"
+operation = "run"
+application = "AuthorizeDeclassifiedStats"
+gas = 1
+args = { op = "$op_public_stats" }
+[case.expect]
+subject = "accepted"
+aggregate-status = "complete"
+[[case.expect.application]]
+application = "AuthorizeDeclassifiedStats"
+status = "UNRESOLVED"

@@ -1,0 +1,893 @@
+/// FormaPrivacy Quebec Law 25 Operational Governance:
+///   - Sec. 14 clear, separate & manifest consent (`QcLaw25ConsentPresentedSeparately` mandatory;
+///     unseparated T&C consent rejected) with universal subject coverage;
+///   - Sec. 12 / 14 express consent requirement for sensitive data (or statutory exception);
+///   - Sec. 14 strict < 14 minor threshold (`QcLaw25MinorUnder14`): self-consent rejected,
+///     requires verified parental/tutor representative consent;
+///   - Sec. 9.1 privacy by default for public technological products/services;
+///   - Sec. 8.1 strict explicit opt-in for identification, localization & profiling technologies;
+///   - Sec. 12.1 exclusively automated decisions safeguards (notice + parameters + human review).
+module forma::privacy::ca::qc::law25::governance {
+    import std::world::party
+    import std::world::time
+    import std::world::observation
+    import forma::privacy::core::foundation
+    import forma::privacy::core::roles
+    import forma::privacy::core::data
+    import forma::privacy::core::processing
+    import forma::privacy::core::basis
+    import forma::privacy::rules::lineage_continuity
+    import forma::privacy::rules::basis_evaluation
+    import forma::privacy::rules::processor_governance
+    import forma::privacy::obligations::lifecycle
+    import forma::privacy::ca::qc::law25::sources
+
+    content QcLaw25GovernanceContext
+
+    // 1. Separate Consent, Sensitivity, Express/Manifest & Sec. 12/18 Exceptions
+    relation QcLaw25ConsentPresentedSeparately {
+        role consent: forma::privacy::core::basis::ConsentRecord
+    }
+
+    relation QcLaw25ManifestConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+    }
+
+    relation QcLaw25ExpressConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+    }
+
+    relation QcLaw25ExceptionClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::qc::law25::sources::QcLaw25ExceptionKind
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedQcLaw25ExAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExceptionContradicted {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role exception_kind: forma::privacy::ca::qc::law25::sources::QcLaw25ExceptionKind
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25OperationInvolvesSensitiveDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role datum: forma::privacy::core::data::PersonalDatum
+        role category: forma::privacy::core::data::SensitivityCategory
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25OperationHasSensitiveDatum {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ManifestConsentCoversSubjectPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ManifestConsentCoversSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25UncoveredManifestSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExpressConsentCoversSubjectPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExpressConsentCoversSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25UncoveredExpressSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ManifestConsentEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExpressConsentEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25StatutoryExceptionEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25AuthorityEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25UnseparatedConsentViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25SensitiveNonExpressViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 2. Minors < 14 Parental Consent (Sec. 14)
+    relation QcLaw25MinorUnder14 {
+        role subject: std::world::party::Party
+    }
+
+    relation QcLaw25ParentalConsentRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        role guardian: std::world::party::Party
+        role representation_authority: forma::privacy::core::roles::RepresentationAuthority
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role recorded_at: std::world::time::Instant
+    }
+
+    relation QcLaw25MinorParentalConsentCoversPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25MinorParentalConsentMissingPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25MinorParentalConsentSatisfied {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role minor_subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25MinorUnder14ConsentViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 3. Sec. 9.1 Privacy by Default, Sec. 8.1 Tracking/Profiling Opt-In, Sec. 12.1 ADM
+    relation QcLaw25PublicTechProductOperation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation QcLaw25PrivacyByDefaultClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedQcLaw25PbdAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25PbdHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation QcLaw25PbdHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation QcLaw25PbdHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25PrivacyByDefaultEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25MissingPrivacyByDefaultViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25UsesTrackingLocationProfiling {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation QcLaw25TrackingOptInRecorded {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role consent: forma::privacy::core::basis::ConsentRecord
+        role subject: std::world::party::Party
+    }
+
+    relation QcLaw25TrackingOptInCoversSubjectPurpose {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        role purpose: forma::privacy::core::processing::ProcessingPurpose
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25TrackingOptInCoversSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role subject: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25UncoveredTrackingOptInSubject {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25TrackingOptInEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25MissingTrackingOptInViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25ExclusivelyAutomatedDecision {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+    }
+
+    relation QcLaw25Sec12_1SafeguardsClaimed {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role assessment: std::world::observation::Assessment
+    }
+
+    relation AmbiguousReusedQcLaw25AdmAssessment {
+        role assessment: std::world::observation::Assessment
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25AdmHasFavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation QcLaw25AdmHasUnfavorable {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+    relation QcLaw25AdmHasInconclusive {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25Sec12_1SafeguardsEstablished {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    relation QcLaw25MissingSec12_1SafeguardsViolation {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        premise_origin : $consequence_only
+    }
+
+    // 4. Unified Operation Admissibility
+    relation QcLaw25OperationAdmissible {
+        role operation: forma::privacy::core::foundation::ProcessingOperation
+        role enterprise: std::world::party::Party
+        premise_origin : $consequence_only
+    }
+
+    // --- Rules ---
+    rule DeriveQcLaw25SensitiveDatum using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::processing::OperationProcessesDatum(operation: ?op, datum: ?d)
+        when forma::privacy::rules::lineage_continuity::EffectiveDatumSensitivity(datum: ?d, category: ?cat, scheme: ?sch)
+        when forma::privacy::ca::qc::law25::sources::QcLaw25SensitiveSchemeTag(scheme: ?sch)
+        derive positive QcLaw25OperationInvolvesSensitiveDatum(operation: ?op, datum: ?d, category: ?cat)
+    }
+
+    rule ProjectQcLaw25HasSensitive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25OperationInvolvesSensitiveDatum(operation: ?op, datum: ?d, category: ?cat)
+        derive positive QcLaw25OperationHasSensitiveDatum(operation: ?op)
+    }
+
+    rule DetectQcLaw25UnseparatedManifest using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ManifestConsentRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf QcLaw25ConsentPresentedSeparately(consent: ?c)
+        derive positive QcLaw25UnseparatedConsentViolation(operation: ?op)
+    }
+
+    rule DetectQcLaw25UnseparatedExpress using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExpressConsentRecorded(operation: ?op, consent: ?c, subject: ?s)
+        naf QcLaw25ConsentPresentedSeparately(consent: ?c)
+        derive positive QcLaw25UnseparatedConsentViolation(operation: ?op)
+    }
+
+    rule DeriveQcLaw25ManifestCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when QcLaw25ManifestConsentRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when QcLaw25ConsentPresentedSeparately(consent: ?c)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        derive positive QcLaw25ManifestConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+    }
+
+    rule ProjectQcLaw25ManifestCoversSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ManifestConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive QcLaw25ManifestConsentCoversSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectQcLaw25UncoveredManifest using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf QcLaw25ManifestConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive QcLaw25UncoveredManifestSubject(operation: ?op)
+    }
+
+    rule EstablishQcLaw25ManifestConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ManifestConsentCoversSubject(operation: ?op, subject: ?subj)
+        naf QcLaw25UncoveredManifestSubject(operation: ?op)
+        derive positive QcLaw25ManifestConsentEstablished(operation: ?op)
+    }
+
+    rule DeriveQcLaw25ExpressCovers using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when QcLaw25ExpressConsentRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when QcLaw25ConsentPresentedSeparately(consent: ?c)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        derive positive QcLaw25ExpressConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+    }
+
+    rule ProjectQcLaw25ExpressCoversSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExpressConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive QcLaw25ExpressConsentCoversSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectQcLaw25UncoveredExpress using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf QcLaw25ExpressConsentCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive QcLaw25UncoveredExpressSubject(operation: ?op)
+    }
+
+    rule EstablishQcLaw25ExpressConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExpressConsentCoversSubject(operation: ?op, subject: ?subj)
+        naf QcLaw25UncoveredExpressSubject(operation: ?op)
+        derive positive QcLaw25ExpressConsentEstablished(operation: ?op)
+    }
+
+    rule DetectQcLaw25SensitiveNonExpress using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25OperationHasSensitiveDatum(operation: ?op)
+        when QcLaw25ManifestConsentEstablished(operation: ?op)
+        naf QcLaw25ExpressConsentEstablished(operation: ?op)
+        naf QcLaw25StatutoryExceptionEstablished(operation: ?op)
+        derive positive QcLaw25SensitiveNonExpressViolation(operation: ?op)
+    }
+
+    // Sec. 12 / 18 statutory exceptions
+    rule DetectReusedQcLaw25Ex using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExceptionClaimed(operation: ?op1, exception_kind: ?k1, assessment: ?ass)
+        when QcLaw25ExceptionClaimed(operation: ?op2, exception_kind: ?k2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedQcLaw25ExAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundQcLaw25Ex using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedQcLaw25ExAssessment(assessment: ?ass)
+    }
+
+    rule DetectUnfavorableQcLaw25Ex using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25ExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule DetectInconclusiveQcLaw25Ex using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25ExceptionContradicted(operation: ?op, exception_kind: ?k)
+    }
+
+    rule EstablishQcLaw25Exception using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?k, assessment: ?ass)
+        when forma::privacy::ca::qc::law25::sources::QcLaw25AllowedExceptionKind(exception_kind: ?k)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedQcLaw25ExAssessment(assessment: ?ass)
+        naf QcLaw25ExceptionContradicted(operation: ?op, exception_kind: ?k)
+        derive positive QcLaw25StatutoryExceptionEstablished(operation: ?op)
+    }
+
+    rule DeriveQcLaw25AuthOrdinaryManifest using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ManifestConsentEstablished(operation: ?op)
+        naf QcLaw25OperationHasSensitiveDatum(operation: ?op)
+        derive positive QcLaw25AuthorityEstablished(operation: ?op)
+    }
+
+    rule DeriveQcLaw25AuthExpress using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExpressConsentEstablished(operation: ?op)
+        derive positive QcLaw25AuthorityEstablished(operation: ?op)
+    }
+
+    rule DeriveQcLaw25AuthException using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25StatutoryExceptionEstablished(operation: ?op)
+        derive positive QcLaw25AuthorityEstablished(operation: ?op)
+    }
+
+    // Sec. 14 minor < 14 parental consent
+    rule DeriveQcLaw25MinorParentalConsentCoversPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25MinorUnder14(subject: ?minor)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when QcLaw25ParentalConsentRecorded(
+            operation: ?op, minor_subject: ?minor, guardian: ?g,
+            representation_authority: ?ra, consent: ?c, recorded_at: ?gt
+        )
+        when QcLaw25ConsentPresentedSeparately(consent: ?c)
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?minor, representation_authority: ?ra
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?minor, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?minor, operation: ?op, evaluated_at: ?et
+        )
+        derive positive QcLaw25MinorParentalConsentCoversPurpose(operation: ?op, minor_subject: ?minor, purpose: ?p)
+    }
+
+    rule DetectQcLaw25MinorParentalMissingPurpose using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25MinorUnder14(subject: ?minor)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when QcLaw25MinorParentalConsentCoversPurpose(operation: ?op, minor_subject: ?minor, purpose: ?any_p)
+        naf QcLaw25MinorParentalConsentCoversPurpose(operation: ?op, minor_subject: ?minor, purpose: ?p)
+        derive positive QcLaw25MinorParentalConsentMissingPurpose(operation: ?op, minor_subject: ?minor)
+    }
+
+    rule SatisfyQcLaw25MinorParentalConsent using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25MinorParentalConsentCoversPurpose(operation: ?op, minor_subject: ?minor, purpose: ?p)
+        naf QcLaw25MinorParentalConsentMissingPurpose(operation: ?op, minor_subject: ?minor)
+        derive positive QcLaw25MinorParentalConsentSatisfied(operation: ?op, minor_subject: ?minor)
+    }
+
+    rule DetectQcLaw25MinorUnder14Violation using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?minor)
+        when QcLaw25MinorUnder14(subject: ?minor)
+        naf QcLaw25MinorParentalConsentSatisfied(operation: ?op, minor_subject: ?minor)
+        naf QcLaw25StatutoryExceptionEstablished(operation: ?op)
+        derive positive QcLaw25MinorUnder14ConsentViolation(operation: ?op)
+    }
+
+    // Sec. 9.1 Privacy by Default
+    rule DetectReusedQcLaw25Pbd using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25PrivacyByDefaultClaimed(operation: ?op1, assessment: ?ass)
+        when QcLaw25PrivacyByDefaultClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedQcLaw25PbdAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundQcLaw25Pbd using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25PrivacyByDefaultClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedQcLaw25PbdAssessment(assessment: ?ass)
+    }
+
+    rule MarkQcLaw25PbdFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25PrivacyByDefaultClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedQcLaw25PbdAssessment(assessment: ?ass)
+        derive positive QcLaw25PbdHasFavorable(operation: ?op)
+    }
+
+    rule MarkQcLaw25PbdUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25PrivacyByDefaultClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25PbdHasUnfavorable(operation: ?op)
+    }
+
+    rule MarkQcLaw25PbdInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25PrivacyByDefaultClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25PbdHasInconclusive(operation: ?op)
+    }
+
+    rule EstablishQcLaw25Pbd using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25PublicTechProductOperation(operation: ?op)
+        when QcLaw25PbdHasFavorable(operation: ?op)
+        naf QcLaw25PbdHasUnfavorable(operation: ?op)
+        naf QcLaw25PbdHasInconclusive(operation: ?op)
+        derive positive QcLaw25PrivacyByDefaultEstablished(operation: ?op)
+    }
+
+    rule DetectQcLaw25MissingPbd using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25PublicTechProductOperation(operation: ?op)
+        naf QcLaw25PrivacyByDefaultEstablished(operation: ?op)
+        derive positive QcLaw25MissingPrivacyByDefaultViolation(operation: ?op)
+    }
+
+    // Sec. 8.1 Tracking / Localization / Profiling Opt-In
+    rule DeriveQcLaw25TrackingOptInCoversAdult using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25UsesTrackingLocationProfiling(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when QcLaw25TrackingOptInRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when QcLaw25ConsentPresentedSeparately(consent: ?c)
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf QcLaw25MinorUnder14(subject: ?subj)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        derive positive QcLaw25TrackingOptInCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+    }
+
+    rule DeriveQcLaw25TrackingOptInCoversMinor using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25UsesTrackingLocationProfiling(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when QcLaw25MinorUnder14(subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        when QcLaw25TrackingOptInRecorded(operation: ?op, consent: ?c, subject: ?subj)
+        when QcLaw25ConsentPresentedSeparately(consent: ?c)
+        when QcLaw25ParentalConsentRecorded(
+            operation: ?op, minor_subject: ?subj, guardian: ?g,
+            representation_authority: ?ra, consent: ?c, recorded_at: ?gt
+        )
+        when forma::privacy::rules::basis_evaluation::ConsentIsRepresentativeGrantedForOperation(
+            operation: ?op, consent: ?c, grantor: ?g, subject: ?subj, representation_authority: ?ra
+        )
+        when forma::privacy::core::basis::ConsentScopedToOperation(consent: ?c, operation: ?op)
+        when forma::privacy::core::processing::OperationEvaluationTime(operation: ?op, evaluated_at: ?et)
+        when forma::privacy::core::foundation::UniverseIsOperationEvalTimes(universe: ?uet)
+        when forma::privacy::core::foundation::ValidWorldClosure(target: ?op, universe: ?uet)
+        when forma::privacy::rules::basis_evaluation::ConsentGrantedByEvalTime(
+            consent: ?c, grantor: ?g, subject: ?subj, basis: ?b, purpose: ?p, operation: ?op, evaluated_at: ?et
+        )
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::ConsentRevokedActiveForOp(
+            consent: ?c, subject: ?subj, operation: ?op, evaluated_at: ?et
+        )
+        derive positive QcLaw25TrackingOptInCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+    }
+
+    rule ProjectQcLaw25TrackingOptInCoversSubject using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25TrackingOptInCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive QcLaw25TrackingOptInCoversSubject(operation: ?op, subject: ?subj)
+    }
+
+    rule DetectQcLaw25UncoveredTracking using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25UsesTrackingLocationProfiling(operation: ?op)
+        when forma::privacy::rules::basis_evaluation::OperationRequiredSubject(operation: ?op, subject: ?subj)
+        when forma::privacy::core::processing::OperationHasPurpose(operation: ?op, purpose: ?p)
+        naf QcLaw25TrackingOptInCoversSubjectPurpose(operation: ?op, subject: ?subj, purpose: ?p)
+        derive positive QcLaw25UncoveredTrackingOptInSubject(operation: ?op)
+    }
+
+    rule EstablishQcLaw25TrackingOptIn using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25UsesTrackingLocationProfiling(operation: ?op)
+        when QcLaw25TrackingOptInCoversSubject(operation: ?op, subject: ?subj)
+        naf QcLaw25UncoveredTrackingOptInSubject(operation: ?op)
+        derive positive QcLaw25TrackingOptInEstablished(operation: ?op)
+    }
+
+    rule DetectQcLaw25MissingTrackingOptIn using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25UsesTrackingLocationProfiling(operation: ?op)
+        naf QcLaw25TrackingOptInEstablished(operation: ?op)
+        derive positive QcLaw25MissingTrackingOptInViolation(operation: ?op)
+    }
+
+    // Sec. 12.1 Exclusively Automated Decisions
+    rule DetectReusedQcLaw25Adm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25Sec12_1SafeguardsClaimed(operation: ?op1, assessment: ?ass)
+        when QcLaw25Sec12_1SafeguardsClaimed(operation: ?op2, assessment: ?ass)
+        where ?op1 != ?op2
+        derive positive AmbiguousReusedQcLaw25AdmAssessment(assessment: ?ass)
+    }
+
+    rule DetectMismatchedBoundQcLaw25Adm using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25Sec12_1SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AssessmentBoundToTarget(assessment: ?ass, target: ?other)
+        where ?other != ?op
+        derive positive AmbiguousReusedQcLaw25AdmAssessment(assessment: ?ass)
+    }
+
+    rule MarkQcLaw25AdmFavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25Sec12_1SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        naf AmbiguousReusedQcLaw25AdmAssessment(assessment: ?ass)
+        derive positive QcLaw25AdmHasFavorable(operation: ?op)
+    }
+
+    rule MarkQcLaw25AdmUnfavorable using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25Sec12_1SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedUnfavorableAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25AdmHasUnfavorable(operation: ?op)
+    }
+
+    rule MarkQcLaw25AdmInconclusive using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopeIsBasisAssessment(scope: ?sc)
+        when QcLaw25Sec12_1SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when forma::privacy::core::foundation::AdmittedInconclusiveAssessment(assessment: ?ass, assessor: ?auth, scope: ?sc)
+        when forma::privacy::core::foundation::AuthorityCompetentForOperation(authority: ?auth, operation: ?op, scope: ?sc)
+        derive positive QcLaw25AdmHasInconclusive(operation: ?op)
+    }
+
+    rule EstablishQcLaw25AdmSafeguards using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExclusivelyAutomatedDecision(operation: ?op)
+        when QcLaw25AdmHasFavorable(operation: ?op)
+        naf QcLaw25AdmHasUnfavorable(operation: ?op)
+        naf QcLaw25AdmHasInconclusive(operation: ?op)
+        derive positive QcLaw25Sec12_1SafeguardsEstablished(operation: ?op)
+    }
+
+    rule DetectQcLaw25MissingAdmSafeguards using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExclusivelyAutomatedDecision(operation: ?op)
+        naf QcLaw25Sec12_1SafeguardsEstablished(operation: ?op)
+        derive positive QcLaw25MissingSec12_1SafeguardsViolation(operation: ?op)
+    }
+
+    // Unified Quebec Law 25 Operation Admissibility
+    rule DeriveQcLaw25OperationAdmissible using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when forma::privacy::core::foundation::ScopedPrivacyRole(holder: ?ent, privacy_role: ?role, operation: ?op)
+        when forma::privacy::core::foundation::RoleDesignatesController(privacy_role: ?role)
+        when QcLaw25AuthorityEstablished(operation: ?op)
+        when forma::privacy::core::foundation::OperationCoreClosuresValid(operation: ?op)
+        when forma::privacy::rules::lineage_continuity::OperationHasDeclaredPurpose(operation: ?op)
+        when forma::privacy::obligations::lifecycle::RegimeTagIsCaQcLaw25(regime: ?mreg)
+        naf forma::privacy::rules::lineage_continuity::OperationLacksSubjectAttribution(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationMissingDatumSubjectsClosure(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::AmbiguousOperationEvaluationTime(operation: ?op)
+        naf forma::privacy::rules::lineage_continuity::OperationHasPurposeCreep(operation: ?op)
+        naf forma::privacy::rules::basis_evaluation::OperationIsProhibited(operation: ?op)
+        naf forma::privacy::rules::processor_governance::OperationHasProcessorGovernanceViolation(operation: ?op)
+        naf QcLaw25UnseparatedConsentViolation(operation: ?op)
+        naf QcLaw25MinorUnder14ConsentViolation(operation: ?op)
+        naf QcLaw25MissingPrivacyByDefaultViolation(operation: ?op)
+        naf QcLaw25MissingTrackingOptInViolation(operation: ?op)
+        naf QcLaw25MissingSec12_1SafeguardsViolation(operation: ?op)
+        naf forma::privacy::obligations::lifecycle::RegimeStatutoryMandateViolation(operation: ?op, regime: ?mreg)
+        naf forma::privacy::obligations::lifecycle::ExplicitImpactAssessmentStatutoryMandateUnmet(operation: ?op)
+        derive positive QcLaw25OperationAdmissible(operation: ?op, enterprise: ?ent)
+    }
+
+    relation GateTagIsQcException {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsQcPrivacyByDefault {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    relation GateTagIsQcSafeguards {
+        role gate_tag: forma::privacy::core::foundation::AssessmentGateTag
+    }
+
+    assert claim gate_tag_qc_exception : GateTagIsQcException(
+        gate_tag: $GateQcException
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_qc_pbd : GateTagIsQcPrivacyByDefault(
+        gate_tag: $GateQcPrivacyByDefault
+    ) { by : $PrivacyCoreRegistry }
+
+    assert claim gate_tag_qc_safeguards : GateTagIsQcSafeguards(
+        gate_tag: $GateQcSafeguards
+    ) { by : $PrivacyCoreRegistry }
+
+    rule MarkQcExceptionAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25ExceptionClaimed(operation: ?op, exception_kind: ?ek, assessment: ?ass)
+        when GateTagIsQcException(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkQcPrivacyByDefaultAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25PrivacyByDefaultClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsQcPrivacyByDefault(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    rule MarkQcSafeguardsAssessmentGate using forma::privacy::core::foundation::PrivacyCoreBasis {
+        when QcLaw25Sec12_1SafeguardsClaimed(operation: ?op, assessment: ?ass)
+        when GateTagIsQcSafeguards(gate_tag: ?gt)
+        derive positive forma::privacy::core::foundation::AssessmentUsedForGate(
+            assessment: ?ass,
+            gate_tag: ?gt
+        )
+    }
+
+    policy QcLaw25OperationAdmissiblePolicy using QcLaw25GovernanceContext {
+        clause allow {
+            where $qc_law25_op_admissible
+            note: "Quebec Law 25 admissibility enforces Sec. 14 separate consent (express for sensitive, <14 parental), Sec. 9.1 privacy by default, Sec. 8.1 tracking opt-in, and Sec. 12.1 ADM safeguards"
+        }
+    }
+
+    infer CheckQcLaw25OperationAdmissible($op: forma::privacy::core::foundation::ProcessingOperation) using forma::privacy::core::foundation::PrivacyCoreBasis {
+        goal QcLaw25OperationAdmissible(operation: $op, enterprise: ?ent)
+    }
+
+    authorize AuthorizeQcLaw25Operation($op: forma::privacy::core::foundation::ProcessingOperation) using QcLaw25OperationAdmissiblePolicy {
+        authority : QcLaw25GovernanceContext
+        qc_law25_op_admissible : CheckQcLaw25OperationAdmissible(op: $op)
+    }
+
+    export {
+        QcLaw25GovernanceContext,
+        QcLaw25ConsentPresentedSeparately,
+        QcLaw25ManifestConsentRecorded,
+        QcLaw25ExpressConsentRecorded,
+        QcLaw25ExceptionClaimed,
+        AmbiguousReusedQcLaw25ExAssessment,
+        QcLaw25ExceptionContradicted,
+        QcLaw25OperationInvolvesSensitiveDatum,
+        QcLaw25OperationHasSensitiveDatum,
+        QcLaw25ManifestConsentCoversSubjectPurpose,
+        QcLaw25ManifestConsentCoversSubject,
+        QcLaw25UncoveredManifestSubject,
+        QcLaw25ExpressConsentCoversSubjectPurpose,
+        QcLaw25ExpressConsentCoversSubject,
+        QcLaw25UncoveredExpressSubject,
+        QcLaw25ManifestConsentEstablished,
+        QcLaw25ExpressConsentEstablished,
+        QcLaw25StatutoryExceptionEstablished,
+        QcLaw25AuthorityEstablished,
+        QcLaw25UnseparatedConsentViolation,
+        QcLaw25SensitiveNonExpressViolation,
+        QcLaw25MinorUnder14,
+        QcLaw25ParentalConsentRecorded,
+        QcLaw25MinorParentalConsentCoversPurpose,
+        QcLaw25MinorParentalConsentMissingPurpose,
+        QcLaw25MinorParentalConsentSatisfied,
+        QcLaw25MinorUnder14ConsentViolation,
+        QcLaw25PublicTechProductOperation,
+        QcLaw25PrivacyByDefaultClaimed,
+        AmbiguousReusedQcLaw25PbdAssessment,
+        QcLaw25PbdHasFavorable,
+        QcLaw25PbdHasUnfavorable,
+        QcLaw25PbdHasInconclusive,
+        QcLaw25PrivacyByDefaultEstablished,
+        QcLaw25MissingPrivacyByDefaultViolation,
+        QcLaw25UsesTrackingLocationProfiling,
+        QcLaw25TrackingOptInRecorded,
+        QcLaw25TrackingOptInCoversSubjectPurpose,
+        QcLaw25TrackingOptInCoversSubject,
+        QcLaw25UncoveredTrackingOptInSubject,
+        QcLaw25TrackingOptInEstablished,
+        QcLaw25MissingTrackingOptInViolation,
+        QcLaw25ExclusivelyAutomatedDecision,
+        QcLaw25Sec12_1SafeguardsClaimed,
+        AmbiguousReusedQcLaw25AdmAssessment,
+        QcLaw25AdmHasFavorable,
+        QcLaw25AdmHasUnfavorable,
+        QcLaw25AdmHasInconclusive,
+        QcLaw25Sec12_1SafeguardsEstablished,
+        QcLaw25MissingSec12_1SafeguardsViolation,
+        QcLaw25OperationAdmissible,
+        DeriveQcLaw25SensitiveDatum,
+        ProjectQcLaw25HasSensitive,
+        DetectQcLaw25UnseparatedManifest,
+        DetectQcLaw25UnseparatedExpress,
+        DeriveQcLaw25ManifestCovers,
+        ProjectQcLaw25ManifestCoversSubject,
+        DetectQcLaw25UncoveredManifest,
+        EstablishQcLaw25ManifestConsent,
+        DeriveQcLaw25ExpressCovers,
+        ProjectQcLaw25ExpressCoversSubject,
+        DetectQcLaw25UncoveredExpress,
+        EstablishQcLaw25ExpressConsent,
+        DetectQcLaw25SensitiveNonExpress,
+        DetectReusedQcLaw25Ex,
+        DetectMismatchedBoundQcLaw25Ex,
+        DetectUnfavorableQcLaw25Ex,
+        DetectInconclusiveQcLaw25Ex,
+        EstablishQcLaw25Exception,
+        DeriveQcLaw25AuthOrdinaryManifest,
+        DeriveQcLaw25AuthExpress,
+        DeriveQcLaw25AuthException,
+        DeriveQcLaw25MinorParentalConsentCoversPurpose,
+        DetectQcLaw25MinorParentalMissingPurpose,
+        SatisfyQcLaw25MinorParentalConsent,
+        DetectQcLaw25MinorUnder14Violation,
+        DetectReusedQcLaw25Pbd,
+        DetectMismatchedBoundQcLaw25Pbd,
+        MarkQcLaw25PbdFavorable,
+        MarkQcLaw25PbdUnfavorable,
+        MarkQcLaw25PbdInconclusive,
+        EstablishQcLaw25Pbd,
+        DetectQcLaw25MissingPbd,
+        DeriveQcLaw25TrackingOptInCoversAdult,
+        DeriveQcLaw25TrackingOptInCoversMinor,
+        ProjectQcLaw25TrackingOptInCoversSubject,
+        DetectQcLaw25UncoveredTracking,
+        EstablishQcLaw25TrackingOptIn,
+        DetectQcLaw25MissingTrackingOptIn,
+        DetectReusedQcLaw25Adm,
+        DetectMismatchedBoundQcLaw25Adm,
+        MarkQcLaw25AdmFavorable,
+        MarkQcLaw25AdmUnfavorable,
+        MarkQcLaw25AdmInconclusive,
+        EstablishQcLaw25AdmSafeguards,
+        DetectQcLaw25MissingAdmSafeguards,
+        DeriveQcLaw25OperationAdmissible,
+        GateTagIsQcException,
+        GateTagIsQcPrivacyByDefault,
+        GateTagIsQcSafeguards,
+        MarkQcExceptionAssessmentGate,
+        MarkQcPrivacyByDefaultAssessmentGate,
+        MarkQcSafeguardsAssessmentGate,
+        QcLaw25OperationAdmissiblePolicy,
+        CheckQcLaw25OperationAdmissible,
+        AuthorizeQcLaw25Operation
+    }
+}

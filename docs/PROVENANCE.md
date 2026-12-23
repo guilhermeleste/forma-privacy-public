@@ -16,7 +16,7 @@ publicação e como o auditor pode reverificar as coordenadas de release.
 | Lock semantic-basis | `f5caea8468abd391f2a6736d8c639b30d1f908a2` |
 | Lock stdlib-provider-digest | `sha256:7c086881d332d57a94136af6c326b1383189d6531c38d700740e78f2ca24e4cc` |
 | Documented FormaSL base | `master @ dc918e144` (Emenda Normativa 51 + ondas estruturais 1–4) |
-| License | Apache-2.0 (`LICENSE`, unchanged from source) |
+| License (this public edition) | **CC BY-NC-ND 4.0** — evaluation/audit purpose grant, full text in `LICENSE` (notice + canonical legal code). The upstream private repository records Apache-2.0 for the library; that reference remains in the untouched normative documents (`docs/*.md`, `docs/en/*.md`); the LICENSE file of **this** edition was changed on 2026-12-22 per owner decision (evaluation-only publication). Copies distributed under the earlier Apache reference within that same day retain those terms; all current and future copies of this edition are CC BY-NC-ND 4.0. |
 
 ## O que foi publicado / What was published
 

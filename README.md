@@ -1,10 +1,17 @@
 # FormaPrivacy — public audit edition (`forma.privacy` v1.1.1)
 
-> **Licença / License:** **Apache-2.0** — full text in [LICENSE](LICENSE). This semantic library
-> formalizes structural slices of privacy regimes for analysis and engineering; it is not legal
-> advice and not certification. / Esta biblioteca semântica formaliza recortes estruturais de
-> regimes de privacidade para análise e engenharia; não constitui assessoria nem certificação
-> jurídica.
+> **Licença / License:** esta edição pública é **CC BY-NC-ND 4.0** — publicada **exclusivamente
+> para avaliação e auditoria** (leia, copie, execute, analise para esse fim; proibidos uso
+> comercial e derivados; outros usos exigem licença escrita separada; texto legal integral em
+> [LICENSE](LICENSE)). **License:** this public edition is **CC BY-NC-ND 4.0**, published
+> **exclusively for evaluation and audit** (read/copy/execute/analyze for that purpose; no
+> commercial use, no derivatives; any other use requires a separate written license; full legal
+> text in [LICENSE](LICENSE)). A biblioteca semântica formaliza recortes estruturais de regimes de
+> privacidade para análise e engenharia; não constitui assessoria nem certificação jurídica. / This
+> semantic library formalizes structural slices of privacy regimes for analysis and engineering; it
+> is not legal advice and not certification. *(The upstream private lineage records Apache-2.0 for
+> the library itself; see [docs/PROVENANCE.md](docs/PROVENANCE.md) for the licensing of this
+> edition.)*
 
 > **EN.** This is the public, audit-oriented edition of **FormaPrivacy**: a computable, versioned,
 > reusable semantic library that formalizes the *structural* slices of ten personal-data protection
